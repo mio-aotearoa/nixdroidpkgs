@@ -35,8 +35,8 @@
   version ? src.tag,
   src ? fetchgit {
     url = "https://gitlab.com/grapheneos/kernel_pixel_6.1.git";
-    tag = "2026111800";
-    hash = "sha256-zA/qSEgkYdBL9MVPIGokgYiJOPkYxzfQ7goG13Z2LyE=";
+    tag = "2026112700";
+    hash = "sha256-t66/mBzlZiDUWDtrc1gtaRfoIjOjSaX2aC0uf9Xue+g=";
     fetchSubmodules = true;
     deepClone = false;
     # NO # HASH UNSTABLE # leaveDotGit = true; # seems like something wants .git # needed with and after 20260307 # fatal: not a git repository (or any parent up to mount point /) in the log
@@ -159,7 +159,9 @@ stdenvNoCC.mkDerivation {
         ${lib.optionalString enableDaria ''
           apply_patch ${../../kernel/0001-daria.patch}
         ''}
-        apply_patch ${../../kernel/sidharth-hack.patch}
+        ${lib.optionalString (lib.versionOlder version "2026112700") ''
+          apply_patch ${../../kernel/sidharth-hack.patch}
+        ''}
       ''}
 
       ${lib.optionalString (enableLindroid || enableDroidspaces) ''
