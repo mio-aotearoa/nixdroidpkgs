@@ -246,17 +246,17 @@
   };
   grapheneos_camera = {
     pname = "grapheneos_camera";
-    version = "07ec468426884a92bcb52a0d346c3a9cd7886800";
+    version = "040abf703521b76d73237bcc3ee8a0d5e171998a";
     src = fetchgit {
       url = "https://github.com/GrapheneOS/Camera.git";
-      rev = "07ec468426884a92bcb52a0d346c3a9cd7886800";
+      rev = "040abf703521b76d73237bcc3ee8a0d5e171998a";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-n3CTx1dSpySvwUjFTvGJw/LFRYPSum0vljI4huKMe7M=";
+      sha256 = "sha256-fd3R8UukyyVewB6LGhB5pkYSuC+aCspv+3iZqqrhdGU=";
     };
-    date = "2026-11-20";
+    date = "2026-11-25";
   };
   grapheneos_info = {
     pname = "grapheneos_info";
@@ -274,45 +274,45 @@
   };
   grapheneos_messaging = {
     pname = "grapheneos_messaging";
-    version = "89a88b3e6ded02e99ecc44548726ea375918a0b1";
+    version = "2363f99c9c8443b6b17a21f137c4ac4edfcc27b6";
     src = fetchgit {
       url = "https://github.com/GrapheneOS/Messaging.git";
-      rev = "89a88b3e6ded02e99ecc44548726ea375918a0b1";
+      rev = "2363f99c9c8443b6b17a21f137c4ac4edfcc27b6";
       fetchSubmodules = true;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-95Xul4kGM0c6ihDOWKLnGFtuCtGQGeFItOMTMYtfIWw=";
+      sha256 = "sha256-rLV7oqO6R7LahhP9Y0kcS9n2806vPjd2yJJ1hCAGXTw=";
     };
-    date = "2026-11-18";
+    date = "2026-11-25";
   };
   grapheneos_pdfviewer = {
     pname = "grapheneos_pdfviewer";
-    version = "52a6d0791a364bfb4f8a7a9093cb4f07542db856";
+    version = "f3ef96d7e180ff4c347fa83b81e48e7a4b8ab3ed";
     src = fetchgit {
       url = "https://github.com/GrapheneOS/PdfViewer.git";
-      rev = "52a6d0791a364bfb4f8a7a9093cb4f07542db856";
+      rev = "f3ef96d7e180ff4c347fa83b81e48e7a4b8ab3ed";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-9jLWWXDJET4+13x320Us9EyGWDb0A1H0AaH+W/YhHio=";
+      sha256 = "sha256-Ly+UYdkWrFUh95fZF1ypX2diK0LwK8A8qr+ZQB+YpMw=";
     };
-    date = "2026-11-20";
+    date = "2026-11-23";
   };
   grapheneos_vanadium = {
     pname = "grapheneos_vanadium";
-    version = "a41a42840cf655b148eb0f22514baa0888803011";
+    version = "c0c4d1857b76a43ebfc08f896b303cecb4402731";
     src = fetchgit {
       url = "https://gitlab.com/grapheneos/platform_external_vanadium.git";
-      rev = "a41a42840cf655b148eb0f22514baa0888803011";
+      rev = "c0c4d1857b76a43ebfc08f896b303cecb4402731";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-1YWDbRoEODq4/TQ6i7gxzly0GRY3+TY6XNE5G9Othrk=";
+      sha256 = "sha256-8TOHIt9bemosx3P43kXV+dPwk2dbjTweySiJ70t4yaU=";
     };
-    date = "2026-11-19";
+    date = "2026-11-24";
   };
   gta4xlwifi-evobka-kernel = {
     pname = "gta4xlwifi-evobka-kernel";
