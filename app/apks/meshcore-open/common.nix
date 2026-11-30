@@ -1,6 +1,6 @@
 { fetchFromGitHub }:
 let
-  version = "99.0.4+1403";
+  version = "99.0.4+1404";
 in
 {
   inherit version;
@@ -9,8 +9,8 @@ in
     owner = "jade-on-mesh";
     repo = "meshcore-open-tak";
     # latest-build is a moving tag; pin the release commit for reproducibility.
-    rev = "58b3500af4c9403a1bc4ed73b8bf163e1588122f";
-    hash = "sha256-Goa+QzULAmFpbvqovDHq/V65N/nPdNYiGnvlKx4VbII=";
+    rev = "acfe9411c62102d8df8ef327cec76eda9b878c18";
+    hash = "sha256-mLpbQXbClqWNhCQ94VwLEpK6t/uonaWqMPC7e2vF8K4=";
   };
 
   # Shared with the iOS package so platform builds carry the same downstream
