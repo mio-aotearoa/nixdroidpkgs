@@ -12,7 +12,7 @@
   multidexlib2-src,
 
   morphe-library-m2_1_4_0,
-  morphe-patcher-src_2_5_0,
+  morphe-patcher-src_2_7_0,
   writeShellScriptBin,
   nix-update,
   jq,
@@ -33,20 +33,20 @@ let
   arsclib-src = fetchFromGitHub {
     owner = "MorpheApp";
     repo = "ARSCLib";
-    rev = "50418a07a8";
-    hash = "sha256-HUwbRUeicslsO20xPWH9nqYSG9V2gATuWZtp4DQkUAs=";
+    rev = "e016e76dcc";
+    hash = "sha256-QpE2xHU7OTapiyukmouymKQfe4W7KBExlnuZ5o1PP18=";
   };
 
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "morphe-cli";
-  version = "2.3.0";
+  version = "2.5.0";
 
   src = fetchFromGitHub {
     owner = "MorpheApp";
     repo = "morphe-cli";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-VVC2PfnoKR+tjW2i8ullKSRCQJI1HtgX547bJ2YkQbM=";
+    hash = "sha256-jhYQqEmodVAbFiI2ng30/PZ/7j6m2/hH4ELvpLJ8xjQ=";
   };
 
   gradleBuildTask = "shadowJar";
@@ -83,7 +83,7 @@ stdenv.mkDerivation (finalAttrs: {
     root="$PWD"
 
     # Copy dependency sources as writable sibling directories.
-    cp -a ${morphe-patcher-src_2_5_0} "$root/morphe-patcher"
+    cp -a ${morphe-patcher-src_2_7_0} "$root/morphe-patcher"
     chmod -R u+w "$root/morphe-patcher"
 
     cp -a ${arsclib-src} "$root/ARSCLib"
@@ -113,10 +113,13 @@ stdenv.mkDerivation (finalAttrs: {
     substituteInPlace "$root/morphe-patcher/build.gradle.kts" --replace-fail '    mavenLocal()' ""
 
     # ---- Remove morphe-library from composite builds (use pre-built m2 instead) ----
-    # morphe-cli settings tries to include morphe-library as composite but KMP
-    # JVM variant can't be substituted that way. Remove it.
-    substituteInPlace "$sourceRoot/settings.gradle.kts" \
-      --replace-fail '"morphe-library" to "app.morphe:morphe-library",' ""
+    # Older morphe-cli versions included morphe-library as a composite build, but the
+    # KMP JVM variant can't be substituted that way. Upstream dropped the include in
+    # 2.4.0, so only rewrite it when present.
+    if grep -q '"morphe-library" to "app.morphe:morphe-library",' "$sourceRoot/settings.gradle.kts"; then
+      substituteInPlace "$sourceRoot/settings.gradle.kts" \
+        --replace-fail '"morphe-library" to "app.morphe:morphe-library",' ""
+    fi
 
     # The foojay resolver plugin is only used for toolchain discovery.
     # Nix already pins Java, so remove this plugin to avoid an extra plugin fetch.

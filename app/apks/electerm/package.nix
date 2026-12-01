@@ -15,13 +15,13 @@
   git,
 }:
 let
-  version = "5.15.1";
+  version = "5.20.0";
 
   src = fetchFromGitHub {
     owner = "electerm";
     repo = "electerm-android";
     tag = "v${version}";
-    hash = "sha256-qwJv3lr+wQeggbBsCPCQOapL4ubh0FDvpq5NYSmH+bs=";
+    hash = "sha256-DunpYvWdKUhnuULQhz7FPVBgv8v15LWyXK25+mgap2c=";
   };
 
   androidSdk = androidSdkBuilder (s: [
@@ -52,8 +52,8 @@ let
   electermWebSrc = fetchFromGitHub {
     owner = "electerm";
     repo = "electerm-web";
-    rev = "9178e08ed83411d5bc6a4b367fe9ca35b6cb186c";
-    hash = "sha256-rjjld61SA+UsSrnZLZ1jjxULbDIShFFV1BHT03hKVhQ=";
+    rev = "aaae532b787fc1978fb3e8a0d5f2b3bcbd105de4";
+    hash = "sha256-YuI0RvhUQp+z37OO/V2oa4vsbca6JmYb8ycTpXIR0hA=";
   };
 
   # `@capawesome/capacitor-nodejs` downloads these Node.js for Mobile Apps
@@ -99,7 +99,7 @@ let
 
   nodeModules =
     installNodeModules "electerm-${version}-node-modules" src
-      "sha256-MT9xL5wPpYI9pY9hck8djnGl9Khtsw6Zcu1HmOO9v9M=";
+      "sha256-8DDHQQw+jb9sDraALPNK0cJG4caIwW/RgLQHB5FXMnQ=";
 
   # build/android carries its own lockfile, so it gets its own tree.
   androidNodeModules =

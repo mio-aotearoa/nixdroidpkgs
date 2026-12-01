@@ -42,7 +42,7 @@ replace_literal() {
 # wrong value, build it so Nix reports the real hash, then store that value.
 refresh_fod_hash() {
   local attr="$1"
-  local old_hash new_hash build_log occurrences
+  local old_hash new_hash build_log occurrences drv_path
 
   if ! old_hash="$(nix eval --impure --raw "$package_attr.$attr.outputHash" 2>/dev/null)"; then
     echo "error: $attr is not a fixed-output derivation of $package_attr" >&2
@@ -57,13 +57,21 @@ refresh_fod_hash() {
 
   replace_literal "$old_hash" "$fake_hash"
 
+  if ! drv_path="$(nix eval --impure --raw "$package_attr.$attr.drvPath")"; then
+    replace_literal "$fake_hash" "$old_hash"
+    return 1
+  fi
+
   if build_log="$(nix build "$package_attr.$attr" --no-link 2>&1)"; then
     replace_literal "$fake_hash" "$old_hash"
     echo "  $attr: unchanged"
     return 0
   fi
 
-  new_hash="$(sed -n 's/^ *got: *//p' <<<"$build_log" | head -n 1)"
+  new_hash="$(awk -v drv="$drv_path" '
+    /hash mismatch in fixed-output derivation/ { target = index($0, drv) != 0 }
+    target && $1 == "got:" { print $2; exit }
+  ' <<<"$build_log")"
   if [[ -z "$new_hash" ]]; then
     replace_literal "$fake_hash" "$old_hash"
     echo "error: could not determine the hash of $attr:" >&2

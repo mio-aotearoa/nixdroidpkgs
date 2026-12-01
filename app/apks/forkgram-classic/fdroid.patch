@@ -1,7 +1,7 @@
 diff -ruN a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
---- a/TMessagesProj/build.gradle	2026-11-04 17:46:39.394033579 +1100
-+++ b/TMessagesProj/build.gradle	2026-11-04 17:46:42.481006182 +1100
-@@ -74,12 +74,9 @@
+--- a/TMessagesProj/build.gradle	2026-12-01 00:16:57.344459155 +1100
++++ b/TMessagesProj/build.gradle	2026-12-01 00:16:57.367459088 +1100
+@@ -74,14 +74,11 @@
      implementation 'com.stripe:stripe-android:2.0.2'
      implementation 'com.google.code.gson:gson:2.11.0'
      implementation 'com.google.guava:guava:31.1-android'
@@ -9,12 +9,14 @@ diff -ruN a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
 -    implementation 'com.google.android.gms:play-services-safetynet:18.0.1'
  
      implementation 'co.nstant.in:cbor:0.8'
+ 
+     // Pinned: passkeys were built on 1.6.0-alpha04.
      implementation "androidx.credentials:credentials:1.6.0-alpha04"
 -    implementation "androidx.credentials:credentials-play-services-auth:1.6.0-alpha04"
  
      implementation "io.noties.markwon:core:4.6.2"
      implementation "io.noties.markwon:ext-strikethrough:4.6.2"
-@@ -137,14 +134,14 @@
+@@ -140,14 +137,14 @@
      }
  
      compileOptions {
@@ -33,9 +35,9 @@ diff -ruN a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
  
      defaultConfig.versionCode = Integer.parseInt(Utils['getVersionCode']())
 diff -ruN a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
---- a/TMessagesProj_App/build.gradle	2026-11-04 17:46:38.387042516 +1100
-+++ b/TMessagesProj_App/build.gradle	2026-11-04 17:46:41.434015474 +1100
-@@ -61,8 +61,8 @@
+--- a/TMessagesProj_App/build.gradle	2026-12-01 00:16:57.346459149 +1100
++++ b/TMessagesProj_App/build.gradle	2026-12-01 00:16:57.367459088 +1100
+@@ -55,8 +55,8 @@
      }
  
      compileOptions {
@@ -46,7 +48,7 @@ diff -ruN a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
  
          coreLibraryDesugaringEnabled true
      }
-@@ -87,7 +87,21 @@
+@@ -82,7 +82,21 @@
  
  
      signingConfigs {
@@ -69,7 +71,7 @@ diff -ruN a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
              debug {
                  storeFile file("../TMessagesProj/config/release.keystore")
                  storePassword RELEASE_STORE_PASSWORD
-@@ -102,9 +116,6 @@
+@@ -97,9 +111,6 @@
                  keyPassword RELEASE_KEY_PASSWORD
              }
          }
@@ -79,7 +81,7 @@ diff -ruN a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
      }
  
  
-@@ -133,7 +144,7 @@
+@@ -128,7 +139,7 @@
          standalone {
              debuggable false
              jniDebuggable false

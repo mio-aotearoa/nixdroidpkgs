@@ -31,13 +31,13 @@
 }:
 
 let
-  version = "13.1.6.0";
+  version = "13.2.18.0";
 
   src = fetchFromGitHub {
     owner = "forkgram";
     repo = "forkgram-classic";
     tag = version;
-    hash = "sha256-ipGwQ+6D6Q7BLyyyaekWGeNGRJGYmpMOmtsDd1YWut0=";
+    hash = "sha256-NcM7ko08J33f+jhRUHRsT2hRdWziklLLSaQsDqjY9zU=";
     fetchSubmodules = true;
   };
 
@@ -135,6 +135,7 @@ buildGradlePackage {
             substituteInPlace TMessagesProj/jni/prepare.py \
               --replace-fail "return 'rm -rf ' + folder" "return 'true'" \
               --replace-quiet "git submodule init && git submodule update" "" \
+              --replace-quiet "git submodule update --init --recursive" "" \
               --replace-quiet "git checkout -- prebuild" "" \
               --replace-quiet "./prebuild/build_all.sh" "bash -x ./prebuild/build_all.sh" \
               --replace-quiet "cd boringssl && git reset --hard HEAD && cd .." "" \
@@ -144,10 +145,6 @@ buildGradlePackage {
               --replace-quiet "git checkout -- prebuild" ""
 
             substituteInPlace TMessagesProj/jni/prebuild/build_wamr.sh --replace-fail "-DWAMR_BUILD_LIB_WASI_THREADS=0" "-DWAMR_BUILD_LIB_WASI_THREADS=0 -DWAMR_BUILD_SIMD=0"
-
-            substituteInPlace TMessagesProj/jni/prebuild/build_prisma.sh \
-              --replace-fail 'actual_commit="$(git -C "$PRISMA_SRC" rev-parse HEAD)"' 'actual_commit="$EXPECTED_COMMIT"' \
-              --replace-fail 'actual_boost_commit="$(git -C "$BOOST_REGEX_SRC" rev-parse HEAD)"' 'actual_boost_commit="$EXPECTED_BOOST_COMMIT"'
 
             install -Dm644 ${tlottieArm64}/arm64-v8a/libtlottie.a \
               TMessagesProj/jni/prebuild/safe_tlottie/arm64-v8a/libtlottie.a

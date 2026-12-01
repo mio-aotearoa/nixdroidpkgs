@@ -42,13 +42,13 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "joplin";
-      version = "3.7.14";
+      version = "3.8.3";
 
       src = fetchFromGitHub {
         owner = "laurent22";
         repo = "joplin";
         tag = "android-v${finalAttrs.version}";
-        hash = "sha256-RwBxf9kiWLKoFkeMFRG+K3X0QRvxzuPC/7x67SiKV+s=";
+        hash = "sha256-Nt3MQp512bILw6Nxud7h+YlszfBh97CpEGsnt2PMXbM=";
       };
 
       sourceRoot = "${finalAttrs.src.name}";
@@ -66,7 +66,7 @@ let
           patches
           missingHashes
           ;
-        hash = "sha256-cvTrj3SUl9V10DUNG5I6ffLZV90qcFO534jJjJauvE4=";
+        hash = "sha256-60iDEQIPeIJEoaerAfhvCXgh2hS86osLX4cllJSvxYk=";
       };
 
       gradleBuildTask = ":app:assembleRelease -x :app:lintVitalAnalyzeRelease -x :app:lintVitalReportRelease -x :app:lintVitalRelease";
@@ -129,6 +129,7 @@ let
           packages/app-mobile/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin-shared/build.gradle.kts \
           packages/app-mobile/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin/build.gradle.kts \
           packages/app-mobile/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-settings-plugin/build.gradle.kts \
+          packages/app-mobile/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-max-sdk-override-plugin/build.gradle.kts \
           packages/app-mobile/node_modules/@react-native/gradle-plugin/shared/build.gradle.kts \
           packages/app-mobile/node_modules/@react-native/gradle-plugin/settings-plugin/build.gradle.kts; do
           ensure_gradle_plugin_portal "$f"
@@ -141,11 +142,13 @@ let
         fi
 
         ${nodejs}/bin/node -e "const fs=require('fs'); const path=require('path'); let d=process.cwd(); while (d !== path.dirname(d) && !fs.existsSync(path.join(d,'packages','app-mobile','package.json'))) d = path.dirname(d); const f=require(path.join(d,'packages','tools','compilePackageInfo.js')); Promise.resolve(f(path.join(d,'packages','app-mobile','package.json'), path.join(d,'packages','app-mobile','packageInfo.js'))).catch(e=>{console.error(e); process.exit(1);});"
-        patchShebangs packages/turndown/node_modules/rollup/dist/bin
-        patchShebangs packages/turndown-plugin-gfm/node_modules/.bin
-        export PATH="$PWD/packages/turndown/node_modules/.bin:$PWD/packages/turndown-plugin-gfm/node_modules/.bin:$PATH"
         (cd packages/turndown && npm run build-cjs)
-        (cd packages/turndown-plugin-gfm && ${nodejs}/bin/node ../turndown/node_modules/rollup/dist/bin/rollup -c config/rollup.config.cjs.js && ${nodejs}/bin/node ../turndown/node_modules/rollup/dist/bin/rollup -c config/rollup.config.browser.cjs.js)
+        rollup="$(${lib.getExe yarn-berry_4} workspace @joplin/turndown bin rollup)"
+        (
+          cd packages/turndown-plugin-gfm
+          ${nodejs}/bin/node "$rollup" -c config/rollup.config.cjs.js
+          ${nodejs}/bin/node "$rollup" -c config/rollup.config.browser.cjs.js
+        )
         ${lib.getExe yarn-berry_4} workspace @joplin/whisper-voice-typing build
         ${lib.getExe yarn-berry_4} workspace @joplin/fork-htmlparser2 build
         ${lib.getExe yarn-berry_4} tsc
@@ -241,6 +244,11 @@ let
         ${lib.getExe nix-update} --flake --version-regex='^android-v?([0-9]+\.[0-9]+\.[0-9]+)$' --src-only apk_joplin
 
         # The yarn offline cache is derived from the new source tree.
+        src="$(nix build "$package_attr.src" --no-link --print-out-paths)"
+        hashes="$(mktemp app/apks/joplin/.missing-hashes.XXXXXX)"
+        trap 'rm -f "$hashes"' EXIT
+        ${lib.getExe yarn-berry_4.yarn-berry-fetcher} missing-hashes "$src/yarn.lock" > "$hashes"
+        mv "$hashes" app/apks/joplin/missing-hashes.json
         refresh_update_deps offlineCache
         refresh_mitm_cache
       '';

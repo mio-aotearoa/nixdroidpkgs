@@ -18,9 +18,9 @@
   patch,
   unzip,
   git,
+  jq,
   writeShellScriptBin,
   nix-update,
-  jq,
 }:
 let
   androidSdk = androidSdkBuilder (s: [
@@ -39,22 +39,22 @@ let
 
   gradle = gradle_9_2_1;
 
-  version = "6.3.2";
+  version = "6.5.5";
   src = fetchFromGitHub {
     owner = "bropines";
     repo = "tailsocks";
     name = "tailsocks-${version}-source";
     tag = "v${version}";
-    hash = "sha256-0aV9vvF7lrcG+adJcD78Mke+5LQV+3FXNlDqwTTitls=";
+    hash = "sha256-A0Ym4HYUu5mKbWvgk901sVMH8oeW9ASjlQxT/3s6V0c=";
   };
 
   tailscaleVersion = "1.104.5";
   # git rev-parse v1.104.5^{}
   tailscaleCommit = "73a48057aaf5f60e4f770b398e9b7af576b01dbe";
-  # git rev-parse v6.3.2^{}
-  appCommit = "a3696d053c724655ba93dd81e9878b1421aca431";
-  # TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%d_%H%M%S v6.3.2^{}
-  appCommitTime = "20261123_212033";
+  # git rev-parse v6.5.5^{}
+  appCommit = "1e99f4793a168cd23479e57985f8108327bdafde";
+  # TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d_%H%M%S v6.5.5^{}
+  appCommitTime = "20261129_180411";
 
   tailscaleSrc = fetchFromGitHub {
     owner = "tailscale";
@@ -362,18 +362,18 @@ let
 
         # Keep the git command comments above appCommit/appCommitTime accurate.
         replace_literal "# git rev-parse v$old_version^{}" "# git rev-parse v$new_version^{}"
-        replace_literal "# TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%d_%H%M%S v$old_version^{}" \
-          "# TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%d_%H%M%S v$new_version^{}"
+        replace_literal "# TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d_%H%M%S v$old_version^{}" \
+          "# TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d_%H%M%S v$new_version^{}"
         src="$(nix build .#apk_tailsocks.src --no-link --print-out-paths)"
 
-        auth_header=()
-        if [[ -n "''${GITHUB_TOKEN:-}" ]]; then
-          auth_header=(-H "Authorization: token $GITHUB_TOKEN")
-        fi
-        commit_json="$(${lib.getExe curl} --fail --silent --show-error "''${auth_header[@]}" "https://api.github.com/repos/bropines/tailsocks/commits/$tag")"
-        app_commit="$(${lib.getExe jq} -er '.sha | select(test("^[0-9a-f]{40}$"))' <<< "$commit_json")"
-        commit_date="$(${lib.getExe jq} -er '.commit.committer.date | select(test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"))' <<< "$commit_json")"
-        app_commit_time="$(echo "$commit_date" | tr -d ':-' | sed 's/T/_/' | sed 's/Z//')"
+        tag_checkout="$(mktemp -d)"
+        trap 'rm -rf "$tag_checkout"' EXIT
+        ${lib.getExe git} -C "$tag_checkout" init -q
+        ${lib.getExe git} -C "$tag_checkout" fetch -q --depth=1 \
+          https://github.com/bropines/tailsocks.git "refs/tags/$tag"
+        app_commit="$(${lib.getExe git} -C "$tag_checkout" rev-parse 'FETCH_HEAD^{commit}')"
+        app_commit_time="$(TZ=UTC ${lib.getExe git} -C "$tag_checkout" log -1 \
+          --format=%cd --date=format-local:%Y%m%d_%H%M%S "$app_commit")"
 
         old_commit="$(sed -n 's/^[[:space:]]*appCommit = "\([^"]*\)";/\1/p' "$package_file" | head -n 1)"
         old_commit_time="$(sed -n 's/^[[:space:]]*appCommitTime = "\([^"]*\)";/\1/p' "$package_file" | head -n 1)"
@@ -391,15 +391,9 @@ let
         old_ts_version="$(sed -n 's/^[[:space:]]*tailscaleVersion = "\([^"]*\)";/\1/p' "$package_file" | head -n 1)"
         if [[ -n "$ts_version" && "$ts_version" != "$old_ts_version" ]]; then
           replace_literal "tailscaleVersion = \"$old_ts_version\";" "tailscaleVersion = \"$ts_version\";"
-          ts_ref_json="$(${lib.getExe curl} --fail --silent --show-error "''${auth_header[@]}" "https://api.github.com/repos/tailscale/tailscale/git/refs/tags/$ts_tag")"
-          ts_object_sha="$(${lib.getExe jq} -er '.object.sha' <<< "$ts_ref_json")"
-          ts_object_type="$(${lib.getExe jq} -er '.object.type' <<< "$ts_ref_json")"
-          if [[ "$ts_object_type" == "tag" ]]; then
-            ts_tag_json="$(${lib.getExe curl} --fail --silent --show-error "''${auth_header[@]}" "https://api.github.com/repos/tailscale/tailscale/git/tags/$ts_object_sha")"
-            ts_commit="$(${lib.getExe jq} -er '.object.sha | select(test("^[0-9a-f]{40}$"))' <<< "$ts_tag_json")"
-          else
-            ts_commit="$ts_object_sha"
-          fi
+          ${lib.getExe git} -C "$tag_checkout" fetch -q --depth=1 \
+            https://github.com/tailscale/tailscale.git "refs/tags/$ts_tag"
+          ts_commit="$(${lib.getExe git} -C "$tag_checkout" rev-parse 'FETCH_HEAD^{commit}')"
           old_ts_commit="$(sed -n 's/^[[:space:]]*tailscaleCommit = "\([^"]*\)";/\1/p' "$package_file" | head -n 1)"
           replace_literal "tailscaleCommit = \"$old_ts_commit\";" "tailscaleCommit = \"$ts_commit\";"
           old_ts_hash="$(nix eval --impure --raw .#apk_tailsocks.tailscaleSrc.outputHash)"
@@ -420,8 +414,17 @@ let
         # trying to install build-tools 35 into the read-only SDK.
         src_for_lock="$(nix build .#apk_tailsocks.src --no-link --print-out-paths)"
         lock_tmp="$(mktemp -d)"
+        trap 'rm -rf "$tag_checkout" "$lock_tmp"' EXIT
         cp -R "$src_for_lock/." "$lock_tmp/"
         chmod -R u+w "$lock_tmp"
+        bridge="$(nix build .#apk_tailsocks.appctrArtifacts --no-link --print-out-paths)"
+        install -Dm644 "$bridge/appctr.aar" "$lock_tmp/appctr/tmp/appctr.aar"
+        touch -d @4102444800 "$lock_tmp/appctr/tmp/appctr.aar"
+        rm -rf "$lock_tmp/app/src/main/jni/hev-socks5-tunnel"
+        mkdir -p "$lock_tmp/app/src/main/jniLibs" "$lock_tmp/app/src/main/jni/hev-socks5-tunnel"
+        cp -a "$bridge/jniLibs/." "$lock_tmp/app/src/main/jniLibs/"
+        cp -R ${hevSocks5Tunnel}/. "$lock_tmp/app/src/main/jni/hev-socks5-tunnel/"
+        chmod -R u+w "$lock_tmp/app/src/main/jni/hev-socks5-tunnel"
         short_commit="$(sed -n 's/^[[:space:]]*appCommit = "\([^"]*\)";/\1/p' "$package_file" | head -n 1 | cut -c1-6)"
         # Host updateScripts lack stdenv's substituteInPlace; mirror it with awk.
         replace_in_file() {
@@ -451,14 +454,19 @@ let
         replace_in_file "$gradle_kts" \
           '    compileSdk = 37' \
           '    compileSdk = 37; buildToolsVersion = "36.0.0"'
-        nix develop .#apk_tailsocks -c bash -c '
+        nix develop .#apk_tailsocks -c bash -ec '
           cd "$1"
           nix run github:tadfisher/gradle2nix/v2 -- \
             --gradle-wrapper="$2" \
+            --lock-file=gradle-base.lock \
+            -- -PallowUnsignedRelease
+          nix run github:tadfisher/gradle2nix/v2 -- \
+            --gradle-wrapper="$2" \
+            --lock-file=gradle-release.lock --task=:app:assembleRelease \
             -- -PallowUnsignedRelease
         ' bash "$lock_tmp" ${gradle.version}
+        ${lib.getExe jq} -sS '.[0] * .[1]' "$lock_tmp/gradle-base.lock" "$lock_tmp/gradle-release.lock" > "$lock_tmp/gradle.lock"
         mv "$lock_tmp/gradle.lock" app/apks/tailsocks/gradle.lock
-        rm -rf "$lock_tmp"
       '';
     };
 

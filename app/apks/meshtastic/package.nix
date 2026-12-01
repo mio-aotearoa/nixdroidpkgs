@@ -28,14 +28,14 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "meshtastic";
-      version = "2.8.4";
+      version = "2.8.5";
 
       src = fetchFromGitHub {
         owner = "meshtastic";
         repo = "Meshtastic-Android";
         name = "meshtastic-${finalAttrs.version}-source";
         tag = "v${finalAttrs.version}";
-        hash = "sha256-JkQNG9p9mvEC72LqMVGtukoY2Shl05aJNKLQKRCPMdE=";
+        hash = "sha256-uHq5UkzUcLX4gj/1fGsnmxdlx3esYAbkQyIZX6JG3Es=";
         fetchSubmodules = true;
       };
 
@@ -61,7 +61,6 @@ let
       passthru.updateScript = nix-update-script {
         extraArgs = [
           "--flake"
-          "--use-github-releases"
           "--version-regex=^v?([0-9]+\\.[0-9]+\\.[0-9]+)$"
         ];
       };
