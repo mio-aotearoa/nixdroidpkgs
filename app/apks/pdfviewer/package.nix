@@ -47,7 +47,7 @@ let
       npmDeps = fetchNpmDeps {
         pname = "npm-deps-${pname}";
         inherit version src;
-        hash = "sha256-YyAX63p5n7axCiEL2O6q/5oFGUxGO+sXnj0B6BFIGNI=";
+        hash = "sha256-G2oA5j9KKQ20DSf4rjbD3Y8HsczPp4PP+sSq6QrgTg8=";
       };
 
       patches = [
