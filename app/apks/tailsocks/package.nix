@@ -39,22 +39,22 @@ let
 
   gradle = gradle_9_2_1;
 
-  version = "6.5.5";
+  version = "6.6.4";
   src = fetchFromGitHub {
     owner = "bropines";
     repo = "tailsocks";
     name = "tailsocks-${version}-source";
     tag = "v${version}";
-    hash = "sha256-A0Ym4HYUu5mKbWvgk901sVMH8oeW9ASjlQxT/3s6V0c=";
+    hash = "sha256-h/GFFkUBxbnxbpZ1xTNWVhnzHXeQzTL+iF15E0VelSg=";
   };
 
   tailscaleVersion = "1.104.5";
   # git rev-parse v1.104.5^{}
   tailscaleCommit = "73a48057aaf5f60e4f770b398e9b7af576b01dbe";
-  # git rev-parse v6.5.5^{}
-  appCommit = "1e99f4793a168cd23479e57985f8108327bdafde";
-  # TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d_%H%M%S v6.5.5^{}
-  appCommitTime = "20261129_180411";
+  # git rev-parse v6.6.4^{}
+  appCommit = "1b7702885c1a26d51c1e111622009e193ac40782";
+  # TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d_%H%M%S v6.6.4^{}
+  appCommitTime = "20261130_221145";
 
   tailscaleSrc = fetchFromGitHub {
     owner = "tailscale";

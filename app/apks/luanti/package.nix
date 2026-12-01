@@ -15,7 +15,7 @@
 let
   appPackage =
     let
-      version = "5.18.0";
+      version = "5.18.1";
 
       androidSdk = androidSdkBuilder (s: [
         s.cmdline-tools-latest
@@ -38,7 +38,7 @@ let
         owner = "luanti-org";
         repo = "luanti";
         tag = version;
-        hash = "sha256-39N8CiAh8d6nmQdEaf+P8kDaasxUJFvpJfDKItQL9uw=";
+        hash = "sha256-ZcgwdzjkpazanUee82edrrs58P9+yquxRaqxfLiSnpY=";
       };
 
       sourceRoot = "${finalAttrs.src.name}/android";

@@ -26,14 +26,14 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "thunderbird-android";
-      version = "25.0";
+      version = "26.0";
 
       src = fetchFromGitHub {
         owner = "thunderbird";
         repo = "thunderbird-android";
         name = "thunderbird-${finalAttrs.version}-source";
         tag = "THUNDERBIRD_${lib.replaceStrings [ "." ] [ "_" ] finalAttrs.version}";
-        hash = "sha256-CMnJk3JoKbsL2u4rNKL0yX8Dw3jlZHhM2loSGRp6nnk=";
+        hash = "sha256-5eDJRsvtRATcewHpzUmbkOudXszIS+kGMOjKRKDU5LU=";
       };
 
       patches = [

@@ -35,12 +35,12 @@ let
       aapt2Path = "${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2";
 
       # git ls-tree 2.3.13 AndroidLibXrayLite
-      xrayLiteVersion = "b5a377087e74eaa34e86718710b04c50f4b767f5";
+      xrayLiteVersion = "e23aca42e775ea9c31dc4e37a3472927caa3b9cf";
       androidLibXrayLiteSrc = fetchFromGitHub {
         owner = "2dust";
         repo = "AndroidLibXrayLite";
         rev = xrayLiteVersion;
-        hash = "sha256-Tq3VCILCyxPifUyoKWrkWyhlYcuUC9UzDJPP9vAI5SU=";
+        hash = "sha256-u+0dUCj2ndThVcShXluxNdDowwtaf1HrOTEWxtRlrxI=";
       };
 
       androidLibXrayLiteGoModCache = stdenvNoCC.mkDerivation {
@@ -55,7 +55,7 @@ let
 
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
-        outputHash = "sha256-Zq6l56Q0v+mdB4w34RiZIzEBVuDEqSktsNPzXOFbcwQ=";
+        outputHash = "sha256-FA9ElKup93ZDUTXA2GXJVae63ykusKcUhtviWEz0I6M=";
 
         dontConfigure = true;
         dontFixup = true;
