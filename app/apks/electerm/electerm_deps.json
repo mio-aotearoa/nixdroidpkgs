@@ -452,12 +452,6 @@
    "module": "sha256-cL4Y8GBA6Tt5lr4FroRGBiuiaqQR2F5zydzXHl5u3wQ=",
    "pom": "sha256-29EePBH09HqyCK2U3ipb8J0/u0sKhP3PWc0CFB1Vjxw="
   },
-  "com/android/tools/build#aapt2/8.13.0-13719691": {
-   "pom": "sha256-rYAnfvxXbsfwpxr+TR17K33Xp9SGo/cJosWYeukgWFQ="
-  },
-  "com/android/tools/build#aapt2/8.13.0-13719691/linux": {
-   "jar": "sha256-wa69lqFEMT2mXeZ1zB9ZBBtBpS6EQijTEbtYDtgwsNk="
-  },
   "com/android/tools/build#aaptcompiler/8.13.0": {
    "jar": "sha256-9ek62kopAqXYGBaLQHLQgffPoELqbQBlbaQhc7yn/n8=",
    "module": "sha256-MsMT7QGm4AbuPqxxfBfB5dIYqd8lZ1KNNLF6WmdC3gk=",

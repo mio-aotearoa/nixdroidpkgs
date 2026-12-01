@@ -96,7 +96,7 @@ let
         pname = "haven-rdp-transport-jni-libs";
         inherit (finalAttrs0) version src;
         cargoRoot = "rdp-kotlin/rust";
-        hash = "sha256-I7frosTX1HpxFzdWuBRtWt61b5dErG9EPYOFkR8DOdA=";
+        hash = "sha256-l1dyaJusG4h6kdUbxLTzC+opMO6C43/PGSAqvfmXS8s=";
       };
 
       mkRdpTransportJniLib =
@@ -215,7 +215,7 @@ let
           --replace-fail 'if err := goInstall([]string{"golang.org/x/mobile/cmd/gobind@latest"}, nil); err != nil {' \
                          'if _, err := exec.LookPath("gobind"); err != nil {'
         patch -d x-mobile -p1 < ${../tailscale/gomobile-avoid-empty-go-mod.patch}
-        (cd go && go mod edit -go=1.27.2 -replace=golang.org/x/mobile=${replacement})
+        (cd go && go mod edit -replace=golang.org/x/mobile=${replacement})
       '';
 
       # Keep these commits aligned with upstream's openvpn3-core/deps.lock.
@@ -302,15 +302,23 @@ let
         '';
       };
 
+      rcloneGo = go_1_27.overrideAttrs (_: rec {
+        version = "1.27.4";
+        src = fetchurl {
+          url = "https://go.dev/dl/go${version}.src.tar.gz";
+          hash = "sha256-c8+4VxrsDAEXdofbhxY9Rqog6XeWcncokaoXZU2aYJk=";
+        };
+      });
+
       rcloneGoModCache = stdenvNoCC.mkDerivation {
         pname = "haven-rclone-go-mod-cache";
         inherit (finalAttrs0) version src;
 
-        nativeBuildInputs = [ go_1_27 ];
+        nativeBuildInputs = [ rcloneGo ];
 
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
-        outputHash = "sha256-aEVbt7zZck+Nthri7oVBl5ghqj3syH/MRH5gkVPjbzE=";
+        outputHash = "sha256-KOIkFKowQwoF/HoWT2Ep9rsQJVX0/aQ0Y2D5r/MZI6Q=";
         dontConfigure = true;
         dontFixup = true;
 
@@ -322,9 +330,7 @@ let
           export GOPATH="$TMPDIR/go"
           export GOCACHE="$TMPDIR/go-build-cache"
           export GOMODCACHE="$TMPDIR/go-mod-cache"
-          # Prefer a matching toolchain when nixpkgs go is older than go.mod;
-          # with go >= 1.26.6 this typically does not download anything.
-          export GOTOOLCHAIN=auto
+          export GOTOOLCHAIN=local
           export GOPROXY=https://proxy.golang.org,direct
           export GOSUMDB=sum.golang.org
           export GODEBUG=http2client=0
@@ -361,7 +367,7 @@ let
         inherit (finalAttrs0) version src;
 
         nativeBuildInputs = [
-          go_1_27
+          rcloneGo
           jdk21_headless
           unzip
         ];
@@ -387,20 +393,10 @@ let
           cp -R ${rcloneGoModCache}/cache "$GOMODCACHE"
           chmod -R u+w "$GOMODCACHE"
 
-          # nixpkgs go_1_27 is currently 1.27.3; pin GOTOOLCHAIN=local and
-          # downgrade module go directives that demand a newer patch release.
-          for ts_mod in "$GOMODCACHE"/tailscale.com@v*/go.mod \
-            "$GOMODCACHE"/cache/download/tailscale.com/@v/*.mod; do
-            if [ -f "$ts_mod" ] && grep -q 'go 1.27.4' "$ts_mod"; then
-              substituteInPlace "$ts_mod" --replace-fail "go 1.27.4" "go 1.27.3"
-            fi
-          done
-
           export GOBIN="$TMPDIR/go-bin"
           mkdir -p "$GOBIN"
           export PATH="$GOBIN:$PATH"
 
-          # Upstream/tailscale need go >= 1.26.6; nixpkgs go_1_27 is new enough now.
           export GOTOOLCHAIN=local
           export GOPROXY=off
           export GOSUMDB=off
@@ -415,15 +411,6 @@ let
             cp -R ${openvpn3Native} ../core/tunnel/jniLibs-openvpn3
             chmod -R u+w ../core/tunnel/jniLibs-openvpn3
             cd go
-
-            # prepareXMobile already rewrites this module's `go` directive.
-            # After downgrading Tailscale's go.mod in the module cache, refresh
-            # the matching go.sum hashes so offline module auth still passes.
-            if grep -q 'tailscale.com v1.104.7/go.mod h1:pNl682NgUoac2/Um3khv8pduX3D1YPBZTL067+zo8wY=' go.sum; then
-              substituteInPlace go.sum \
-                --replace-fail "tailscale.com v1.104.7/go.mod h1:pNl682NgUoac2/Um3khv8pduX3D1YPBZTL067+zo8wY=" \
-                               "tailscale.com v1.104.7/go.mod h1:RROMXOJKiSHdVBeNtruULbCtqamzizsDgqQRYlCHclM="
-            fi
 
             (cd ../x-mobile/cmd/gobind && go build -o "$GOBIN/gobind")
             (cd ../x-mobile/cmd/gomobile && go build -o "$GOBIN/gomobile")
@@ -543,7 +530,7 @@ let
     in
     {
       pname = "haven";
-      version = "5.94.72";
+      version = "5.94.92";
 
       __darwinAllowLocalNetworking = true;
       __noChroot = stdenv.hostPlatform.isDarwin;
@@ -554,7 +541,7 @@ let
         name = "haven-${finalAttrs0.version}-source";
         tag = "v${finalAttrs0.version}";
         fetchSubmodules = true;
-        hash = "sha256-ASX68+//Mx+KS2c0hanJdD/bKCTeTfdFaBxvWmrH3N4=";
+        hash = "sha256-+ctEbWTB/ROsJCPDQdcnS2DbbY4B3vNzH3otiU4Rb0I=";
       };
 
       patches = [

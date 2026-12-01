@@ -2,19 +2,22 @@
   mk-apk-package,
   lib,
   jdk21_headless,
-  gradle_9_5_1,
+  gradle_9_6_1,
   stdenv,
   fetchgit,
+  git,
+  nix-update,
+  writeShellScriptBin,
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
 }:
 let
-  version = "4.8.4";
+  version = "4.8.5";
 
   src = fetchgit {
     url = "https://gitlab.com/AuroraOSS/AuroraStore.git";
     tag = version;
-    hash = "sha256-Xmzu4CGhzM1qZZm6WpVW4lbZZHo83hpsctWxezfO23Q=";
+    hash = "sha256-MumDJiQwrt2ePKnPuPOqOagbixKoZZ+ODUbiooBLM20=";
   };
 
   androidSdk = androidSdkBuilder (s: [
@@ -22,12 +25,11 @@ let
     s.platform-tools
     s.platforms-android-36
     s.platforms-android-37-0
-    s.build-tools-35-0-0
     s.build-tools-36-0-0
     s.build-tools-36-1-0
   ]);
 
-  gradle = gradle_9_5_1;
+  gradle = gradle_9_6_1;
 
   appPackage = stdenv.mkDerivation (finalAttrs: {
     pname = "aurorastore";
@@ -37,6 +39,15 @@ let
 
     gradleBuildTask = ":app:assembleVanillaRelease";
     gradleUpdateTask = finalAttrs.gradleBuildTask;
+    passthru.updateScript = writeShellScriptBin "update-aurorastore" ''
+      set -euo pipefail
+      latest="$(${lib.getExe git} ls-remote --tags --refs --sort=-version:refname \
+        https://gitlab.com/AuroraOSS/AuroraStore.git | awk -F/ '$NF ~ /^[0-9]+\.[0-9]+\.[0-9]+$/ && !seen++ { print $NF }')"
+      test -n "$latest"
+      ${lib.getExe nix-update} --flake --src-only --version="$latest" apk_aurorastore
+      update_script="$(nix build .#apk_aurorastore.mitmCache.updateScript --no-link --print-out-paths)"
+      "$update_script"
+    '';
 
     mitmCache = gradle.fetchDeps {
       inherit (finalAttrs) pname;

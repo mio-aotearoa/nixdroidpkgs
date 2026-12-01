@@ -45,13 +45,13 @@ let
       # Upstream app versionName is 0.29; nix version tracks the unstable rev + our patch train.
       upstreamVersionName = "0.29";
       patchVersion = "p2";
-      version = "0.29-unstable-2026-11-24+${finalAttrs.patchVersion}";
+      version = "0.29-unstable-2026-11-26+${finalAttrs.patchVersion}";
 
       src = fetchFromGitHub {
         owner = "AsteroidOS";
         repo = "AsteroidOSSync";
-        rev = "e1726d205103e36487a15cffb8dd74e595c310d7";
-        hash = "sha256-J74jQjKft/04G8VgAXsN5Q3GUYTZf8bx4tNE/ObBMj0=";
+        rev = "3bda9fa7a0020aff172c5ca00d5da3b874912a76";
+        hash = "sha256-vG+4q7AuC5JT3nkyDMj6BQhEVaFEfQFk6abSQZhQ/k8=";
       };
 
       patches = [

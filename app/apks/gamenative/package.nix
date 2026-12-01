@@ -9,7 +9,8 @@
 
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
-  nix-update-script,
+  nix-update,
+  writeShellScriptBin,
 }:
 let
   appPackage =
@@ -29,19 +30,22 @@ let
         s.platforms-android-36
         s.build-tools-35-0-0
         s.build-tools-36-0-0
+        s.ndk-27-3-13750724
+        s.cmake-3-22-1
       ]);
 
       gradle = gradle_8_12_1;
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "gamenative";
-      version = "1.4.0";
+      version = "1.4.1";
 
       src = fetchFromGitHub {
         owner = "utkarshdalal";
         repo = "GameNative";
         tag = "v${finalAttrs.version}";
-        hash = "sha256-g38rh36nFO9Fwi+IGgt1n6HEDHCdkFTG2mdVesMUBGY=";
+        fetchSubmodules = true;
+        hash = "sha256-bMfTrF6kwqSgFMiKAXwQ4w5FmOiqrh6HxjGXzbJXca0=";
       };
 
       patches = [
@@ -49,11 +53,6 @@ let
         ./gamenative.patch
         ./fix-dependency-resolution.patch
       ];
-
-      postPatch = ''
-        substituteInPlace app/build.gradle.kts \
-          --replace-fail '    ndkVersion = "27.3.13750724"' ""
-      '';
 
       gradleBuildTask = ":app:assembleModernRelease";
       gradleUpdateTask = finalAttrs.gradleBuildTask;
@@ -108,7 +107,12 @@ let
       '';
 
       passthru = {
-        updateScript = nix-update-script { };
+        updateScript = writeShellScriptBin "update-gamenative" ''
+          set -euo pipefail
+          ${lib.getExe nix-update} --flake --src-only apk_gamenative
+          update_script="$(nix build .#apk_gamenative.mitmCache.updateScript --no-link --print-out-paths)"
+          "$update_script"
+        '';
       };
 
       meta = with lib; {
