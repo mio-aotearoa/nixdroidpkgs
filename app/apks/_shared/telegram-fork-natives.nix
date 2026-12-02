@@ -1,7 +1,7 @@
 # Native JNI libraries shared by the Telegram Android forks in
-# app/apks/forkgram and app/apks/forkgram-classic: the tlottie and
-# gram-wallet static libraries are built with the same cross Rust toolchain
-# from each package's own source checkout.
+# app/apks/forkgram and app/apks/forkgram-classic: the tlottie, tinylid,
+# tinyasr, and gram-wallet static libraries are built with the same cross Rust
+# toolchain from each package's own source checkout.
 #
 # Usage:
 #   natives = import ../_shared/telegram-fork-natives.nix {
@@ -122,7 +122,124 @@ let
     hash = "sha256-awT4+c2Woe2SrnXPKS9uhvDuyYlhxp6CZMdHpXBIAog=";
   };
 
-  llvmObjcopy = "${androidSdk}/share/android-sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-objcopy";
+  ndkBin = "${androidSdk}/share/android-sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin";
+  llvmAr = "${ndkBin}/llvm-ar";
+  llvmLld = "${ndkBin}/ld.lld";
+  llvmObjcopy = "${ndkBin}/llvm-objcopy";
+
+  # Cargo flags and relocatable prelinking (--whole-archive + --keep-global-symbol)
+  # adapted from TMessagesProj/jni/prebuild/build_{tinylid,tinyasr}.sh in
+  # forkgram/TelegramAndroid (GPL-2.0-or-later):
+  # https://github.com/forkgram/TelegramAndroid/tree/13.3.1.0/TMessagesProj/jni/prebuild
+  mkTinylidArchive =
+    {
+      abi,
+      crossPkgs,
+      rustTarget,
+    }:
+    crossPkgs.rustPlatform.buildRustPackage {
+      pname = "forkgram-tinylid-${abi}";
+      inherit version src;
+
+      sourceRoot = "${src.name}/TMessagesProj/jni/tinylid";
+      cargoVendorDir = ".";
+      CARGO_BUILD_TARGET = rustTarget;
+      doCheck = false;
+
+      buildPhase = ''
+        runHook preBuild
+        cargo rustc \
+          --locked \
+          --profile release \
+          --target ${rustTarget} \
+          --lib \
+          --no-default-features \
+          --features c-api \
+          --crate-type staticlib \
+          -- \
+          -C metadata=tinylid-staticlib
+        runHook postBuild
+      '';
+
+      installPhase = ''
+        runHook preInstall
+        "${llvmLld}" -r --whole-archive target/${rustTarget}/release/libtinylid.a -o tinylid.o
+        "${llvmObjcopy}" --wildcard --keep-global-symbol='tinylid_*' tinylid.o
+        mkdir -p "$out/${abi}"
+        "${llvmAr}" rcD "$out/${abi}/libtinylid.a" tinylid.o
+        runHook postInstall
+      '';
+    };
+
+  tinylidArm64 = mkTinylidArchive {
+    abi = "arm64-v8a";
+    crossPkgs = aarch64AndroidPkgs;
+    rustTarget = "aarch64-linux-android";
+  };
+
+  tinylidArmv7 = mkTinylidArchive {
+    abi = "armeabi-v7a";
+    crossPkgs = armv7AndroidPkgs;
+    rustTarget = "armv7-linux-androideabi";
+  };
+
+  mkTinyasrArchive =
+    {
+      abi,
+      crossPkgs,
+      rustTarget,
+    }:
+    crossPkgs.rustPlatform.buildRustPackage {
+      pname = "forkgram-tinyasr-${abi}";
+      inherit version src;
+
+      sourceRoot = "${src.name}/TMessagesProj/jni/tinyasr";
+      cargoVendorDir = ".";
+      CARGO_BUILD_TARGET = rustTarget;
+      doCheck = false;
+
+      postPatch = ''
+        if [[ ! -f Cargo.lock ]]; then
+          cargo generate-lockfile --offline
+        fi
+      '';
+
+      buildPhase = ''
+        runHook preBuild
+        cargo rustc \
+          --locked \
+          --profile release \
+          --target ${rustTarget} \
+          --lib \
+          --no-default-features \
+          --features c-api \
+          --crate-type staticlib \
+          -- \
+          -C metadata=tinyasr-staticlib
+        runHook postBuild
+      '';
+
+      installPhase = ''
+        runHook preInstall
+        "${llvmLld}" -r --whole-archive target/${rustTarget}/release/libtinyasr.a -o tinyasr.o
+        "${llvmObjcopy}" --wildcard --keep-global-symbol='tinyasr_*' tinyasr.o
+        mkdir -p "$out/${abi}"
+        "${llvmAr}" rcD "$out/${abi}/libtinyasr.a" tinyasr.o
+        runHook postInstall
+      '';
+    };
+
+  tinyasrArm64 = mkTinyasrArchive {
+    abi = "arm64-v8a";
+    crossPkgs = aarch64AndroidPkgs;
+    rustTarget = "aarch64-linux-android";
+  };
+
+  tinyasrArmv7 = mkTinyasrArchive {
+    abi = "armeabi-v7a";
+    crossPkgs = armv7AndroidPkgs;
+    rustTarget = "armv7-linux-androideabi";
+  };
 
   mkWalletArchive =
     {
@@ -176,6 +293,10 @@ in
 {
   inherit
     androidSdk
+    tinyasrArm64
+    tinyasrArmv7
+    tinylidArm64
+    tinylidArmv7
     tlottieArm64
     tlottieArmv7
     tlottieCargoDeps
