@@ -172,10 +172,79 @@ let
     crossPkgs = armv7AndroidPkgs;
     rustTarget = "armv7-linux-androideabi";
   };
+
+  mkSpeechArchives =
+    { abi, crossPkgs }:
+    crossPkgs.stdenv.mkDerivation {
+      pname = "forkgram-speech-${abi}";
+      inherit version src;
+      strictDeps = true;
+      nativeBuildInputs = [
+        crossPkgs.buildPackages.cargo
+        crossPkgs.buildPackages.rustc
+      ];
+      env = {
+        ABIS = abi;
+        ANDROID_SDK_ROOT = "${androidSdk}/share/android-sdk";
+        CARGO_NET_OFFLINE = "true";
+      };
+
+      buildPhase = ''
+        runHook preBuild
+        export LIB_DIR="$PWD/speech/lib"
+        export INCLUDE_DIR="$PWD/speech/include"
+        bash TMessagesProj/jni/prebuild/build_tinylid.sh
+        bash TMessagesProj/jni/prebuild/build_tinyasr.sh
+
+        # Adapted from Forkgram's build_tinyasr.sh (GPL-2.0, see repository LICENSE).
+        # https://github.com/forkgram/TelegramAndroid/blob/13.3.1.0/TMessagesProj/jni/prebuild/build_tinyasr.sh
+        # Keep tinylid's Rust runtime symbols local so they can coexist with the wallet's.
+        (
+          source TMessagesProj/jni/prebuild/common.sh
+          archive="$LIB_DIR/${abi}/libtinylid.a"
+          "$NDK_TOOLCHAIN/bin/ld.lld" -r --whole-archive "$archive" -o "$TMPDIR/tinylid.o"
+          "$NDK_TOOLCHAIN/bin/llvm-objcopy" --wildcard --keep-global-symbol='tinylid_*' "$TMPDIR/tinylid.o"
+          "$NDK_TOOLCHAIN/bin/llvm-ar" rcD "$TMPDIR/libtinylid.a" "$TMPDIR/tinylid.o"
+          mv "$TMPDIR/libtinylid.a" "$archive"
+        )
+        runHook postBuild
+      '';
+
+      installPhase = ''
+        runHook preInstall
+        mv speech "$out"
+        runHook postInstall
+      '';
+      dontFixup = true;
+    };
+
+  speechArm64 = mkSpeechArchives {
+    abi = "arm64-v8a";
+    crossPkgs = aarch64AndroidPkgs;
+  };
+
+  speechArmv7 = mkSpeechArchives {
+    abi = "armeabi-v7a";
+    crossPkgs = armv7AndroidPkgs;
+  };
+
+  installSpeechArchives = ''
+    prebuild=TMessagesProj/jni/prebuild
+    cat > "$prebuild/install_speech_archives.sh" <<'EOF'
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source "$(dirname "$0")/common.sh"
+    install -Dm644 -t "$LIB_DIR/arm64-v8a" ${speechArm64}/lib/arm64-v8a/*.a
+    install -Dm644 -t "$LIB_DIR/armeabi-v7a" ${speechArmv7}/lib/armeabi-v7a/*.a
+    install -Dm644 ${speechArm64}/include/tinyasr/tinyasr.h "$INCLUDE_DIR/tinyasr/tinyasr.h"
+    EOF
+    chmod +x "$prebuild/install_speech_archives.sh"
+  '';
 in
 {
   inherit
     androidSdk
+    installSpeechArchives
     tlottieArm64
     tlottieArmv7
     tlottieCargoDeps

@@ -1,8 +1,6 @@
-diff --git a/settings.gradle.kts b/settings.gradle.kts
-index 86e7950..84f2d29 100644
 --- a/settings.gradle.kts
 +++ b/settings.gradle.kts
-@@ -18,7 +18,6 @@ pluginManagement {
+@@ -18,7 +18,6 @@
  }
  
  plugins {
@@ -10,7 +8,7 @@ index 86e7950..84f2d29 100644
  }
  
  dependencyResolutionManagement {
-@@ -31,12 +30,6 @@ dependencyResolutionManagement {
+@@ -36,12 +35,6 @@
                  includeGroupAndSubgroups("com.google")
              }
          }
@@ -23,15 +21,16 @@ index 86e7950..84f2d29 100644
          maven(url = "https://jitpack.io") {
              mavenContent {
                  includeGroup("com.github.ByteHamster")
-@@ -70,7 +63,6 @@ if (useLocalComponents || useLocalBolt) {
+@@ -81,8 +74,6 @@
  }
  
  include(
 -    ":app-k9mail",
+-    ":app-k9mail:benchmarks",
      ":app-thunderbird",
+     ":app-thunderbird:benchmarks",
  )
- 
-@@ -111,7 +103,6 @@ include(
+@@ -128,7 +119,6 @@
  
  include(
      ":feature:funding:api",
@@ -39,7 +38,7 @@ index 86e7950..84f2d29 100644
      ":feature:funding:link",
      ":feature:funding:noop",
  )
-@@ -168,7 +159,6 @@ include(
+@@ -190,7 +180,6 @@
  include(
      ":feature:telemetry:api",
      ":feature:telemetry:noop",

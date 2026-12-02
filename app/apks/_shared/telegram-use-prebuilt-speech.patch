@@ -1,0 +1,12 @@
+--- a/TMessagesProj/jni/prebuild/build_all.sh
++++ b/TMessagesProj/jni/prebuild/build_all.sh
+@@ -27,8 +27,7 @@
+     build_dav1d.sh
+     build_ffmpeg.sh
+     build_tlottie.sh
+-    build_tinylid.sh
+-    build_tinyasr.sh
++    install_speech_archives.sh
+     build_wallet_engine.sh
+     build_tdlib.sh
+     build_wamr.sh

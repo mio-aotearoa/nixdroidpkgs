@@ -125,6 +125,8 @@ let
       pname = "tailscale";
       inherit version src;
 
+      patches = [ ./taildrop-fileops-close.patch ];
+
       passthru = {
         inherit goModCache tailscaleSrc xMobileSrc;
 

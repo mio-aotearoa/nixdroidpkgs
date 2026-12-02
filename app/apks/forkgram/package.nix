@@ -99,6 +99,7 @@ buildGradlePackage {
   ];
 
   patches = [
+    ../_shared/telegram-use-prebuilt-speech.patch
     # TODO: consider https://github.com/DrKLO/Telegram/pull/1854
     ./0001-Killergram.patch
     # NOTE: The max account patch renders the application unusable.
@@ -133,6 +134,7 @@ buildGradlePackage {
     cp "$SCRIPT_DIR/wallet_engine/armeabi-v7a/libwallet_engine.a" "$LIB_DIR/armeabi-v7a/"
     EOF
             
+            ${natives.installSpeechArchives}
             patchShebangs TMessagesProj/jni/
 
             substituteInPlace TMessagesProj/jni/prepare.py \

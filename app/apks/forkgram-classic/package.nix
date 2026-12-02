@@ -100,6 +100,7 @@ buildGradlePackage {
   ];
 
   patches = [
+    ../_shared/telegram-use-prebuilt-speech.patch
     ./0001-Killergram.patch
     ./fdroid.patch
   ];
@@ -130,6 +131,7 @@ buildGradlePackage {
     cp "$SCRIPT_DIR/wallet_engine/armeabi-v7a/libwallet_engine.a" "$LIB_DIR/armeabi-v7a/"
     EOF
             
+            ${natives.installSpeechArchives}
             patchShebangs TMessagesProj/jni/
 
             substituteInPlace TMessagesProj/jni/prepare.py \
