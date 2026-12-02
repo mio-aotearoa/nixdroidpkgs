@@ -201,15 +201,17 @@ fetch.git = "https://github.com/termux/termux-x11.git"
 git.fetchSubmodules = true
 
 # samsung-sm8550-cola2261 sources for dm3q, tracking lineage-23.2
+# The device and kernel repos were archived upstream and renamed with a `-old`
+# suffix, so they are fetched from the renamed repos.
 [cola2261_device_dm3q]
-src.git = "https://github.com/samsung-sm8550-cola2261/android_device_samsung_dm3q.git"
+src.git = "https://github.com/samsung-sm8550-cola2261/android_device_samsung_dm3q-old.git"
 src.branch = "lineage-23.2"
-fetch.git = "https://github.com/samsung-sm8550-cola2261/android_device_samsung_dm3q.git"
+fetch.git = "https://github.com/samsung-sm8550-cola2261/android_device_samsung_dm3q-old.git"
 
 [cola2261_device_sm8550_common]
-src.git = "https://github.com/samsung-sm8550-cola2261/android_device_samsung_sm8550-common.git"
+src.git = "https://github.com/samsung-sm8550-cola2261/android_device_samsung_sm8550-common-old.git"
 src.branch = "lineage-23.2"
-fetch.git = "https://github.com/samsung-sm8550-cola2261/android_device_samsung_sm8550-common.git"
+fetch.git = "https://github.com/samsung-sm8550-cola2261/android_device_samsung_sm8550-common-old.git"
 
 [cola2261_vendor_dm3q]
 src.git = "https://github.com/samsung-sm8550-cola2261/proprietary_vendor_samsung_dm3q.git"
@@ -222,14 +224,14 @@ src.branch = "lineage-23.2"
 fetch.git = "https://github.com/samsung-sm8550-cola2261/proprietary_vendor_samsung_sm8550-common.git"
 
 [cola2261_kernel_sm8550]
-src.git = "https://github.com/samsung-sm8550-cola2261/android_kernel_samsung_sm8550.git"
+src.git = "https://github.com/samsung-sm8550-cola2261/android_kernel_samsung_sm8550-old.git"
 src.branch = "lineage-23.2"
-fetch.git = "https://github.com/samsung-sm8550-cola2261/android_kernel_samsung_sm8550.git"
+fetch.git = "https://github.com/samsung-sm8550-cola2261/android_kernel_samsung_sm8550-old.git"
 
 [cola2261_kernel_sm8550_modules]
-src.git = "https://github.com/samsung-sm8550-cola2261/android_kernel_samsung_sm8550-modules.git"
+src.git = "https://github.com/samsung-sm8550-cola2261/android_kernel_samsung_sm8550-modules-old.git"
 src.branch = "lineage-23.2"
-fetch.git = "https://github.com/samsung-sm8550-cola2261/android_kernel_samsung_sm8550-modules.git"
+fetch.git = "https://github.com/samsung-sm8550-cola2261/android_kernel_samsung_sm8550-modules-old.git"
 
 [cola2261_hardware_samsung]
 src.git = "https://github.com/samsung-sm8550-cola2261/android_hardware_samsung.git"

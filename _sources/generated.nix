@@ -38,7 +38,7 @@
     pname = "cola2261_device_dm3q";
     version = "2f16cacd879edef6a551de89e449fe42449179db";
     src = fetchgit {
-      url = "https://github.com/samsung-sm8550-cola2261/android_device_samsung_dm3q.git";
+      url = "https://github.com/samsung-sm8550-cola2261/android_device_samsung_dm3q-old.git";
       rev = "2f16cacd879edef6a551de89e449fe42449179db";
       fetchSubmodules = false;
       deepClone = false;
@@ -52,7 +52,7 @@
     pname = "cola2261_device_sm8550_common";
     version = "36d871df9b672a47c849583894500cfaa7d838b7";
     src = fetchgit {
-      url = "https://github.com/samsung-sm8550-cola2261/android_device_samsung_sm8550-common.git";
+      url = "https://github.com/samsung-sm8550-cola2261/android_device_samsung_sm8550-common-old.git";
       rev = "36d871df9b672a47c849583894500cfaa7d838b7";
       fetchSubmodules = false;
       deepClone = false;
@@ -80,7 +80,7 @@
     pname = "cola2261_kernel_sm8550";
     version = "c10438709d017451a5845217252b7cf3e97e0177";
     src = fetchgit {
-      url = "https://github.com/samsung-sm8550-cola2261/android_kernel_samsung_sm8550.git";
+      url = "https://github.com/samsung-sm8550-cola2261/android_kernel_samsung_sm8550-old.git";
       rev = "c10438709d017451a5845217252b7cf3e97e0177";
       fetchSubmodules = false;
       deepClone = false;
@@ -94,7 +94,7 @@
     pname = "cola2261_kernel_sm8550_modules";
     version = "2f3d47292a970a6e2a25cad8dab6daa4c019df0f";
     src = fetchgit {
-      url = "https://github.com/samsung-sm8550-cola2261/android_kernel_samsung_sm8550-modules.git";
+      url = "https://github.com/samsung-sm8550-cola2261/android_kernel_samsung_sm8550-modules-old.git";
       rev = "2f3d47292a970a6e2a25cad8dab6daa4c019df0f";
       fetchSubmodules = false;
       deepClone = false;
@@ -106,31 +106,31 @@
   };
   cola2261_vendor_dm3q = {
     pname = "cola2261_vendor_dm3q";
-    version = "6d148e37996cddcbe92d6d8133b12e617df75610";
+    version = "9f3bb6c642e4d5eb4e5be2b31d05b05edc20d948";
     src = fetchgit {
       url = "https://github.com/samsung-sm8550-cola2261/proprietary_vendor_samsung_dm3q.git";
-      rev = "6d148e37996cddcbe92d6d8133b12e617df75610";
+      rev = "9f3bb6c642e4d5eb4e5be2b31d05b05edc20d948";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-Y+u8kBDYOP1oSGEmiilIrcFQbNZemvOw4XDfygksCzU=";
+      sha256 = "sha256-UfieADFD0+c6h6Ylm0W8W8zfKYS42qNx/sV5z0zpz+w=";
     };
-    date = "2026-08-06";
+    date = "2026-10-16";
   };
   cola2261_vendor_sm8550_common = {
     pname = "cola2261_vendor_sm8550_common";
-    version = "3d9749aabb0089b54b7ffb69ff52cb0b02c280a2";
+    version = "65167fd7a74a05648b09794453907d41fe38432c";
     src = fetchgit {
       url = "https://github.com/samsung-sm8550-cola2261/proprietary_vendor_samsung_sm8550-common.git";
-      rev = "3d9749aabb0089b54b7ffb69ff52cb0b02c280a2";
+      rev = "65167fd7a74a05648b09794453907d41fe38432c";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-A9fMDG4abDmetxhAPk24XBrZlGcWTEo6wdZts902bEY=";
+      sha256 = "sha256-YTXX5ERzK+t3wXeE1aaNZHJ/lLEcTEbeOtgxHKyzOJg=";
     };
-    date = "2026-08-10";
+    date = "2026-07-27";
   };
   derpfest16_device_oneplus_enchilada = {
     pname = "derpfest16_device_oneplus_enchilada";
@@ -246,17 +246,17 @@
   };
   grapheneos_camera = {
     pname = "grapheneos_camera";
-    version = "07ec468426884a92bcb52a0d346c3a9cd7886800";
+    version = "040abf703521b76d73237bcc3ee8a0d5e171998a";
     src = fetchgit {
       url = "https://github.com/GrapheneOS/Camera.git";
-      rev = "07ec468426884a92bcb52a0d346c3a9cd7886800";
+      rev = "040abf703521b76d73237bcc3ee8a0d5e171998a";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-n3CTx1dSpySvwUjFTvGJw/LFRYPSum0vljI4huKMe7M=";
+      sha256 = "sha256-fd3R8UukyyVewB6LGhB5pkYSuC+aCspv+3iZqqrhdGU=";
     };
-    date = "2026-11-20";
+    date = "2026-11-25";
   };
   grapheneos_info = {
     pname = "grapheneos_info";
@@ -274,45 +274,45 @@
   };
   grapheneos_messaging = {
     pname = "grapheneos_messaging";
-    version = "89a88b3e6ded02e99ecc44548726ea375918a0b1";
+    version = "689fbc31e654b2bbfa6c7c6f4d20088824ceed47";
     src = fetchgit {
       url = "https://github.com/GrapheneOS/Messaging.git";
-      rev = "89a88b3e6ded02e99ecc44548726ea375918a0b1";
+      rev = "689fbc31e654b2bbfa6c7c6f4d20088824ceed47";
       fetchSubmodules = true;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-95Xul4kGM0c6ihDOWKLnGFtuCtGQGeFItOMTMYtfIWw=";
+      sha256 = "sha256-f1h//+SHGXdcXEB+/CH8PH8UTX7f+cuzI+Q4IUuDQj4=";
     };
-    date = "2026-11-18";
+    date = "2026-11-30";
   };
   grapheneos_pdfviewer = {
     pname = "grapheneos_pdfviewer";
-    version = "52a6d0791a364bfb4f8a7a9093cb4f07542db856";
+    version = "f03d04709b07b3e4e1f09da53f77f8d776cdefdc";
     src = fetchgit {
       url = "https://github.com/GrapheneOS/PdfViewer.git";
-      rev = "52a6d0791a364bfb4f8a7a9093cb4f07542db856";
+      rev = "f03d04709b07b3e4e1f09da53f77f8d776cdefdc";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-9jLWWXDJET4+13x320Us9EyGWDb0A1H0AaH+W/YhHio=";
+      sha256 = "sha256-vEeSlQtyYnyjjp7GdefP04hAOqiaMJjXk7Ym+fjIjso=";
     };
-    date = "2026-11-20";
+    date = "2026-11-30";
   };
   grapheneos_vanadium = {
     pname = "grapheneos_vanadium";
-    version = "a41a42840cf655b148eb0f22514baa0888803011";
+    version = "c0c4d1857b76a43ebfc08f896b303cecb4402731";
     src = fetchgit {
       url = "https://gitlab.com/grapheneos/platform_external_vanadium.git";
-      rev = "a41a42840cf655b148eb0f22514baa0888803011";
+      rev = "c0c4d1857b76a43ebfc08f896b303cecb4402731";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-1YWDbRoEODq4/TQ6i7gxzly0GRY3+TY6XNE5G9Othrk=";
+      sha256 = "sha256-8TOHIt9bemosx3P43kXV+dPwk2dbjTweySiJ70t4yaU=";
     };
-    date = "2026-11-19";
+    date = "2026-11-24";
   };
   gta4xlwifi-evobka-kernel = {
     pname = "gta4xlwifi-evobka-kernel";
@@ -610,17 +610,17 @@
   };
   lineage_launcher3 = {
     pname = "lineage_launcher3";
-    version = "3e0e4f1955992788768547ae2c4115537bc957a6";
+    version = "31dd07cc76f0a64b3e1c8537eae265d1abe50bbd";
     src = fetchgit {
       url = "https://github.com/LineageOS/android_packages_apps_Launcher3.git";
-      rev = "3e0e4f1955992788768547ae2c4115537bc957a6";
+      rev = "31dd07cc76f0a64b3e1c8537eae265d1abe50bbd";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-lwn9LZhgbLaTYIGUCxo5D/ermnSsiMUEyYdpHoulsUw=";
+      sha256 = "sha256-6LDNq604hV3j/dNvSJbuudaGZd9gkCVH/u0NSlDJKZc=";
     };
-    date = "2026-11-22";
+    date = "2026-11-26";
   };
   lineage_prebuilts_bootmgr = {
     pname = "lineage_prebuilts_bootmgr";
@@ -988,24 +988,24 @@
   };
   termux_x11 = {
     pname = "termux_x11";
-    version = "24ce2076fe68eff1599da286c5c162f7693c0501";
+    version = "72b1c6b6e7433d7b81cdc14268f4e465dbaf69bb";
     src = fetchgit {
       url = "https://github.com/termux/termux-x11.git";
-      rev = "24ce2076fe68eff1599da286c5c162f7693c0501";
+      rev = "72b1c6b6e7433d7b81cdc14268f4e465dbaf69bb";
       fetchSubmodules = true;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-ZChqrYweYybiHYpoq3QVQNVoMHoK99s0Esk3NmRLaSQ=";
+      sha256 = "sha256-EoU/zXyNTVnb1FhMF7W6s10GhuHeXyl+G3rQrN2tm7E=";
     };
-    date = "2026-11-23";
+    date = "2026-12-01";
   };
   vendor_gapps15 = {
     pname = "vendor_gapps15";
     version = "e14b22768c60978d0e1267dab5bcf62dfcc73d16";
     src = fetchurl {
       url = "https://gitlab.com/MindTheGapps/vendor_gapps/-/archive/e14b22768c60978d0e1267dab5bcf62dfcc73d16/vendor_gapps-e14b22768c60978d0e1267dab5bcf62dfcc73d16.tar.gz";
-      sha256 = "sha256-ARpBJHLpd4yvfkq0bz77JDjJo7TbIOPU6GqGc3C6isg=";
+      sha256 = "sha256-bo6Bzc6AZO7l+OzPnBVGrHS9rPg3UEbP6hYO7+rAuSw=";
     };
     date = "2026-09-13";
   };

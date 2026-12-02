@@ -5,6 +5,7 @@
   ];
   config = {
     device = "komodo";
+    replaceArtwork = false;
     launcherVariant = "los";
     bundleLimboTensor = true;
     bundleDroidVM = true;
