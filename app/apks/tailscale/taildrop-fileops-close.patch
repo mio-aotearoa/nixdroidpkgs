@@ -1,0 +1,13 @@
+--- a/libtailscale/fileops.go
++++ b/libtailscale/fileops.go
+@@ -22,6 +22,10 @@
+ 	return &androidFileOps{helper: helper}
+ }
+ 
++// Close satisfies taildrop.FileOps. Callers close the individual streams, and
++// androidFileOps holds no handles of its own.
++func (ops *androidFileOps) Close() error { return nil }
++
+ func (ops *androidFileOps) OpenWriter(name string, offset int64, _ os.FileMode) (io.WriteCloser, string, error) {
+ 	wc, err := ops.helper.OpenFileWriter(name, offset)
+ 	if err != nil {

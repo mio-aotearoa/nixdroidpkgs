@@ -52,10 +52,6 @@ let
 
   inherit (natives)
     androidSdk
-    tinyasrArm64
-    tinyasrArmv7
-    tinylidArm64
-    tinylidArmv7
     tlottieArm64
     tlottieArmv7
     walletArm64
@@ -104,6 +100,7 @@ buildGradlePackage {
   ];
 
   patches = [
+    ../_shared/telegram-use-prebuilt-speech.patch
     ./0001-Killergram.patch
     ./fdroid.patch
   ];
@@ -121,26 +118,6 @@ buildGradlePackage {
     cp "$SCRIPT_DIR/safe_tlottie/armeabi-v7a/libtlottie.a" "$LIB_DIR/armeabi-v7a/"
     EOF
 
-            cat << 'EOF' > TMessagesProj/jni/prebuild/build_tinylid.sh
-    #!/usr/bin/env bash
-    SCRIPT_DIR="$(cd "$(dirname "''${BASH_SOURCE[0]}")" && pwd)"
-    LIB_DIR="$SCRIPT_DIR/lib"
-    mkdir -p "$LIB_DIR/arm64-v8a" "$LIB_DIR/armeabi-v7a"
-    cp "$SCRIPT_DIR/safe_tinylid/arm64-v8a/libtinylid.a" "$LIB_DIR/arm64-v8a/"
-    cp "$SCRIPT_DIR/safe_tinylid/armeabi-v7a/libtinylid.a" "$LIB_DIR/armeabi-v7a/"
-    EOF
-
-            cat << 'EOF' > TMessagesProj/jni/prebuild/build_tinyasr.sh
-    #!/usr/bin/env bash
-    SCRIPT_DIR="$(cd "$(dirname "''${BASH_SOURCE[0]}")" && pwd)"
-    LIB_DIR="$SCRIPT_DIR/lib"
-    INCLUDE_DIR="$SCRIPT_DIR/include"
-    mkdir -p "$LIB_DIR/arm64-v8a" "$LIB_DIR/armeabi-v7a" "$INCLUDE_DIR/tinyasr"
-    cp "$SCRIPT_DIR/../tinyasr/include/tinyasr.h" "$INCLUDE_DIR/tinyasr/tinyasr.h"
-    cp "$SCRIPT_DIR/safe_tinyasr/arm64-v8a/libtinyasr.a" "$LIB_DIR/arm64-v8a/"
-    cp "$SCRIPT_DIR/safe_tinyasr/armeabi-v7a/libtinyasr.a" "$LIB_DIR/armeabi-v7a/"
-    EOF
-
             cp -r TMessagesProj/jni/prebuild/include/wallet-engine TMessagesProj/jni/prebuild/saved_wallet_include
 
             cat << 'EOF' > TMessagesProj/jni/prebuild/build_wallet_engine.sh
@@ -154,6 +131,7 @@ buildGradlePackage {
     cp "$SCRIPT_DIR/wallet_engine/armeabi-v7a/libwallet_engine.a" "$LIB_DIR/armeabi-v7a/"
     EOF
             
+            ${natives.installSpeechArchives}
             patchShebangs TMessagesProj/jni/
 
             substituteInPlace TMessagesProj/jni/prepare.py \
@@ -174,16 +152,6 @@ buildGradlePackage {
               TMessagesProj/jni/prebuild/safe_tlottie/arm64-v8a/libtlottie.a
             install -Dm644 ${tlottieArmv7}/armeabi-v7a/libtlottie.a \
               TMessagesProj/jni/prebuild/safe_tlottie/armeabi-v7a/libtlottie.a
-
-            install -Dm644 ${tinylidArm64}/arm64-v8a/libtinylid.a \
-              TMessagesProj/jni/prebuild/safe_tinylid/arm64-v8a/libtinylid.a
-            install -Dm644 ${tinylidArmv7}/armeabi-v7a/libtinylid.a \
-              TMessagesProj/jni/prebuild/safe_tinylid/armeabi-v7a/libtinylid.a
-
-            install -Dm644 ${tinyasrArm64}/arm64-v8a/libtinyasr.a \
-              TMessagesProj/jni/prebuild/safe_tinyasr/arm64-v8a/libtinyasr.a
-            install -Dm644 ${tinyasrArmv7}/armeabi-v7a/libtinyasr.a \
-              TMessagesProj/jni/prebuild/safe_tinyasr/armeabi-v7a/libtinyasr.a
 
             install -Dm644 ${walletArm64}/arm64-v8a/libwallet_engine.a \
               TMessagesProj/jni/prebuild/wallet_engine/arm64-v8a/libwallet_engine.a
