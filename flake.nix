@@ -218,9 +218,6 @@
               (final: prev: rec {
                 inherit (selfPackages) ant;
                 inherit (pkgs) openapi-generator-cli;
-                nix-update = prev.nix-update.overridePythonAttrs (old: {
-                  patches = (old.patches or [ ]) ++ [ ./app/apks/_shared/nix-update-prefetch-flake.patch ];
-                });
                 python27 =
                   (import inputs.nixpkgs-python27 {
                     inherit system;
