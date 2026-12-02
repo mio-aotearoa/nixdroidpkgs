@@ -421,7 +421,7 @@
     },
     "grapheneos_vanadium": {
         "cargoLock": null,
-        "date": "2026-11-24",
+        "date": "2026-12-01",
         "extract": null,
         "name": "grapheneos_vanadium",
         "passthru": null,
@@ -431,13 +431,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "c0c4d1857b76a43ebfc08f896b303cecb4402731",
-            "sha256": "sha256-8TOHIt9bemosx3P43kXV+dPwk2dbjTweySiJ70t4yaU=",
+            "rev": "f3f766985a5cd5f8874013568d212fc080f1b9d8",
+            "sha256": "sha256-4FTTxXddufpj3VkdEIrIxy3tfn4b2X5C+g8/gJmd6Go=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://gitlab.com/grapheneos/platform_external_vanadium.git"
         },
-        "version": "c0c4d1857b76a43ebfc08f896b303cecb4402731"
+        "version": "f3f766985a5cd5f8874013568d212fc080f1b9d8"
     },
     "gta4xlwifi-evobka-kernel": {
         "cargoLock": null,
@@ -501,7 +501,7 @@
     },
     "lineage_deskclock": {
         "cargoLock": null,
-        "date": "2026-11-15",
+        "date": "2026-12-01",
         "extract": null,
         "name": "lineage_deskclock",
         "passthru": null,
@@ -511,13 +511,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "dc237b5b6dde798688be22f3b7f69906b751a37b",
-            "sha256": "sha256-cavpFSaMhBEsFqHXanhVHmDrWwKy26xKgYRxw6/oKAw=",
+            "rev": "1ecb2d712df706066438973c82c2312695c5cb00",
+            "sha256": "sha256-RF3dIOeDY1OrUl/mKLbg7FKKg484jLFA+DemFnDSZTc=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/LineageOS/android_packages_apps_DeskClock.git"
         },
-        "version": "dc237b5b6dde798688be22f3b7f69906b751a37b"
+        "version": "1ecb2d712df706066438973c82c2312695c5cb00"
     },
     "lineage_device_mainline_common": {
         "cargoLock": null,
@@ -621,7 +621,7 @@
     },
     "lineage_exactcalculator": {
         "cargoLock": null,
-        "date": "2026-11-01",
+        "date": "2026-12-01",
         "extract": null,
         "name": "lineage_exactcalculator",
         "passthru": null,
@@ -631,13 +631,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "f76cfbe2428de5744c0e0c4b74fb77708fb15b95",
-            "sha256": "sha256-HYZj+PObUO6uCGXjXZdtdrOver3mjiWIZU4wkHGBDQ0=",
+            "rev": "f389b50e25aa159f260c80628d1c2f89b86152d3",
+            "sha256": "sha256-hipYz2QQ6O3U5SzJwNVLuJLPs/n7qOWY2JW5f7gGuhg=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/LineageOS/android_packages_apps_ExactCalculator.git"
         },
-        "version": "f76cfbe2428de5744c0e0c4b74fb77708fb15b95"
+        "version": "f389b50e25aa159f260c80628d1c2f89b86152d3"
     },
     "lineage_external_drm_hwcomposer_upstream": {
         "cargoLock": null,
@@ -761,7 +761,7 @@
     },
     "lineage_glimpse": {
         "cargoLock": null,
-        "date": "2026-11-15",
+        "date": "2026-12-01",
         "extract": null,
         "name": "lineage_glimpse",
         "passthru": null,
@@ -771,13 +771,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "882ceef7e8caba7cbc2a23eace4b2a05e610c7a4",
-            "sha256": "sha256-qmNhqHv9hUpEKRULBoGThMiVQk13wagbHaeRQuy2ISQ=",
+            "rev": "3fd2fde44e2e21d2c79756f7325711719c83991e",
+            "sha256": "sha256-PfkF8mRDVDwgbIeuR4/ugWggWxcYlBO6eswEtjDkous=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/LineageOS/android_packages_apps_Glimpse.git"
         },
-        "version": "882ceef7e8caba7cbc2a23eace4b2a05e610c7a4"
+        "version": "3fd2fde44e2e21d2c79756f7325711719c83991e"
     },
     "lineage_hardware_mainline_common": {
         "cargoLock": null,
@@ -841,7 +841,7 @@
     },
     "lineage_latinime": {
         "cargoLock": null,
-        "date": "2026-11-15",
+        "date": "2026-12-01",
         "extract": null,
         "name": "lineage_latinime",
         "passthru": null,
@@ -851,17 +851,17 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "270a585939a3b5e817fcaeefc383c6b2a550234d",
-            "sha256": "sha256-IJC+gDdhVCnPOW6tr9n+WhfR4IEHC6y8pWFlQKIkW2A=",
+            "rev": "3d1504ff8e94ecd5dfdf493b1a43beece11da3fd",
+            "sha256": "sha256-/JWh9KOergThY2YOBq2fHMSjKRCMnkiTI40K7xbfHuc=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/LineageOS/android_packages_inputmethods_LatinIME.git"
         },
-        "version": "270a585939a3b5e817fcaeefc383c6b2a550234d"
+        "version": "3d1504ff8e94ecd5dfdf493b1a43beece11da3fd"
     },
     "lineage_launcher3": {
         "cargoLock": null,
-        "date": "2026-11-26",
+        "date": "2026-12-01",
         "extract": null,
         "name": "lineage_launcher3",
         "passthru": null,
@@ -871,13 +871,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "31dd07cc76f0a64b3e1c8537eae265d1abe50bbd",
-            "sha256": "sha256-6LDNq604hV3j/dNvSJbuudaGZd9gkCVH/u0NSlDJKZc=",
+            "rev": "b6d85347b5b85780265aca1d0044988a5f9d13dd",
+            "sha256": "sha256-TAm3urA5myWzy0XbRF3SKNMpKf7LwQ50WcNbvwx3Tl0=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/LineageOS/android_packages_apps_Launcher3.git"
         },
-        "version": "31dd07cc76f0a64b3e1c8537eae265d1abe50bbd"
+        "version": "b6d85347b5b85780265aca1d0044988a5f9d13dd"
     },
     "lineage_prebuilts_bootmgr": {
         "cargoLock": null,
@@ -901,7 +901,7 @@
     },
     "lineage_recorder": {
         "cargoLock": null,
-        "date": "2026-11-15",
+        "date": "2026-12-01",
         "extract": null,
         "name": "lineage_recorder",
         "passthru": null,
@@ -911,13 +911,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "04edbaa8fa1ead58687daaa423269de2649bfe2b",
-            "sha256": "sha256-EPQorcRl7hlCgLZntJ1cJDuB7nCFViRmu2GKEqXJ9P0=",
+            "rev": "28c19e7e57839cb28c924b2bea9f34846966e6ca",
+            "sha256": "sha256-Q0JaSTiXgGWu8+T8YYqCpQyoIIJM27w4gLqi/8HQjPg=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/LineageOS/android_packages_apps_Recorder.git"
         },
-        "version": "04edbaa8fa1ead58687daaa423269de2649bfe2b"
+        "version": "28c19e7e57839cb28c924b2bea9f34846966e6ca"
     },
     "morphe_apktool": {
         "cargoLock": null,
@@ -1411,13 +1411,13 @@
             "fetchSubmodules": true,
             "leaveDotGit": false,
             "name": null,
-            "rev": "72b1c6b6e7433d7b81cdc14268f4e465dbaf69bb",
-            "sha256": "sha256-EoU/zXyNTVnb1FhMF7W6s10GhuHeXyl+G3rQrN2tm7E=",
+            "rev": "71828abf67f43d1d8198b2e88d3888cef4441c13",
+            "sha256": "sha256-1X9GmDPlu2DF++qtelysflPdT0xEEBSui/CcPVdAWAk=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/termux/termux-x11.git"
         },
-        "version": "72b1c6b6e7433d7b81cdc14268f4e465dbaf69bb"
+        "version": "71828abf67f43d1d8198b2e88d3888cef4441c13"
     },
     "vendor_gapps15": {
         "cargoLock": null,
@@ -1428,7 +1428,7 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-bo6Bzc6AZO7l+OzPnBVGrHS9rPg3UEbP6hYO7+rAuSw=",
+            "sha256": "sha256-ARpBJHLpd4yvfkq0bz77JDjJo7TbIOPU6GqGc3C6isg=",
             "type": "url",
             "url": "https://gitlab.com/MindTheGapps/vendor_gapps/-/archive/e14b22768c60978d0e1267dab5bcf62dfcc73d16/vendor_gapps-e14b22768c60978d0e1267dab5bcf62dfcc73d16.tar.gz"
         },

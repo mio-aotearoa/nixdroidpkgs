@@ -302,17 +302,17 @@
   };
   grapheneos_vanadium = {
     pname = "grapheneos_vanadium";
-    version = "c0c4d1857b76a43ebfc08f896b303cecb4402731";
+    version = "f3f766985a5cd5f8874013568d212fc080f1b9d8";
     src = fetchgit {
       url = "https://gitlab.com/grapheneos/platform_external_vanadium.git";
-      rev = "c0c4d1857b76a43ebfc08f896b303cecb4402731";
+      rev = "f3f766985a5cd5f8874013568d212fc080f1b9d8";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-8TOHIt9bemosx3P43kXV+dPwk2dbjTweySiJ70t4yaU=";
+      sha256 = "sha256-4FTTxXddufpj3VkdEIrIxy3tfn4b2X5C+g8/gJmd6Go=";
     };
-    date = "2026-11-24";
+    date = "2026-12-01";
   };
   gta4xlwifi-evobka-kernel = {
     pname = "gta4xlwifi-evobka-kernel";
@@ -358,17 +358,17 @@
   };
   lineage_deskclock = {
     pname = "lineage_deskclock";
-    version = "dc237b5b6dde798688be22f3b7f69906b751a37b";
+    version = "1ecb2d712df706066438973c82c2312695c5cb00";
     src = fetchgit {
       url = "https://github.com/LineageOS/android_packages_apps_DeskClock.git";
-      rev = "dc237b5b6dde798688be22f3b7f69906b751a37b";
+      rev = "1ecb2d712df706066438973c82c2312695c5cb00";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-cavpFSaMhBEsFqHXanhVHmDrWwKy26xKgYRxw6/oKAw=";
+      sha256 = "sha256-RF3dIOeDY1OrUl/mKLbg7FKKg484jLFA+DemFnDSZTc=";
     };
-    date = "2026-11-15";
+    date = "2026-12-01";
   };
   lineage_device_mainline_common = {
     pname = "lineage_device_mainline_common";
@@ -442,17 +442,17 @@
   };
   lineage_exactcalculator = {
     pname = "lineage_exactcalculator";
-    version = "f76cfbe2428de5744c0e0c4b74fb77708fb15b95";
+    version = "f389b50e25aa159f260c80628d1c2f89b86152d3";
     src = fetchgit {
       url = "https://github.com/LineageOS/android_packages_apps_ExactCalculator.git";
-      rev = "f76cfbe2428de5744c0e0c4b74fb77708fb15b95";
+      rev = "f389b50e25aa159f260c80628d1c2f89b86152d3";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-HYZj+PObUO6uCGXjXZdtdrOver3mjiWIZU4wkHGBDQ0=";
+      sha256 = "sha256-hipYz2QQ6O3U5SzJwNVLuJLPs/n7qOWY2JW5f7gGuhg=";
     };
-    date = "2026-11-01";
+    date = "2026-12-01";
   };
   lineage_external_drm_hwcomposer_upstream = {
     pname = "lineage_external_drm_hwcomposer_upstream";
@@ -540,17 +540,17 @@
   };
   lineage_glimpse = {
     pname = "lineage_glimpse";
-    version = "882ceef7e8caba7cbc2a23eace4b2a05e610c7a4";
+    version = "3fd2fde44e2e21d2c79756f7325711719c83991e";
     src = fetchgit {
       url = "https://github.com/LineageOS/android_packages_apps_Glimpse.git";
-      rev = "882ceef7e8caba7cbc2a23eace4b2a05e610c7a4";
+      rev = "3fd2fde44e2e21d2c79756f7325711719c83991e";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-qmNhqHv9hUpEKRULBoGThMiVQk13wagbHaeRQuy2ISQ=";
+      sha256 = "sha256-PfkF8mRDVDwgbIeuR4/ugWggWxcYlBO6eswEtjDkous=";
     };
-    date = "2026-11-15";
+    date = "2026-12-01";
   };
   lineage_hardware_mainline_common = {
     pname = "lineage_hardware_mainline_common";
@@ -596,31 +596,31 @@
   };
   lineage_latinime = {
     pname = "lineage_latinime";
-    version = "270a585939a3b5e817fcaeefc383c6b2a550234d";
+    version = "3d1504ff8e94ecd5dfdf493b1a43beece11da3fd";
     src = fetchgit {
       url = "https://github.com/LineageOS/android_packages_inputmethods_LatinIME.git";
-      rev = "270a585939a3b5e817fcaeefc383c6b2a550234d";
+      rev = "3d1504ff8e94ecd5dfdf493b1a43beece11da3fd";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-IJC+gDdhVCnPOW6tr9n+WhfR4IEHC6y8pWFlQKIkW2A=";
+      sha256 = "sha256-/JWh9KOergThY2YOBq2fHMSjKRCMnkiTI40K7xbfHuc=";
     };
-    date = "2026-11-15";
+    date = "2026-12-01";
   };
   lineage_launcher3 = {
     pname = "lineage_launcher3";
-    version = "31dd07cc76f0a64b3e1c8537eae265d1abe50bbd";
+    version = "b6d85347b5b85780265aca1d0044988a5f9d13dd";
     src = fetchgit {
       url = "https://github.com/LineageOS/android_packages_apps_Launcher3.git";
-      rev = "31dd07cc76f0a64b3e1c8537eae265d1abe50bbd";
+      rev = "b6d85347b5b85780265aca1d0044988a5f9d13dd";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-6LDNq604hV3j/dNvSJbuudaGZd9gkCVH/u0NSlDJKZc=";
+      sha256 = "sha256-TAm3urA5myWzy0XbRF3SKNMpKf7LwQ50WcNbvwx3Tl0=";
     };
-    date = "2026-11-26";
+    date = "2026-12-01";
   };
   lineage_prebuilts_bootmgr = {
     pname = "lineage_prebuilts_bootmgr";
@@ -638,17 +638,17 @@
   };
   lineage_recorder = {
     pname = "lineage_recorder";
-    version = "04edbaa8fa1ead58687daaa423269de2649bfe2b";
+    version = "28c19e7e57839cb28c924b2bea9f34846966e6ca";
     src = fetchgit {
       url = "https://github.com/LineageOS/android_packages_apps_Recorder.git";
-      rev = "04edbaa8fa1ead58687daaa423269de2649bfe2b";
+      rev = "28c19e7e57839cb28c924b2bea9f34846966e6ca";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-EPQorcRl7hlCgLZntJ1cJDuB7nCFViRmu2GKEqXJ9P0=";
+      sha256 = "sha256-Q0JaSTiXgGWu8+T8YYqCpQyoIIJM27w4gLqi/8HQjPg=";
     };
-    date = "2026-11-15";
+    date = "2026-12-01";
   };
   morphe_apktool = {
     pname = "morphe_apktool";
@@ -988,15 +988,15 @@
   };
   termux_x11 = {
     pname = "termux_x11";
-    version = "72b1c6b6e7433d7b81cdc14268f4e465dbaf69bb";
+    version = "71828abf67f43d1d8198b2e88d3888cef4441c13";
     src = fetchgit {
       url = "https://github.com/termux/termux-x11.git";
-      rev = "72b1c6b6e7433d7b81cdc14268f4e465dbaf69bb";
+      rev = "71828abf67f43d1d8198b2e88d3888cef4441c13";
       fetchSubmodules = true;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-EoU/zXyNTVnb1FhMF7W6s10GhuHeXyl+G3rQrN2tm7E=";
+      sha256 = "sha256-1X9GmDPlu2DF++qtelysflPdT0xEEBSui/CcPVdAWAk=";
     };
     date = "2026-12-01";
   };
@@ -1005,7 +1005,7 @@
     version = "e14b22768c60978d0e1267dab5bcf62dfcc73d16";
     src = fetchurl {
       url = "https://gitlab.com/MindTheGapps/vendor_gapps/-/archive/e14b22768c60978d0e1267dab5bcf62dfcc73d16/vendor_gapps-e14b22768c60978d0e1267dab5bcf62dfcc73d16.tar.gz";
-      sha256 = "sha256-bo6Bzc6AZO7l+OzPnBVGrHS9rPg3UEbP6hYO7+rAuSw=";
+      sha256 = "sha256-ARpBJHLpd4yvfkq0bz77JDjJo7TbIOPU6GqGc3C6isg=";
     };
     date = "2026-09-13";
   };
