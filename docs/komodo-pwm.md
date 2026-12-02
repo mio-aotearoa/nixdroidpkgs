@@ -25,24 +25,33 @@ Every reboot is guaranteed to start in stock behavior:
 | --- | --- | --- |
 | `Off (stock; default each boot)` | `0x00,0x00,0x00,0x00` (stock path) | `1` (disabled) |
 | `Mode 0` (brightness compensation only) | `0x00,0x00,0x00,0x00` (stock path) | `600` |
-| `Mode 1` – `Mode 7` | `0x01..0x07,0x43,0x43,0x03` (plus `0x21` prefixed command) | `600` |
+| `Mode 1` | `0x01,0x43,0x43,0x03` (plus `0x21` prefixed command) | `600` |
+| `Mode 2` (next firmware) | Same panel commands as Mode 1 | `1` (disabled) |
+| `Mode 3` – `Mode 7` | `0x03..0x07,0x43,0x43,0x03` (plus `0x21` prefixed command) | `600` |
 
 ## Komodo observations, 2026-11-29
 
 With the previous Mode 0 (four-byte override and threshold 600), lock/wake changed the banding seen on a Samsung camera at 1/4000 s. PWM frequency was not measured. Scrolling sometimes briefly blacked out the screen, with immediate recovery. Later runs also showed brief blackouts while idle. At higher slider settings the screen turned yellow and sometimes flashed. Lowering brightness restored normal color in the most recent run. An earlier run still showed symptoms after selecting Off. Rebooting to Off restored normal appearance throughout the tested brightness range. The raw brightness at onset and the active refresh rate were not recorded.
 
-## Next comparison
+## Komodo observations, 2026-12-02 (GrapheneOS `2026112700`)
 
-Start each trial after reboot so the panel starts with stock commands. Compare Off with the revised Mode 0 at the same brightness settings, ambient light and refresh settings. Lock and wake in both trials, then compare a static page and scrolling. Record tint, flashing and blackouts separately, along with the brightness at onset. Stop the sweep if flashing returns. Normal behavior with compensation alone would implicate the previous panel commands or their interaction with compensation.
+- **Revised Mode 0 (brightness compensation only):** After selecting the mode, locking, and unlocking, the display appeared unchanged.
+- **Mode 1 (experimental panel commands and brightness compensation):** After selecting the mode, locking, and unlocking, PWM appeared higher through a Samsung phone camera. The display darkened while scrolling and then recovered. At higher brightness it turned yellow. PWM frequency, camera exposure, active refresh rate, and raw brightness at onset were not recorded for this run.
+
+Both modes use threshold `600`. The symptoms appeared with Mode 1 in this run, which points toward the experimental panel commands or their interaction with brightness compensation. The camera observation is qualitative, and the apparent lack of change in Mode 0 leaves actual matrix application unverified.
+
+## Controlled comparison
+
+On the next firmware, compare Modes 1 and 2 from separate reboots. Check Off first, select the trial mode, then lock and unlock. Use the same brightness, ambient light, refresh settings, camera exposure and scrolling page. Record camera banding, scroll darkening and tint separately, with raw brightness and active refresh rate at onset if available. Stop the sweep if flashing returns. A symptom reproduced in Mode 2 can occur with compensation disabled.
 
 ## Testing & observation checklist
 
-1. **Baseline (`Off`):** Verify stock behavior, then select **Mode 0** (or another mode) in *Settings → Accessibility → Experimental PWM mode (resets after restart)*.
+1. **Baseline (`Off`):** Verify stock behavior, then select the mode under test in *Settings → Accessibility → Experimental PWM mode (resets after restart)*.
 2. **Cycle screen off/on:** `km4_set_panel_feat_early_exit` / `cm4_set_panel_feat_early_exit` only sends `0xBD` commands on panel feature updates (e.g., screen off/on or refresh rate change).
 3. **Observe brightness & DPP matrix scaling:**
    - When `linear_matrix_application_threshold` is `600` and requested brightness is `< 600`, `ea_panel_calc_backlight()` clamps panel hardware brightness to `600` and sets `linear_matrix_override` to scale down via DQE/DPP.
    - Note that `exynos_drm_crtc_get_linear_matrix()` is hooked in `exynos_drm_crtc_atomic_enable()`, so if the screen jumps bright on low brightness, test whether a screen off/on cycle or display commit engages the DPP matrix, or whether the DQE linear matrix scale/offset behavior differs on Pixel 9 (`caimito`/`zumapro`).
-4. **Measure PWM:** Compare Off and revised Mode 0 first. In separate trials, compare modes `1`–`7` at fixed brightness (< 600 and >= 600) and refresh rates (60/80/120 Hz), plus AOD and fingerprint unlock.
+4. **Measure PWM:** Compare Modes 1 and 2 against the Off baseline. In separate trials, compare modes `1`–`7` at fixed brightness (< 600 and >= 600) and refresh rates (60/80/120 Hz), plus AOD and fingerprint unlock.
 5. **Verify reboot safety:** Reboot after selecting a non-Off mode and confirm `getprop sys.komodo_high_emission_frequency_mode` is `off`, `freq_cmd` is `0,0,0,0`, and `linear_matrix_application_threshold` is `1`.
 
 ## References
