@@ -14,8 +14,8 @@ args@{
   launcherVariant = "los";
   enableLindroid = true;
   enableDroidspaces = true;
-  bundleLibrePods = true;
-  librepodsAirpodsSupport = true;
+  bundleLibrePods = false;
+  librepodsAirpodsSupport = false;
   bundleLimboTensor = true;
   bundleDroidVM = true;
   enableUnprotectedKvm = true;
