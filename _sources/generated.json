@@ -381,7 +381,7 @@
     },
     "grapheneos_messaging": {
         "cargoLock": null,
-        "date": "2026-11-30",
+        "date": "2026-12-02",
         "extract": null,
         "name": "grapheneos_messaging",
         "passthru": null,
@@ -391,13 +391,13 @@
             "fetchSubmodules": true,
             "leaveDotGit": false,
             "name": null,
-            "rev": "689fbc31e654b2bbfa6c7c6f4d20088824ceed47",
-            "sha256": "sha256-f1h//+SHGXdcXEB+/CH8PH8UTX7f+cuzI+Q4IUuDQj4=",
+            "rev": "fe3c96269703c4cf6749a10c1c5bfc0920e0c54b",
+            "sha256": "sha256-jWbkceOm/p8W4gNdC4Rc7S7maGSdImuUXSZaTNP33/M=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/GrapheneOS/Messaging.git"
         },
-        "version": "689fbc31e654b2bbfa6c7c6f4d20088824ceed47"
+        "version": "fe3c96269703c4cf6749a10c1c5bfc0920e0c54b"
     },
     "grapheneos_pdfviewer": {
         "cargoLock": null,
@@ -761,7 +761,7 @@
     },
     "lineage_glimpse": {
         "cargoLock": null,
-        "date": "2026-12-01",
+        "date": "2026-12-03",
         "extract": null,
         "name": "lineage_glimpse",
         "passthru": null,
@@ -771,13 +771,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "3fd2fde44e2e21d2c79756f7325711719c83991e",
-            "sha256": "sha256-PfkF8mRDVDwgbIeuR4/ugWggWxcYlBO6eswEtjDkous=",
+            "rev": "389b8758e58d0b259ef7da73367863815e3f5ce4",
+            "sha256": "sha256-V9gTg8c4VX1pT8n75AV0v6wHuv72M841qhl1i9K3glo=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/LineageOS/android_packages_apps_Glimpse.git"
         },
-        "version": "3fd2fde44e2e21d2c79756f7325711719c83991e"
+        "version": "389b8758e58d0b259ef7da73367863815e3f5ce4"
     },
     "lineage_hardware_mainline_common": {
         "cargoLock": null,
@@ -1401,7 +1401,7 @@
     },
     "termux_x11": {
         "cargoLock": null,
-        "date": "2026-12-01",
+        "date": "2026-12-03",
         "extract": null,
         "name": "termux_x11",
         "passthru": null,
@@ -1411,13 +1411,13 @@
             "fetchSubmodules": true,
             "leaveDotGit": false,
             "name": null,
-            "rev": "71828abf67f43d1d8198b2e88d3888cef4441c13",
-            "sha256": "sha256-1X9GmDPlu2DF++qtelysflPdT0xEEBSui/CcPVdAWAk=",
+            "rev": "cde380c2abae8bb54c69eaf983167a8cebbfd047",
+            "sha256": "sha256-+L6DOjZwvVQu6gpryrmHJnKH2AinHyc/yRQteWbhW80=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/termux/termux-x11.git"
         },
-        "version": "71828abf67f43d1d8198b2e88d3888cef4441c13"
+        "version": "cde380c2abae8bb54c69eaf983167a8cebbfd047"
     },
     "vendor_gapps15": {
         "cargoLock": null,
