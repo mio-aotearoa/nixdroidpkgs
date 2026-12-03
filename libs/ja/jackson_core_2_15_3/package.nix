@@ -15,9 +15,10 @@ maven_3_9_14.buildMavenPackage {
   pname = "jackson-core";
   inherit version src;
 
-  mvnHash = "sha256-p4rLMJMdSbQHygkDuLflUZicfBqkKNho0clJqjXdKJs=";
+  # doCheck defaults to true, so the upstream JUnit 5 test suite runs.
+  mvnHash = "sha256-IWjcGk7MHwbefRDTEh8vFiVEoh1jtjNLCi9+N685mo4=";
 
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
+  mvnParameters = "-Dmaven.javadoc.skip=true";
 
   installPhase = ''
     mkdir -p $out
