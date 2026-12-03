@@ -2,18 +2,10 @@
   lib,
   stdenv,
   fetchFromGitHub,
-  gradle-packages,
+  gradle_8_2_1,
   jdk17_headless,
   writableTmpDirAsHomeHook,
 }:
-let
-  gradle =
-    (gradle-packages.mkGradle {
-      version = "8.2.1";
-      hash = "sha256-A+wXbTiPKqmd78rcOsat+N0rzlFFoSlllTfAh03qWtE=";
-      defaultJava = jdk17_headless;
-    }).wrapped;
-in
 stdenv.mkDerivation (finalAttrs: {
   pname = "revanced-multidexlib2-m2";
   version = "3.0.3.r3";
@@ -28,7 +20,7 @@ stdenv.mkDerivation (finalAttrs: {
   gradleBuildTask = "publish";
   gradleUpdateTask = finalAttrs.gradleBuildTask;
 
-  mitmCache = gradle.fetchDeps {
+  mitmCache = gradle_8_2_1.fetchDeps {
     pname = "revanced-multidexlib2";
     pkg = finalAttrs.finalPackage;
     data = ./revanced-multidexlib2_deps.json;
@@ -37,7 +29,7 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   nativeBuildInputs = [
-    gradle
+    gradle_8_2_1
     jdk17_headless
     writableTmpDirAsHomeHook
   ];
