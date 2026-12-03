@@ -119,6 +119,7 @@
   flatbuffers_java_1_12_0,
   guava_31_1_android,
   guava_33_3_1_jre,
+  httpclient_4_5_14,
   httpcomponents_client_4_5_14,
   httpcomponents_core_4_4_16,
   istack_commons_runtime_3_0_8,
@@ -127,6 +128,7 @@
   javaparser_core_3_25_6,
   javax_servlet_api_3_1_0,
   java_diff_utils_4_16,
+  jose4j_0_9_5,
   javax_inject_1,
   javawriter_2_5_0,
   jakarta_activation_api_1_2_1,
@@ -191,6 +193,8 @@
   runCommand,
   zip,
   jsoup_1_16_1,
+  jsoup_1_22_2,
+  jsoup_1_23_2,
 }:
 let
   mkGradleZip =
@@ -762,6 +766,10 @@ in
     "java-diff-utils-4.16.jar" = _: "${java_diff_utils_4_16}/java-diff-utils-4.16.jar";
     "java-diff-utils-4.16.pom" = _: "${java_diff_utils_4_16}/java-diff-utils-4.16.pom";
   };
+  "org.bitbucket.b_c:jose4j:0.9.5" = {
+    "jose4j-0.9.5.jar" = _: "${jose4j_0_9_5}/jose4j-0.9.5.jar";
+    "jose4j-0.9.5.pom" = _: "${jose4j_0_9_5}/jose4j-0.9.5.pom";
+  };
   "io.github.java-diff-utils:java-diff-utils-parent:4.16" = {
     "java-diff-utils-parent-4.16.pom" = _: "${java_diff_utils_4_16}/java-diff-utils-parent-4.16.pom";
   };
@@ -957,6 +965,14 @@ in
     "httpcomponents-client-4.5.14.pom" =
       _: "${httpcomponents_client_4_5_14}/httpcomponents-client-4.5.14.pom";
   };
+  "org.apache.httpcomponents:httpclient:4.5.14" = {
+    "httpclient-4.5.14.jar" = _: "${httpclient_4_5_14}/httpclient-4.5.14.jar";
+    "httpclient-4.5.14.pom" = _: "${httpclient_4_5_14}/httpclient-4.5.14.pom";
+  };
+  "org.apache.httpcomponents:httpmime:4.5.14" = {
+    "httpmime-4.5.14.jar" = _: "${httpclient_4_5_14}/httpmime-4.5.14.jar";
+    "httpmime-4.5.14.pom" = _: "${httpclient_4_5_14}/httpmime-4.5.14.pom";
+  };
   "org.apache.httpcomponents:httpcomponents-core:4.4.16" = {
     "httpcomponents-core-4.4.16.pom" =
       _: "${httpcomponents_core_4_4_16}/httpcomponents-core-4.4.16.pom";
@@ -1027,6 +1043,14 @@ in
   "org.jsoup:jsoup:1.16.1" = {
     "jsoup-1.16.1.jar" = _: "${jsoup_1_16_1}/jsoup-1.16.1.jar";
     "jsoup-1.16.1.pom" = _: "${jsoup_1_16_1}/jsoup-1.16.1.pom";
+  };
+  "org.jsoup:jsoup:1.22.2" = {
+    "jsoup-1.22.2.jar" = _: "${jsoup_1_22_2}/jsoup-1.22.2.jar";
+    "jsoup-1.22.2.pom" = _: "${jsoup_1_22_2}/jsoup-1.22.2.pom";
+  };
+  "org.jsoup:jsoup:1.23.2" = {
+    "jsoup-1.23.2.jar" = _: "${jsoup_1_23_2}/jsoup-1.23.2.jar";
+    "jsoup-1.23.2.pom" = _: "${jsoup_1_23_2}/jsoup-1.23.2.pom";
   };
 
   "com.fasterxml.jackson.core:jackson-core:2.15.3" = {
