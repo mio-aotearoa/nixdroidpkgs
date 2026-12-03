@@ -17,8 +17,8 @@ maven_3_9_14.buildMavenPackage {
   inherit version src;
   mvnJdk = jdk11_headless;
 
-  mvnHash = "sha256-GxBzEjr5i2b+YghPyMR46h42HhpkI0sFKkE7XYYUbB4=";
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
+  mvnHash = "sha256-Pwvo4TqgwzHhZbaX0Oo4fYBGSoXg+HnY1SeueD/JIl4=";
+  mvnParameters = "-Dmaven.javadoc.skip=true";
 
   installPhase = ''
     mkdir -p $out

@@ -15,9 +15,18 @@ maven_3_9_14.buildMavenPackage {
   pname = "jsoup";
   inherit version src;
 
-  mvnHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
-  preBuild = "export SOURCE_DATE_EPOCH=315532802";
+  mvnHash = "sha256-kQg30kS9psRmLDYsnqzVOQoeLOzX4rgRm2/jTEorrQw=";
+  mvnParameters = "-Dmaven.javadoc.skip=true";
+  # maven-jar-plugin 3.5 rejects the 1980-01-01T00:00:00Z epoch that stdenv
+  # sets, so pin it just inside the accepted range.
+  env = {
+    SOURCE_DATE_EPOCH = "315532805";
+  };
+  mvnFetchExtraArgs = {
+    env = {
+      SOURCE_DATE_EPOCH = "315532805";
+    };
+  };
 
   installPhase = ''
     mkdir -p $out

@@ -193,6 +193,8 @@
   runCommand,
   zip,
   jsoup_1_16_1,
+  jsoup_1_22_2,
+  jsoup_1_23_2,
 }:
 let
   mkGradleZip =
@@ -1041,6 +1043,14 @@ in
   "org.jsoup:jsoup:1.16.1" = {
     "jsoup-1.16.1.jar" = _: "${jsoup_1_16_1}/jsoup-1.16.1.jar";
     "jsoup-1.16.1.pom" = _: "${jsoup_1_16_1}/jsoup-1.16.1.pom";
+  };
+  "org.jsoup:jsoup:1.22.2" = {
+    "jsoup-1.22.2.jar" = _: "${jsoup_1_22_2}/jsoup-1.22.2.jar";
+    "jsoup-1.22.2.pom" = _: "${jsoup_1_22_2}/jsoup-1.22.2.pom";
+  };
+  "org.jsoup:jsoup:1.23.2" = {
+    "jsoup-1.23.2.jar" = _: "${jsoup_1_23_2}/jsoup-1.23.2.jar";
+    "jsoup-1.23.2.pom" = _: "${jsoup_1_23_2}/jsoup-1.23.2.pom";
   };
 
   "com.fasterxml.jackson.core:jackson-core:2.15.3" = {

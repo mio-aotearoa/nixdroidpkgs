@@ -1,6 +1,7 @@
 {
   lib,
   fetchgit,
+  jdk11_headless,
   maven_3_9_14,
 }:
 let
@@ -8,16 +9,18 @@ let
   src = fetchgit {
     url = "https://github.com/commonmark/commonmark-java.git";
     rev = "commonmark-parent-0.13.0";
-    hash = "sha256-42oU5aZ+V9Z/QyOqYyYc32z+n8J3j2kF1yQ3xYy2T0A=";
+    hash = "sha256-gvdScxRlS9qwzINNqOhKAH7RhhGO28T7BgbhV7rkbbQ=";
   };
 in
 maven_3_9_14.buildMavenPackage {
   pname = "commonmark";
   inherit version src;
+  # Upstream targets Java 7, which the default JDK no longer accepts.
+  mvnJdk = jdk11_headless;
 
-  mvnHash = "sha256-gvdScxRlS9qwzINNqOhKAH7RhhGO28T7BgbhV7rkbbQ=";
+  mvnHash = "sha256-rPREdywSsq8hDx+RSHLsfzbA4Xc04eq28cwXEmXuacE=";
 
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
+  mvnParameters = "-Dmaven.javadoc.skip=true";
 
   installPhase = ''
     mkdir -p $out
