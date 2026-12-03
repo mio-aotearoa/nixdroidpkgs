@@ -2,7 +2,7 @@
   mk-apk-package,
   lib,
   path,
-  gradle_9_7_1,
+  gradle_9_8_0,
   jdk25_headless,
   stdenv,
   fetchFromGitHub,
@@ -29,7 +29,7 @@ let
         s.build-tools-37-0-0
       ]);
 
-      gradle = gradle_9_7_1;
+      gradle = gradle_9_8_0;
 
       # https://github.com/bitwarden/android/blob/v2026.11.0-bwa/gradle/libs.versions.toml#L32 bitwardenSdk = "4.0.0-9737-d9119f7a"
       sdkSrc = fetchFromGitHub {

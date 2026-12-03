@@ -4,7 +4,7 @@
   stdenv,
   sources,
   androidSdkBuilder,
-  gradle_9_5_1,
+  gradle_9_9_3,
   jdk17_headless,
 
   writableTmpDirAsHomeHook,
@@ -30,7 +30,7 @@ let
         s.cmake-3-31-6
       ]);
 
-      gradle = gradle_9_5_1;
+      gradle = gradle_9_9_3;
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "termux-x11";

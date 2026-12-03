@@ -1,10 +1,11 @@
 {
   mk-apk-package,
   buildGradlePackage,
+  mergeLock,
   sources,
   lib,
   jdk17_headless,
-  gradle_9_6_1,
+  gradle_9_8_2,
 
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
@@ -21,7 +22,7 @@ let
     s."build-tools-37-0-0"
   ]);
 
-  gradle = gradle_9_6_1;
+  gradle = gradle_9_8_2;
 
   appPackage = buildGradlePackage {
     pname = "grapheneos-info";
@@ -31,7 +32,10 @@ let
       ;
     inherit gradle;
 
-    lockFile = ./gradle.lock;
+    lockFile = mergeLock [
+      ../_shared/gradle-kotlin-runtime.lock
+      ./gradle.lock
+    ];
     overrides = overrides-fromsrc-updated;
     buildJdk = jdk17_headless;
 

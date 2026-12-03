@@ -2,7 +2,7 @@
   mk-apk-package,
   lib,
   jdk25_headless,
-  gradle_9_5_1,
+  gradle_9_7_1,
   fetchFromGitHub,
   fetchurl,
   writableTmpDirAsHomeHook,
@@ -13,14 +13,15 @@ let
   androidSdk = androidSdkBuilder (s: [
     s.cmdline-tools-latest
     s.platform-tools
-    s.platforms-android-36
-    s.build-tools-35-0-0
+    s.platforms-android-37-0
+    # AGP 9.x silently produces APKs without AndroidManifest.xml when an SDK
+    # exposing build-tools 35.0.0 is present; keep this SDK on 36.0.0 only.
     s.build-tools-36-0-0
     s.ndk-29-0-14206865
     s.cmake-4-1-2
   ]);
 
-  appPackage = gradle_9_5_1.stdenv.mkDerivation (finalAttrs: {
+  appPackage = gradle_9_7_1.stdenv.mkDerivation (finalAttrs: {
     pname = "nextcloud-android";
     version = "35.0.2";
 
@@ -36,7 +37,7 @@ let
     ];
 
     gradleBuildTask = ":app:assembleGenericRelease";
-    gradleUpdateTask = "resolveAllDependencies :app:assembleGenericRelease --refresh-dependencies --no-build-cache --no-configuration-cache --no-daemon";
+    gradleUpdateTask = "resolveAllDependencies resolveSpotlessDeps :app:assembleGenericRelease --refresh-dependencies --no-build-cache --no-configuration-cache --no-daemon";
 
     passthru = {
       inherit (finalAttrs) mitmCache;
@@ -51,7 +52,7 @@ let
       };
     };
 
-    mitmCacheOrig = gradle_9_5_1.fetchDeps {
+    mitmCacheOrig = gradle_9_7_1.fetchDeps {
       inherit (finalAttrs) pname;
       pkg = finalAttrs.finalPackage;
       data = ./nextcloud-android_deps.json;
@@ -69,7 +70,7 @@ let
 
     nativeBuildInputs = [
       androidSdk
-      gradle_9_5_1
+      gradle_9_7_1
       jdk25_headless
       writableTmpDirAsHomeHook
       finalAttrs.mitmCache
@@ -81,8 +82,6 @@ let
 
     postPatch = ''
       rm -f gradle/verification-metadata.xml
-      substituteInPlace appscan/build.gradle.kts app/build.gradle.kts \
-        --replace-warn "compileSdk = 37" "compileSdk = 36"
       echo "gradle.taskGraph.whenReady { allTasks.forEach { if (it.name.contains(\"AarMetadata\") || it.name.contains(\"CMake\")) it.enabled = false } }" >> build.gradle.kts
     '';
 
@@ -114,6 +113,16 @@ let
       }
 
       rootProject {
+          // spotless pulls its formatter dependencies (dev.equo.ide:solstice and
+          // its transitives) lazily, so the update run never records them.
+          tasks.register("resolveSpotlessDeps") {
+              doLast {
+                  def cfg = rootProject.configurations.detachedConfiguration(
+                      rootProject.dependencies.create("dev.equo.ide:solstice:1.8.2"))
+                  cfg.resolve()
+              }
+          }
+
           tasks.register("resolveAllDependencies") {
               doLast {
                   rootProject.allprojects.each { p ->
@@ -144,6 +153,12 @@ let
     '';
 
     gradleFlags = [
+      "--no-configuration-cache"
+      # The settings patch declares mavenLocal(); point it at an empty location
+      # so dependency resolution always goes through the mitm cache instead of
+      # silently using the build user's ~/.m2 (which would leave artifacts out
+      # of the generated lockfile).
+      "-Dmaven.repo.local=/homeless-shelter/.m2/repository"
       "-Dorg.gradle.java.installations.auto-download=false"
       "-Dorg.gradle.java.installations.paths=${jdk25_headless.passthru.home}"
       "-Dandroid.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2"

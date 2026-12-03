@@ -47,7 +47,7 @@ let
   androidSdk = androidSdkBuilder (s: [
     s.cmdline-tools-latest
     s.platform-tools
-    s.platforms-android-36
+    s.platforms-android-36-1
     s.build-tools-36-0-0
     s.ndk-30-0-14904198
     s.cmake-3-22-1

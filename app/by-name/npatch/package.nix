@@ -19,7 +19,7 @@ let
     s.platform-tools
     s.platforms-android-36
     s.build-tools-36-1-0
-    s.ndk-29-0-13113456
+    s.ndk-29-0-13599879
     s.cmake-3-31-6
   ]);
 
@@ -47,9 +47,6 @@ let
     ];
 
     postPatch = ''
-      substituteInPlace build.gradle.kts \
-        --replace-fail 'val androidCompileNdkVersion by extra("29.0.13599879")' \
-          'val androidCompileNdkVersion by extra("29.0.13113456")'
       substituteInPlace gradle/lspatch.versions.toml \
         --replace-fail 'androidx-lifecycle-viewmodel-compose = "androidx.lifecycle:lifecycle-viewmodel-compose:2.9.2"' \
           'androidx-lifecycle-viewmodel-compose = "androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4"'
@@ -92,7 +89,7 @@ let
       JAVA_HOME = jdk21_headless;
       ANDROID_HOME = "${androidSdk}/share/android-sdk";
       ANDROID_SDK_ROOT = "${androidSdk}/share/android-sdk";
-      ANDROID_NDK_ROOT = "${androidSdk}/share/android-sdk/ndk/29.0.13113456";
+      ANDROID_NDK_ROOT = "${androidSdk}/share/android-sdk/ndk/29.0.13599879";
       ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = "${androidSdk}/share/android-sdk/build-tools/36.1.0/aapt2";
     };
 

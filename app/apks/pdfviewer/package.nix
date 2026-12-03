@@ -6,7 +6,7 @@
   lib,
   jdk25_headless,
   jdk17_headless,
-  gradle_9_5_1,
+  gradle_9_8_2,
   fetchpatch,
   fetchNpmDeps,
   npmHooks,
@@ -27,7 +27,7 @@ let
         s.build-tools-37-0-0
       ]);
 
-      gradle = gradle_9_5_1;
+      gradle = gradle_9_8_2;
 
       pname = "pdfviewer";
       inherit (sources.grapheneos_pdfviewer) src version;
@@ -38,6 +38,7 @@ let
       inherit gradle;
 
       lockFile = mergeLock [
+        ../_shared/gradle-kotlin-runtime.lock
         ./gradle.lock
         ./more.gradle.lock
       ];

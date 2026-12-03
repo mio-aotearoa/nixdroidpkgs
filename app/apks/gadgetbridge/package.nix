@@ -2,7 +2,7 @@
   mk-apk-package,
   lib,
   jdk21_headless,
-  gradle_9_7_1,
+  gradle_9_8_2,
   stdenv,
   fetchgit,
   fetchpatch,
@@ -35,7 +35,7 @@ let
         s.build-tools-36-1-0
       ]);
 
-      gradle = gradle_9_7_1;
+      gradle = gradle_9_8_2;
 
       pythonWithCrc32c = python3.withPackages (ps: [ ps.crc32c ]);
 
@@ -72,6 +72,7 @@ let
       gradleUpdateTask = ":app:assembleMainlineRelease";
 
       lockFile = mergeLock [
+        ../_shared/gradle-kotlin-runtime.lock
         ./gradle.lock
         ./gradle.generated.lock
       ];
@@ -153,7 +154,7 @@ let
 
         nix develop .#apk_gadgetbridge -c bash -c '
           cd "$1"
-          nix run github:tadfisher/gradle2nix/v2 -- --gradle-wrapper=9.7.1
+          nix run github:tadfisher/gradle2nix/v2 -- --gradle-wrapper=9.8.2
         ' bash "$tmp"
 
         cp "$tmp/gradle.lock" app/apks/gadgetbridge/gradle.generated.lock

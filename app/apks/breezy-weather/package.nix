@@ -3,7 +3,7 @@
   lib,
   # https://github.com/breezy-weather/breezy-weather/blob/c342320fe7c1a9f5f80869e2bc25f299cffba1a4/.github/.java-version
   jdk21_headless,
-  gradle_9_5_0,
+  gradle_9_7_1,
   stdenv,
   fetchFromGitHub,
   writableTmpDirAsHomeHook,
@@ -26,8 +26,8 @@ let
         s.build-tools-36-0-0
       ]);
 
-      # https://github.com/breezy-weather/breezy-weather/blob/c342320fe7c1a9f5f80869e2bc25f299cffba1a4/gradle/wrapper/gradle-wrapper.properties
-      gradle = gradle_9_5_0;
+      # https://github.com/breezy-weather/breezy-weather/blob/v6.2.2/gradle/wrapper/gradle-wrapper.properties
+      gradle = gradle_9_7_1;
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "breezy-weather";
@@ -70,7 +70,6 @@ let
       };
 
       postPatch = ''
-        substituteInPlace gradle/wrapper/gradle-wrapper.properties --replace-warn "gradle-9.4.1" "gradle-9.5.0"
         substituteInPlace buildSrc/src/main/kotlin/breezy/buildlogic/Commands.kt \
           --replace-fail 'return runCommand("git rev-list --count HEAD")' 'return "60127"' \
           --replace-fail 'return runCommand("git rev-parse --short=8 HEAD")' 'return "${lib.substring 0 8 rev}"'

@@ -2,12 +2,13 @@
   mk-apk-package,
   overrides-fromsrc,
   buildGradlePackage,
+  mergeLock,
   sources,
   lib,
   stdenv,
   jdk25_headless,
   jdk17_headless,
-  gradle_9_6_1,
+  gradle_9_9_2,
 
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
@@ -28,13 +29,16 @@ let
     s."build-tools-37-0-0"
   ]);
 
-  gradle = gradle_9_6_1;
+  gradle = gradle_9_9_2;
 
   appPackage = buildGradlePackage {
     pname = "grapheneos-camera";
     inherit version src gradle;
 
-    lockFile = ./gradle.lock;
+    lockFile = mergeLock [
+      ../_shared/gradle-kotlin-runtime.lock
+      ./gradle.lock
+    ];
     __darwinAllowLocalNetworking = true;
     __noChroot = stdenv.hostPlatform.isDarwin;
     overrides = if stdenv.hostPlatform.isDarwin then { } else overrides-fromsrc;

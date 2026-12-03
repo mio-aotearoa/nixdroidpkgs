@@ -1,7 +1,7 @@
 {
   mk-apk-package,
   lib,
-  gradle_9_7_1,
+  gradle_9_8_1,
   jdk17_headless,
   jdk21_headless,
   jdk25_headless,
@@ -23,7 +23,7 @@ let
         s.build-tools-36-0-0
       ]);
 
-      gradle = gradle_9_7_1;
+      gradle = gradle_9_8_1;
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "komi-store";
