@@ -19,12 +19,10 @@ let
     s.platform-tools
     s.platforms-android-36
     s.platforms-android-37-0
-    s.build-tools-36-0-0
     s.build-tools-37-0-0
-    # Tried NDK 29.0.14206865 here, but LSPatch then failed in native x86
-    # lsplant builds with duplicate SSE intrinsic definitions under Clang 21,
-    # so this stays on the baseline NDK for now.
+    # The outer build and the included core build request different revisions.
     s.ndk-29-0-13113456
+    s.ndk-29-0-14206865
     s.cmake-3-31-6
   ]);
 
@@ -45,11 +43,6 @@ let
     patches = [
       ./build-gradle-fixed-version.patch
     ];
-
-    postPatch = ''
-      substituteInPlace core/build.gradle.kts \
-        --replace-fail 'val androidCompileNdkVersion = "29.0.14206865"' 'val androidCompileNdkVersion = "29.0.13113456"'
-    '';
 
     gradleBuildTask = "buildRelease";
     gradleUpdateTask = finalAttrs.gradleBuildTask;
@@ -76,8 +69,7 @@ let
       JAVA_HOME = jdk21_headless;
       ANDROID_HOME = "${androidSdk}/share/android-sdk";
       ANDROID_SDK_ROOT = "${androidSdk}/share/android-sdk";
-      ANDROID_NDK_ROOT = "${androidSdk}/share/android-sdk/ndk/29.0.13113456";
-      ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = "${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2";
+      ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = "${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2";
     };
 
     preConfigure = ''
@@ -88,8 +80,8 @@ let
       echo "sdk.dir=$ANDROID_HOME" > local.properties
       cat >> gradle.properties <<EOF
       org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g
-      android.aapt2FromMavenOverride=$ANDROID_HOME/build-tools/36.0.0/aapt2
-      org.gradle.project.android.aapt2FromMavenOverride=$ANDROID_HOME/build-tools/36.0.0/aapt2
+      android.aapt2FromMavenOverride=$ANDROID_HOME/build-tools/37.0.0/aapt2
+      org.gradle.project.android.aapt2FromMavenOverride=$ANDROID_HOME/build-tools/37.0.0/aapt2
       EOF
     '';
 
@@ -98,8 +90,8 @@ let
       "--no-daemon"
       "-Dorg.gradle.java.installations.auto-download=false"
       "-Dorg.gradle.java.installations.paths=${jdk21_headless}"
-      "-Dandroid.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2"
-      "-Dorg.gradle.project.android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2"
+      "-Dandroid.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2"
+      "-Dorg.gradle.project.android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2"
     ];
 
     installPhase = ''

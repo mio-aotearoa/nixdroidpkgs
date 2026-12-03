@@ -3,7 +3,7 @@
   lib,
   jdk21_headless,
   jdk17_headless,
-  gradle_8_14_3,
+  gradle_9_3_1,
   stdenv,
   ninja,
   git,
@@ -20,7 +20,7 @@
 let
   appPackage =
     let
-      gradle = gradle_8_14_3;
+      gradle = gradle_9_3_1;
 
       androidSdk = androidSdkBuilder (s: [
         s.cmdline-tools-latest
@@ -74,6 +74,7 @@ let
         :app:assembleRelease
         :app:lintVitalAnalyzeRelease
         :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin
+        :gradle-plugin:react-native-gradle-plugin:compileKotlin
         :gradle-plugin:shared:compileKotlin
         :gradle-plugin:settings-plugin:compileKotlin
       '';
@@ -124,7 +125,7 @@ let
         # Removed substituteInPlace because foojay plugin was removed in upstream RN plugin 0.81.6
 
         source ${./rewrite-mitm-repos.sh}
-        pin_expo_kotlin_jvm_plugin
+        align_expo_kotlin_plugins
         for f in \
           packages/app-mobile/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin-shared/build.gradle.kts \
           packages/app-mobile/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin/build.gradle.kts \
@@ -175,7 +176,8 @@ let
         }
 
         dependencies {
-            bootstrap "org.jetbrains.kotlin:kotlin-stdlib:1.9.24"
+            bootstrap "org.jetbrains.kotlin:kotlin-stdlib:2.2.21"
+            bootstrap "org.jetbrains.kotlin:kotlin-stdlib-common:2.2.21"
             bootstrap "org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3"
             bootstrap "com.google.code.gson:gson:2.8.9"
             bootstrap "com.google.guava:guava:31.0.1-jre"
@@ -204,8 +206,6 @@ let
           ${gradle}/bin/gradle --no-daemon -p "$bootstrapDir" resolveBootstrap
         fi
       '';
-
-      preGradleUpdate = finalAttrs.preBuild;
 
       dontNpmBuild = true;
       dontYarnBuild = true;

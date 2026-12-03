@@ -5,7 +5,7 @@
   sources,
   jdk17_headless,
   jdk21_headless,
-  gradle_9_6_1,
+  gradle_9_8_2,
   androidSdkBuilder,
   writableTmpDirAsHomeHook,
   fetchpatch,
@@ -28,7 +28,7 @@ let
     s.cmake-3-22-1
   ]);
 
-  gradle = gradle_9_6_1;
+  gradle = gradle_9_8_2;
 
   appPackage = stdenv.mkDerivation (finalAttrs: {
     pname = "messaging";

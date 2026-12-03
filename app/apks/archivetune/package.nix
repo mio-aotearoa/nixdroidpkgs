@@ -1,7 +1,7 @@
 {
   agp-resolution,
   mk-apk-package,
-  gradle_9_7_1,
+  gradle_9_9_2,
   lib,
   stdenv,
   jdk21_headless,
@@ -18,15 +18,16 @@ let
     s.cmdline-tools-latest
     s.platform-tools
     s.platforms-android-37-0
+    s.platforms-android-37-2
     # needed for AGP 9.x
     s.build-tools-36-0-0
     s.build-tools-37-0-0
-    s.ndk-30-0-15729638
+    s.ndk-30-0-16248370
     s.cmake-3-22-1
   ]);
 
-  # https://github.com/koiverse/ArchiveTune/blob/v15.0.0/gradle/wrapper/gradle-wrapper.properties
-  gradle = gradle_9_7_1;
+  # https://github.com/koiverse/ArchiveTune/blob/v16.1.0/gradle/wrapper/gradle-wrapper.properties
+  gradle = gradle_9_9_2;
 
   appPackage = stdenv.mkDerivation (finalAttrs: {
     pname = "archivetune";
@@ -84,7 +85,7 @@ let
       JAVA_HOME = jdk21_headless.passthru.home;
       ANDROID_HOME = "${androidSdk}/share/android-sdk";
       ANDROID_SDK_ROOT = "${androidSdk}/share/android-sdk";
-      ANDROID_NDK_HOME = "${androidSdk}/share/android-sdk/ndk/30.0.15729638";
+      ANDROID_NDK_HOME = "${androidSdk}/share/android-sdk/ndk/30.0.16248370";
       ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = "${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2";
     };
 
@@ -107,8 +108,6 @@ let
         --replace-fail "rememberPreference(AodAutoStartScreenOffKey, defaultValue = true)" "rememberPreference(AodAutoStartScreenOffKey, defaultValue = false)"
 
       substituteInPlace app/build.gradle.kts \
-        --replace-fail "compileSdkMinor = 2" "compileSdkMinor = 0" \
-        --replace-fail "ndkVersion = \"30.0.16248370\"" "ndkVersion = \"30.0.15729638\"" \
         --replace-warn "buildConfigField(\"boolean\", \"UPDATER_AVAILABLE\", \"true\")" "buildConfigField(\"boolean\", \"UPDATER_AVAILABLE\", \"false\")"
 
       # The AboutLibraries plugin queries api.github.com at build time unless

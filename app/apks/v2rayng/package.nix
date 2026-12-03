@@ -3,7 +3,7 @@
   mk-apk-package,
   lib,
   stdenvNoCC,
-  gradle_9_7_1,
+  gradle_9_9_2,
   jdk25_headless,
   go_1_27,
   stdenv,
@@ -31,7 +31,7 @@ let
         s.ndk-28-2-13676358
       ]);
 
-      gradle = gradle_9_7_1;
+      gradle = gradle_9_9_2;
       aapt2Path = "${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2";
 
       # git ls-tree 2.3.13 AndroidLibXrayLite

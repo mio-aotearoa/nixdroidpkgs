@@ -7,7 +7,7 @@
   flutter344,
   jdk17_headless,
   python3,
-  gradle_8_13,
+  gradle_8_14,
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
   git,
@@ -77,7 +77,7 @@ let
         s.cmake-3-22-1
       ]);
 
-      gradle = gradle_8_13;
+      gradle = gradle_8_14;
       androidSdkRoot = "${androidSdk}/share/android-sdk";
       aapt2 = "${androidSdkRoot}/build-tools/36.0.0/aapt2";
       pythonWithYaml = python3.withPackages (ps: [ ps.pyyaml ]);
