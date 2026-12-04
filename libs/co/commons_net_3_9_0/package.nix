@@ -15,9 +15,10 @@ maven_3_9_14.buildMavenPackage {
   pname = "commons-net";
   inherit version src;
 
-  mvnHash = "sha256-RUNTBeupXhlkd6kBmfbdeP+xJn1Lhr6E0ApFjlTYBY8=";
+  mvnHash = "sha256-M6gmut98Zw7D9vwKHC69RrK1N7rC8OcV3FA78wQzIFE=";
 
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
+  # apache-rat would scan the .m2 repository copied next to the sources.
+  mvnParameters = "-Dmaven.javadoc.skip=true -Drat.skip=true";
 
   installPhase = ''
     mkdir -p $out

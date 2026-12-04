@@ -1,7 +1,7 @@
 {
   lib,
   fetchgit,
-  jdk11_headless,
+  jdk8_headless,
   maven_3_9_14,
 }:
 let
@@ -15,9 +15,11 @@ in
 maven_3_9_14.buildMavenPackage {
   pname = "commons-math3";
   inherit version src;
-  mvnJdk = jdk11_headless;
+  # FastMathTest asserts FastMath covers every StrictMath method; JDK 9+ added
+  # floorDiv/floorMod(long,int), so the upstream suite only passes on JDK 8.
+  mvnJdk = jdk8_headless;
 
-  mvnHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+  mvnHash = "sha256-o0rDRRyAluOafHsY9jqr9roiBjymoXhaqo/iti/w1j4=";
 
   postPatch = ''
     substituteInPlace pom.xml \
@@ -25,7 +27,11 @@ maven_3_9_14.buildMavenPackage {
       --replace-fail "<maven.compiler.target>1.5</maven.compiler.target>" "<maven.compiler.target>8</maven.compiler.target>"
   '';
 
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
+  # apache-rat would scan the .m2 repository copied next to the sources, the
+  # animal-sniffer API check needs org.codehaus.mojo.signature:java80 which is
+  # no longer on Maven Central, and the pinned jacoco 0.7.5 agent crashes the
+  # JDK 11 test JVM. None of those affect the upstream tests themselves.
+  mvnParameters = "-Dmaven.javadoc.skip=true -Drat.skip=true -Danimal.sniffer.skip=true -Djacoco.skip=true";
 
   installPhase = ''
     mkdir -p $out
