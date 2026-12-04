@@ -21,20 +21,20 @@
 let
   appPackage =
     let
-      version = "1.106.2-t0ecdabe47-g0d3b6e2f6";
+      version = "1.106.3-tcd47bbd27-gec244c7a1";
 
       src = fetchFromGitHub {
         owner = "tailscale";
         repo = "tailscale-android";
         tag = version;
-        hash = "sha256-QUaPmp+2+vTelfwH8W8KEr3Q9LEeWvjdPzSa7EJ8ai8=";
+        hash = "sha256-zh+lH4dIC8bjdBvQLBc6wmq53dgCFMbfIh++0Xg73i8=";
       };
 
       tailscaleSrc = fetchFromGitHub {
         owner = "tailscale";
         repo = "tailscale";
-        rev = "5b22251d9a0b5ecf36efd108db89f591667c5e1f";
-        hash = "sha256-otprAtKWCBtWWWHOgNNgUXAe2oATAc6iAo67RaIbTr8=";
+        rev = "7e9999a533f50c39f18919e1879bc48cd963036c";
+        hash = "sha256-xdNOzdp+ZI4y2zL4nYnvccFxq/cchQ+S3AG3Qwyf2/w=";
       };
 
       xMobileSrc = fetchFromGitHub {

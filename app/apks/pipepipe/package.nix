@@ -35,7 +35,7 @@ let
     in
     buildGradlePackage (finalAttrs: {
       pname = "pipepipe";
-      version = "5.6.0";
+      version = "5.6.2";
 
       src = stdenv.mkDerivation {
         name = "pipepipe-src";
@@ -43,19 +43,19 @@ let
           owner = "InfinityLoop1308";
           repo = "PipePipe";
           tag = "v${finalAttrs.version}";
-          hash = "sha256-exHSfO4HEXr2vAXYaa+GeRtsyVsXPWe1iDEUs49xFp0=";
+          hash = "sha256-a08kq+LmE4HGTfbPmCKDEIDTJe4NdiF8EqNG13p1mo8=";
         };
         clientSrc = fetchFromGitHub {
           owner = "InfinityLoop1308";
           repo = "PipePipeClient";
-          rev = "43ef494c1a1792a774c223e1982ff1e794c49017";
-          hash = "sha256-y5oges/vh/hFPgEIZ06Zmgih9c7Q4LSIH3aoj0pZ0HI=";
+          rev = "bd446b967f91cc71d32bf66ddc1f436666144735";
+          hash = "sha256-TmDVG6t/vdv/OcfFeqVu/oCh4wMfrKWDiTLod7MJBIM=";
         };
         extractorSrc = fetchFromGitHub {
           owner = "InfinityLoop1308";
           repo = "PipePipeExtractor";
-          rev = "e9818f8ef16d3720107c51f6ee157aecb1da2b70";
-          hash = "sha256-0QJmxFjcHqC7c9VVAPcb18dIZDD/AOpLj0BzfEjn078=";
+          rev = "60fbf00ea3e4bad4570b1788195008f73d46d0e6";
+          hash = "sha256-2TQ4KI+cSTCdTnzWgNbibxeeid2MWwYBKvo6LwlvFDU=";
         };
         installPhase = ''
           runHook preInstall
