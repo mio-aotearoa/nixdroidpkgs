@@ -17,9 +17,11 @@ maven_3_9_14.buildMavenPackage {
   inherit version src;
   mvnJdk = jdk11_headless;
 
-  mvnHash = "sha256-3ioR/IoGBZxIXAI/N2Eg3OPr9bll0ePPUGJ4wR2KwBo=";
+  mvnHash = "sha256-yniQ5XxigivQpYHHLsFtlUxYIz9IyxxOX/nE9HQOx24=";
 
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
+  # apache-rat would scan the .m2 repository that the builder copies next to
+  # the sources, so disable the license audit and keep the upstream tests.
+  mvnParameters = "-Dmaven.javadoc.skip=true -Drat.skip=true";
 
   installPhase = ''
     mkdir -p $out

@@ -195,6 +195,7 @@
   jsoup_1_16_1,
   jsoup_1_22_2,
   jsoup_1_23_2,
+  netty_4_1_110,
 }:
 let
   mkGradleZip =
@@ -1159,4 +1160,56 @@ in
   "org.reactivestreams:reactive-streams:1.0.4" =
     mkMavenSourceJarOverride "reactive-streams" "1.0.4"
       reactive_streams_1_0_4;
+
+  "io.netty:netty-parent:4.1.110.Final" = {
+    "netty-parent-4.1.110.Final.pom" = _: "${netty_4_1_110}/netty-parent-4.1.110.Final.pom";
+  };
+  "io.netty:netty-common:4.1.110.Final" = {
+    "netty-common-4.1.110.Final.jar" = _: "${netty_4_1_110}/netty-common-4.1.110.Final.jar";
+    "netty-common-4.1.110.Final.pom" = _: "${netty_4_1_110}/netty-common-4.1.110.Final.pom";
+  };
+  "io.netty:netty-buffer:4.1.110.Final" = {
+    "netty-buffer-4.1.110.Final.jar" = _: "${netty_4_1_110}/netty-buffer-4.1.110.Final.jar";
+    "netty-buffer-4.1.110.Final.pom" = _: "${netty_4_1_110}/netty-buffer-4.1.110.Final.pom";
+  };
+  "io.netty:netty-codec:4.1.110.Final" = {
+    "netty-codec-4.1.110.Final.jar" = _: "${netty_4_1_110}/netty-codec-4.1.110.Final.jar";
+    "netty-codec-4.1.110.Final.pom" = _: "${netty_4_1_110}/netty-codec-4.1.110.Final.pom";
+  };
+  "io.netty:netty-codec-http:4.1.110.Final" = {
+    "netty-codec-http-4.1.110.Final.jar" = _: "${netty_4_1_110}/netty-codec-http-4.1.110.Final.jar";
+    "netty-codec-http-4.1.110.Final.pom" = _: "${netty_4_1_110}/netty-codec-http-4.1.110.Final.pom";
+  };
+  "io.netty:netty-codec-http2:4.1.110.Final" = {
+    "netty-codec-http2-4.1.110.Final.jar" = _: "${netty_4_1_110}/netty-codec-http2-4.1.110.Final.jar";
+    "netty-codec-http2-4.1.110.Final.pom" = _: "${netty_4_1_110}/netty-codec-http2-4.1.110.Final.pom";
+  };
+  "io.netty:netty-codec-socks:4.1.110.Final" = {
+    "netty-codec-socks-4.1.110.Final.jar" = _: "${netty_4_1_110}/netty-codec-socks-4.1.110.Final.jar";
+    "netty-codec-socks-4.1.110.Final.pom" = _: "${netty_4_1_110}/netty-codec-socks-4.1.110.Final.pom";
+  };
+  "io.netty:netty-handler:4.1.110.Final" = {
+    "netty-handler-4.1.110.Final.jar" = _: "${netty_4_1_110}/netty-handler-4.1.110.Final.jar";
+    "netty-handler-4.1.110.Final.pom" = _: "${netty_4_1_110}/netty-handler-4.1.110.Final.pom";
+  };
+  "io.netty:netty-handler-proxy:4.1.110.Final" = {
+    "netty-handler-proxy-4.1.110.Final.jar" =
+      _: "${netty_4_1_110}/netty-handler-proxy-4.1.110.Final.jar";
+    "netty-handler-proxy-4.1.110.Final.pom" =
+      _: "${netty_4_1_110}/netty-handler-proxy-4.1.110.Final.pom";
+  };
+  "io.netty:netty-resolver:4.1.110.Final" = {
+    "netty-resolver-4.1.110.Final.jar" = _: "${netty_4_1_110}/netty-resolver-4.1.110.Final.jar";
+    "netty-resolver-4.1.110.Final.pom" = _: "${netty_4_1_110}/netty-resolver-4.1.110.Final.pom";
+  };
+  "io.netty:netty-transport:4.1.110.Final" = {
+    "netty-transport-4.1.110.Final.jar" = _: "${netty_4_1_110}/netty-transport-4.1.110.Final.jar";
+    "netty-transport-4.1.110.Final.pom" = _: "${netty_4_1_110}/netty-transport-4.1.110.Final.pom";
+  };
+  "io.netty:netty-transport-native-unix-common:4.1.110.Final" = {
+    "netty-transport-native-unix-common-4.1.110.Final.jar" =
+      _: "${netty_4_1_110}/netty-transport-native-unix-common-4.1.110.Final.jar";
+    "netty-transport-native-unix-common-4.1.110.Final.pom" =
+      _: "${netty_4_1_110}/netty-transport-native-unix-common-4.1.110.Final.pom";
+  };
 }

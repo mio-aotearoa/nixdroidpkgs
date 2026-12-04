@@ -18,7 +18,7 @@ maven_3_9_14.buildMavenPackage {
   mvnJdk = jdk11_headless;
 
   mvnHash = "sha256-UJ0tiesM2ODMACp834N4ZqeCiLjRR/2AX0/nGwChIVY=";
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true -pl runtime/Java -am";
+  mvnParameters = "-Dmaven.javadoc.skip=true -pl runtime/Java -am";
 
   installPhase = ''
     mkdir -p $out

@@ -22,8 +22,8 @@ maven_3_9_14.buildMavenPackage {
     if stdenv.hostPlatform.isDarwin then
       "sha256-1JEj83IOeKZrSnUKQFlMsnd9kuRGpRAu8qN4r3xcezQ="
     else
-      "sha256-F8/oVUwJNjGLgcaV7FeDBafKPgPLi15ZyiEMhz9fk24=";
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
+      "sha256-0BZ4/zPkEZIbKYGxzxYdA976dTrvme1rlheF/ews6sY=";
+  mvnParameters = "-Dmaven.javadoc.skip=true";
 
   installPhase = ''
     mkdir -p $out
