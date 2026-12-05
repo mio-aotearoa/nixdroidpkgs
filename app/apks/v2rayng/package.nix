@@ -262,7 +262,7 @@ let
       '';
 
       postPatch = agp-resolution.patchSettingsGradle {
-        agpVersion = "9.5.1";
+        agpVersion = "9.5.2";
         extraPlugins = [
           {
             ids = [ "org.jetbrains.kotlin.android" ];
