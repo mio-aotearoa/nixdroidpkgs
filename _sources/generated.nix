@@ -288,17 +288,17 @@
   };
   grapheneos_pdfviewer = {
     pname = "grapheneos_pdfviewer";
-    version = "f03d04709b07b3e4e1f09da53f77f8d776cdefdc";
+    version = "571db4559eaa0aaeeff8aa36c3f79d8d1bf9f60b";
     src = fetchgit {
       url = "https://github.com/GrapheneOS/PdfViewer.git";
-      rev = "f03d04709b07b3e4e1f09da53f77f8d776cdefdc";
+      rev = "571db4559eaa0aaeeff8aa36c3f79d8d1bf9f60b";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-vEeSlQtyYnyjjp7GdefP04hAOqiaMJjXk7Ym+fjIjso=";
+      sha256 = "sha256-VmPaMLWPcEe3NRdsi/zNVIHmXqWIal7Vfl/PD4UWClA=";
     };
-    date = "2026-11-30";
+    date = "2026-12-04";
   };
   grapheneos_vanadium = {
     pname = "grapheneos_vanadium";
@@ -1005,7 +1005,7 @@
     version = "e14b22768c60978d0e1267dab5bcf62dfcc73d16";
     src = fetchurl {
       url = "https://gitlab.com/MindTheGapps/vendor_gapps/-/archive/e14b22768c60978d0e1267dab5bcf62dfcc73d16/vendor_gapps-e14b22768c60978d0e1267dab5bcf62dfcc73d16.tar.gz";
-      sha256 = "sha256-ARpBJHLpd4yvfkq0bz77JDjJo7TbIOPU6GqGc3C6isg=";
+      sha256 = "sha256-bo6Bzc6AZO7l+OzPnBVGrHS9rPg3UEbP6hYO7+rAuSw=";
     };
     date = "2026-09-13";
   };
