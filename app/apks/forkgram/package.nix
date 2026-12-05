@@ -2,7 +2,9 @@
   androidSdkBuilder,
   cmake,
   darwin,
+  curl,
   fetchFromGitHub,
+  fetchurl,
   git,
   go,
   overrides-fromsrc,
@@ -10,6 +12,7 @@
   gperf,
   jdk21_headless,
   lib,
+  mergeLock,
   mkSignScript,
   meson,
   ninja,
@@ -24,40 +27,49 @@
   cargo,
   rustc,
   writableTmpDirAsHomeHook,
-  gradle_8_14_4,
+  gradle_9_7_1,
   nix-update,
   writeShellScriptBin,
 }:
 
 let
-  version = "13.3.1.0";
+  version = "13.4.4.0";
 
   src = fetchFromGitHub {
     owner = "forkgram";
     repo = "TelegramAndroid";
     name = "forkgram-${version}-source";
     tag = version;
-    hash = "sha256-gIqASSOK2icGpuRP5h/k/6xOG7QGk0r23gdo6y5x+O8=";
+    hash = "sha256-ljJozT6Tj38IpuWM8+IzUlDWPUo8dh79xqj7AHau/FA=";
     fetchSubmodules = true;
   };
 
-  natives = import ../_shared/telegram-fork-natives.nix {
-    inherit
-      androidSdkBuilder
-      path
-      rustPlatform
-      stdenv
-      ;
-  } { inherit version src; };
+  # build_opus.sh downloads opus's DRED/dnn model archive (sha256 pinned in
+  # third_party/xiph/opus/autogen.sh) from media.xiph.org.
+  opusModelTarball = fetchurl {
+    url = "https://media.xiph.org/opus/models/opus_data-a5177ec6fb7d15058e99e57029746100121f68e4890b1467d4094aa336b6013e.tar.gz";
+    hash = "sha256-pRd+xvt9FQWOmeVwKXRhABIfaOSJCxRn1AlKoza2AT4=";
+  };
+
+  natives =
+    import ../_shared/telegram-fork-natives.nix
+      {
+        inherit
+          androidSdkBuilder
+          path
+          rustPlatform
+          stdenv
+          ;
+      }
+      {
+        inherit version src opusModelTarball;
+        withNdk28 = true;
+      };
 
   inherit (natives)
     androidSdk
-    tlottieArm64
-    tlottieArmv7
-    tlottieCargoDeps
-    walletArm64
-    walletArmv7
-    walletCargoDeps
+    novaCargoDeps
+    tgrustCargoDeps
     ;
 
 in
@@ -68,9 +80,14 @@ buildGradlePackage {
   __darwinAllowLocalNetworking = true;
   __noChroot = stdenv.hostPlatform.isDarwin;
 
-  gradle = gradle_8_14_4;
+  gradle = gradle_9_7_1;
 
-  lockFile = ./gradle.lock;
+  # gradle.generated.lock is written by gradle2nix, gradle.lock holds the
+  # artifacts gradle2nix's resolveAllArtifacts does not see.
+  lockFile = mergeLock [
+    ./gradle.lock
+    ./gradle.generated.lock
+  ];
 
   overrides = overrides-fromsrc;
 
@@ -79,6 +96,7 @@ buildGradlePackage {
   nativeBuildInputs = [
     androidSdk
     cmake
+    curl
     git
     gperf
     go
@@ -99,7 +117,7 @@ buildGradlePackage {
   ];
 
   patches = [
-    ../_shared/telegram-use-prebuilt-speech.patch
+    ../_shared/telegram-use-prebuilt-rust-bundle.patch
     # TODO: consider https://github.com/DrKLO/Telegram/pull/1854
     ./0001-Killergram.patch
     # NOTE: The max account patch renders the application unusable.
@@ -112,29 +130,9 @@ buildGradlePackage {
 
             find . -name "build.gradle" -type f -print0 | while IFS= read -r -d "" file; do if grep -q "androidx.annotation:annotation:" "$file"; then substituteInPlace "$file" --replace-fail "androidx.annotation:annotation:" "androidx.annotation:annotation-jvm:"; fi; done
             
-            cat << 'EOF' > TMessagesProj/jni/prebuild/build_tlottie.sh
-    #!/usr/bin/env bash
-    SCRIPT_DIR="$(cd "$(dirname "''${BASH_SOURCE[0]}")" && pwd)"
-    LIB_DIR="$SCRIPT_DIR/lib"
-    mkdir -p "$LIB_DIR/arm64-v8a" "$LIB_DIR/armeabi-v7a"
-    cp "$SCRIPT_DIR/safe_tlottie/arm64-v8a/libtlottie.a" "$LIB_DIR/arm64-v8a/"
-    cp "$SCRIPT_DIR/safe_tlottie/armeabi-v7a/libtlottie.a" "$LIB_DIR/armeabi-v7a/"
-    EOF
 
-            cp -r TMessagesProj/jni/prebuild/include/wallet-engine TMessagesProj/jni/prebuild/saved_wallet_include
-
-            cat << 'EOF' > TMessagesProj/jni/prebuild/build_wallet_engine.sh
-    #!/usr/bin/env bash
-    SCRIPT_DIR="$(cd "$(dirname "''${BASH_SOURCE[0]}")" && pwd)"
-    LIB_DIR="$SCRIPT_DIR/lib"
-    INCLUDE_DIR="$SCRIPT_DIR/include"
-    mkdir -p "$LIB_DIR/arm64-v8a" "$LIB_DIR/armeabi-v7a" "$INCLUDE_DIR"
-    cp -r "$SCRIPT_DIR/saved_wallet_include" "$INCLUDE_DIR/wallet-engine"
-    cp "$SCRIPT_DIR/wallet_engine/arm64-v8a/libwallet_engine.a" "$LIB_DIR/arm64-v8a/"
-    cp "$SCRIPT_DIR/wallet_engine/armeabi-v7a/libwallet_engine.a" "$LIB_DIR/armeabi-v7a/"
-    EOF
-            
-            ${natives.installSpeechArchives}
+            ${natives.installOpusModel}
+            ${natives.installRustBundle}
             patchShebangs TMessagesProj/jni/
 
             substituteInPlace TMessagesProj/jni/prepare.py \
@@ -155,19 +153,6 @@ buildGradlePackage {
             git -C . config user.name 'nixbld'
             git -C . commit --allow-empty -m 'nix source' --quiet
 
-            substituteInPlace TMessagesProj/jni/prebuild/build_wamr.sh --replace-fail "-DWAMR_BUILD_LIB_WASI_THREADS=0" "-DWAMR_BUILD_LIB_WASI_THREADS=0 -DWAMR_BUILD_SIMD=0"
-
-            install -Dm644 ${tlottieArm64}/arm64-v8a/libtlottie.a \
-              TMessagesProj/jni/prebuild/safe_tlottie/arm64-v8a/libtlottie.a
-            install -Dm644 ${tlottieArmv7}/armeabi-v7a/libtlottie.a \
-              TMessagesProj/jni/prebuild/safe_tlottie/armeabi-v7a/libtlottie.a
-
-            install -Dm644 ${walletArm64}/arm64-v8a/libwallet_engine.a \
-              TMessagesProj/jni/prebuild/wallet_engine/arm64-v8a/libwallet_engine.a
-            install -Dm644 ${walletArmv7}/armeabi-v7a/libwallet_engine.a \
-              TMessagesProj/jni/prebuild/wallet_engine/armeabi-v7a/libwallet_engine.a
-
-
             substituteInPlace TMessagesProj/jni/CMakeLists.txt \
               --replace-fail 'set(CMAKE_C_FLAGS "''${CMAKE_C_FLAGS} -ffunction-sections -fdata-sections -fvisibility=hidden -flto=full")' 'set(CMAKE_C_FLAGS "''${CMAKE_C_FLAGS} -ffunction-sections -fdata-sections -fvisibility=hidden")' \
               --replace-fail 'set(CMAKE_CXX_FLAGS "''${CMAKE_CXX_FLAGS} -ffunction-sections -fdata-sections -fvisibility=hidden -fvisibility-inlines-hidden -flto=full")' 'set(CMAKE_CXX_FLAGS "''${CMAKE_CXX_FLAGS} -ffunction-sections -fdata-sections -fvisibility=hidden -fvisibility-inlines-hidden")' \
@@ -175,7 +160,8 @@ buildGradlePackage {
               --replace-fail 'include(AndroidNdkModules)
     android_ndk_import_module_cpufeatures()' 'add_library(cpufeatures STATIC "''${ANDROID_NDK}/sources/android/cpufeatures/cpu-features.c")
     target_include_directories(cpufeatures PUBLIC "''${ANDROID_NDK}/sources/android/cpufeatures")
-    set_target_properties(cpufeatures PROPERTIES POSITION_INDEPENDENT_CODE ON)'
+    set_target_properties(cpufeatures PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    include_directories("''${ANDROID_NDK}/sources/android/cpufeatures")'
 
             substituteInPlace TMessagesProj/jni/td/CMakeLists.txt \
               --replace-fail 'find_package(ZLIB)' 'set(ZLIB_FOUND 1)
@@ -195,6 +181,10 @@ buildGradlePackage {
             echo "cmake.dir=${cmake}" >> local.properties
             echo "ndk.dir=${androidSdk}/share/android-sdk/ndk/27.2.12479018" >> local.properties
             echo "android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2" >> gradle.properties
+            # The media3 modules are an included build: it reads its own gradle.properties,
+            # so the aapt2 override has to go there too.
+            echo "android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2" \
+              >> TMessagesProj_Modules/media/gradle.properties
 
 
 
@@ -274,10 +264,10 @@ buildGradlePackage {
   '';
 
   passthru = {
-    inherit tlottieCargoDeps walletCargoDeps;
+    inherit novaCargoDeps tgrustCargoDeps;
     updateDeps = [
-      "tlottieCargoDeps.vendorStaging"
-      "walletCargoDeps.vendorStaging"
+      "novaCargoDeps.vendorStaging"
+      "tgrustCargoDeps.vendorStaging"
     ];
     signScript = mkSignScript {
       name = "sign-forkgram";
@@ -291,8 +281,8 @@ buildGradlePackage {
       fake_hash="${lib.fakeHash}"
       . "${../_shared/update-script-helpers.sh}"
       ${lib.getExe nix-update} --flake --src-only apk_forkgram
-      refresh_update_deps tlottieCargoDeps.vendorStaging walletCargoDeps.vendorStaging
-      refresh_gradle_lock ${gradle_8_14_4.version} app/apks/forkgram/gradle.lock
+      refresh_update_deps novaCargoDeps.vendorStaging tgrustCargoDeps.vendorStaging
+      refresh_gradle_lock ${gradle_9_7_1.version} app/apks/forkgram/gradle.generated.lock
     '';
   };
   meta = with lib; {

@@ -96,7 +96,7 @@ let
         pname = "haven-rdp-transport-jni-libs";
         inherit (finalAttrs0) version src;
         cargoRoot = "rdp-kotlin/rust";
-        hash = "sha256-l1dyaJusG4h6kdUbxLTzC+opMO6C43/PGSAqvfmXS8s=";
+        hash = "sha256-O2RhLuVXiXqJ+HGE5R4TClMpxztLtYgR+XMYQy0ZjcI=";
       };
 
       mkRdpTransportJniLib =
@@ -318,7 +318,7 @@ let
 
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
-        outputHash = "sha256-KOIkFKowQwoF/HoWT2Ep9rsQJVX0/aQ0Y2D5r/MZI6Q=";
+        outputHash = "sha256-2sxWj/VYbe44YghNUYZyCqvNqRSL/WN+gAhifFIx9M0=";
         dontConfigure = true;
         dontFixup = true;
 
@@ -530,7 +530,7 @@ let
     in
     {
       pname = "haven";
-      version = "6.0.2";
+      version = "6.0.9";
 
       __darwinAllowLocalNetworking = true;
       __noChroot = stdenv.hostPlatform.isDarwin;
@@ -541,7 +541,7 @@ let
         name = "haven-${finalAttrs0.version}-source";
         tag = "v${finalAttrs0.version}";
         fetchSubmodules = true;
-        hash = "sha256-ZCh3P1l62p2OHX0zX4gQVH/y3iTaMeyOp5aS2D1POcI=";
+        hash = "sha256-ZbSxO589Wt+dT3yIcafdCunKX2+p8Zjbm/nxYygsm1s=";
       };
 
       patches = [

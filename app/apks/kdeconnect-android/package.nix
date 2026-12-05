@@ -26,7 +26,7 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "kdeconnect-android";
-      version = "1.37.5";
+      version = "1.37.6";
 
       __darwinAllowLocalNetworking = true;
       __noChroot = stdenv.hostPlatform.isDarwin;
@@ -36,7 +36,7 @@ let
         repo = "kdeconnect-android";
         name = "kdeconnect-android-${finalAttrs.version}-source";
         tag = "v${finalAttrs.version}";
-        hash = "sha256-+CEAypYswVTmJXvE4j9KVBVigoXRMDaQIDEUHATgl8o=";
+        hash = "sha256-mTPZwxughqL3Mezg4VR2iaYWorsUT126AoMoRs6rIcQ=";
       };
 
       gradleBuildTask = "assembleRelease";
