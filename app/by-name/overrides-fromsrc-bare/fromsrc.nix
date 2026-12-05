@@ -1164,9 +1164,9 @@ in
   "io.netty:netty-parent:4.1.110.Final" = {
     "netty-parent-4.1.110.Final.pom" = _: "${netty_4_1_110}/netty-parent-4.1.110.Final.pom";
   };
+  # Keep the published POM for netty-common because the shaded JAR bundles JCTools.
   "io.netty:netty-common:4.1.110.Final" = {
     "netty-common-4.1.110.Final.jar" = _: "${netty_4_1_110}/netty-common-4.1.110.Final.jar";
-    "netty-common-4.1.110.Final.pom" = _: "${netty_4_1_110}/netty-common-4.1.110.Final.pom";
   };
   "io.netty:netty-buffer:4.1.110.Final" = {
     "netty-buffer-4.1.110.Final.jar" = _: "${netty_4_1_110}/netty-buffer-4.1.110.Final.jar";

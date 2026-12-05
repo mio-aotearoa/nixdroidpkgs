@@ -3,7 +3,7 @@
   mk-apk-package,
   lib,
   stdenvNoCC,
-  gradle_9_9_2,
+  gradle_9_9_3,
   jdk25_headless,
   go_1_27,
   stdenv,
@@ -31,10 +31,10 @@ let
         s.ndk-28-2-13676358
       ]);
 
-      gradle = gradle_9_9_2;
+      gradle = gradle_9_9_3;
       aapt2Path = "${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2";
 
-      # git ls-tree 2.3.13 AndroidLibXrayLite
+      # AndroidLibXrayLite submodule commit for this v2rayNG release.
       xrayLiteVersion = "00cddceb64d03d36f872528a10138a11906456ff";
       androidLibXrayLiteSrc = fetchFromGitHub {
         owner = "2dust";
