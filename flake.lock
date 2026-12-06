@@ -1239,11 +1239,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796106017,
-        "narHash": "sha256-3HpvbB6/bZP5ZQ4S5E7bTimDalQu3chJp36njH4WTFY=",
+        "lastModified": 1796515463,
+        "narHash": "sha256-iFQ9jCG7b2GMV32nr0VYwvJPsTg+Q1q46tUhtapdthU=",
         "owner": "mio-19",
         "repo": "robotnix",
-        "rev": "3dcdc943cf06fc7a6dab92139d2b319e51dede1a",
+        "rev": "8d0189a10f5350da2e35d74fbc7a25c7d63176dc",
         "type": "github"
       },
       "original": {
