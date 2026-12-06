@@ -153,11 +153,9 @@ in
 
     #./Disable-FLAG_SECURE.patch
     # https://github.com/GrapheneOS/os-issue-tracker/issues/664#issuecomment-3937125786
-    (fetchpatch {
-      name = "Add a toggle to allow screenshots through FLAG SECURE";
-      url = "https://github.com/GrapheneOS/platform_frameworks_base/pull/461.diff";
-      hash = "sha256-MDB0VsHoXigMx8cUeIzXZXbs8+qyF8RpgaL4y3bB0qI=";
-    })
+    # Adapted from GrapheneOS platform_frameworks_base (Apache-2.0).
+    # https://github.com/GrapheneOS/platform_frameworks_base/pull/461
+    ./allow-screenshots-through-flag-secure.patch
 
     # https://github.com/GrapheneOS/platform_frameworks_base/pull/305
     ./Add-toggle-to-hide-location-access-indicator-on-a-per-app-basis.patch

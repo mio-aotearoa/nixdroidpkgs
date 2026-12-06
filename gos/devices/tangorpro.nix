@@ -11,7 +11,7 @@ args@{
   advancedPowerMenu = false;
   playIntegritySpoofing = true;
   allowAdbWirelessWithoutWifi = true;
-  launcherVariant = "los";
+  # launcherVariant = "los";
   enableLindroid = true;
   enableDroidspaces = true;
   bundleLibrePods = false;
