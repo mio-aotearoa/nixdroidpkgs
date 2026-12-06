@@ -2525,7 +2525,7 @@
    "pom": "sha256-O7RSgN8d0clrmgFySmFFZrfWDTNFP81SwsdB+ZmcOk4="
   },
   "play-sdk/index/snapshot": {
-   "gz": "sha256-Qse+oZofJsXmNTRotYFUVZciaMCH4VVA298wlGcYBTM="
+   "gz": "sha256-t8cYc8eNNkpvj8o6xWYLgYbxl+wYUBF1vb6GHhOO0HI="
   }
  },
  "https://maven.google.com": {
@@ -2539,16 +2539,16 @@
    "xml": "sha256-Q/laEBKNkDZGUODiqsgbxQ70rMpKVSmE3QxrHmqfmA0="
   },
   "androidx/camera/group-index": {
-   "xml": "sha256-FQ54McuawLuHXkWwGmn6BrVLWy7yRNEHm+ffwkU6ncw="
+   "xml": "sha256-GSRVzOKpbeccB9+DKs0BHcxoWQJcxoxuUtICceJeopc="
   },
   "androidx/core/group-index": {
-   "xml": "sha256-ymF3q/tqF9HgO8yPnOSjl2GWq9ygMjaa3J6WoV+kO+E="
+   "xml": "sha256-vf1qQ7oowAsJeP7XonMg0Fkz2HI51ao+Oxv7P1P+veQ="
   },
   "androidx/datastore/group-index": {
    "xml": "sha256-cGqE9oWOyvCTYRs4IpiAlBTfQwgsWWrlwPgK0AClLgY="
   },
   "androidx/exifinterface/group-index": {
-   "xml": "sha256-DE6LZ5uykJobLNYSeTGqlmy23vWNrIRyjklW8QqNB94="
+   "xml": "sha256-qwtT1vl6E5sNYn/XeFaIK4M028FjvKoumvq2WbvDxKA="
   },
   "androidx/media/group-index": {
    "xml": "sha256-36BVKsusrsXK1InaJQK0DVvL2FGMVvfM89P7OsJWqGM="
@@ -2566,13 +2566,13 @@
    "xml": "sha256-EWKKEzk6i7yQeNMk9pafmvI6ZyxDibDqPRCi9ugsgbM="
   },
   "com/android/tools/build/group-index": {
-   "xml": "sha256-dDEk+k1eWu/wrFvEWoWccE8JboVC8sbWl49ib4bOUzo="
+   "xml": "sha256-Fzv08J2goETJGqEisbIeNRezK22jW6fUgSEVIrMNO3s="
   },
   "com/android/tools/group-index": {
-   "xml": "sha256-NT+Lx4QL4WIkH3bKB4UABlZxN8UQrExJGy/updX2+OY="
+   "xml": "sha256-/ubCR+evkoUfQc0bcqs3N/LajscMLGc8IN2vpu6tZzc="
   },
   "com/google/android/gms/group-index": {
-   "xml": "sha256-CqfpUylDEXmCLmL6yg9iQrkRTKqBv4yl3IcAarJHsLE="
+   "xml": "sha256-IdTBZVaB/x1h3k9f1e4a3TAxfQyPZd9EVGU4XCpQNTw="
   },
   "master-index": {
    "xml": "sha256-bSHnsKAmpz5WAp1Ja3cXJLGrqMM4UEqX4MwQeItX0ZE="
@@ -4968,13 +4968,13 @@
   }
  },
  "https://storage.googleapis.com/download.flutter.io/io": {
-  "flutter#arm64_v8a_release/1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd": {
-   "jar": "sha256-lvehlU0eV1I39xFw49x3qP/XoSeMrBnt1jMG263EQ6M=",
-   "pom": "sha256-1zQEfF5wFZxjRRDloJWn/h2p1bIOOVuF3IFUyMFeYk8="
+  "flutter#arm64_v8a_release/1.0.0-89c39edfdfae2949f6806e4a315c0c08522238b7": {
+   "jar": "sha256-t6zw0uM/S/bqrLM13xgS2cbolKU0L7eOkoQOzm1tjMQ=",
+   "pom": "sha256-JcT8nUS2Q5AYnTzqnTzr36saTqyoecL5S3EHOWhxq1U="
   },
-  "flutter#flutter_embedding_release/1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd": {
-   "jar": "sha256-p5/gExnsrtMet+gIRQqAlb14eWlSg9zDfwi5R/vq6gM=",
-   "pom": "sha256-lTGynoM+YM4SOaQkwm3Ry+fW4OAYCg7XLvfNLoLpnws="
+  "flutter#flutter_embedding_release/1.0.0-89c39edfdfae2949f6806e4a315c0c08522238b7": {
+   "jar": "sha256-hZt8m/BuHAhEwL44HDfRtdLS9II8iiQQde74mysGrm0=",
+   "pom": "sha256-QYcpiMOVVM95PzjHEIuzA8hvZ5Cq5dz0+L9BRGaeR/M="
   }
  }
 }

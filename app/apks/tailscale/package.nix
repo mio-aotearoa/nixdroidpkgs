@@ -5,7 +5,7 @@
   stdenvNoCC,
   fetchFromGitHub,
   androidSdkBuilder,
-  gradle_9_6_1,
+  gradle_9_8_2,
   go_1_27,
   jdk21_headless,
   writableTmpDirAsHomeHook,
@@ -119,7 +119,7 @@ let
         s.ndk-27-3-13750724
       ]);
 
-      gradle = gradle_9_6_1;
+      gradle = gradle_9_8_2;
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "tailscale";

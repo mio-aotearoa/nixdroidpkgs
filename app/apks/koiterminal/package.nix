@@ -5,7 +5,7 @@
   symlinkJoin,
   jdk21_headless,
   jdk25_headless,
-  gradle_9_7_1,
+  gradle_9_8_0,
   stdenv,
   fetchFromGitHub,
   fetchurl,
@@ -30,7 +30,7 @@ let
       androidSdkRoot = "${androidSdk}/share/android-sdk";
       aapt2 = "${androidSdkRoot}/build-tools/36.0.0/aapt2";
 
-      gradle = gradle_9_7_1;
+      gradle = gradle_9_8_0;
 
       androidCrossConfig = {
         config.allowUnfree = true;

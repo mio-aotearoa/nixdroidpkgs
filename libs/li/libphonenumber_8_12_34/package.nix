@@ -17,8 +17,9 @@ maven_3_9_14.buildMavenPackage {
   inherit version src;
   mvnJdk = jdk11_headless;
 
-  mvnHash = "sha256-aZhwl+Cms8XdK1t7Qse4BLXAx6vsfLRuM2tlmibTi9I=";
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true -pl java/libphonenumber -am";
+  # doCheck defaults to true, so the upstream JUnit suite runs.
+  mvnHash = "sha256-Kg1RGMX6+wdu03WNibJDrJnwbzVk9m+2OObFaxlMsa8=";
+  mvnParameters = "-Dmaven.javadoc.skip=true -pl java/libphonenumber -am";
 
   installPhase = ''
     mkdir -p $out

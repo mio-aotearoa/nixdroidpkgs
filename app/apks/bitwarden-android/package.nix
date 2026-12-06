@@ -2,7 +2,7 @@
   mk-apk-package,
   lib,
   path,
-  gradle_9_7_1,
+  gradle_9_8_0,
   jdk25_headless,
   stdenv,
   fetchFromGitHub,
@@ -29,7 +29,7 @@ let
         s.build-tools-37-0-0
       ]);
 
-      gradle = gradle_9_7_1;
+      gradle = gradle_9_8_0;
 
       # https://github.com/bitwarden/android/blob/v2026.11.1-bwpm/gradle/libs.versions.toml#L32 bitwardenSdk = "4.0.0-9737-d9119f7a"
       sdkSrc = fetchFromGitHub {
@@ -291,6 +291,11 @@ let
         tasks.register("resolveNixBootstrapDeps") {
             doLast {
                 nixBootstrap.resolve()
+                // The SDK publish uses a separate Gradle invocation during cache updates.
+                configurations.detachedConfiguration(
+                    dependencies.create("com.android.application:com.android.application.gradle.plugin:9.2.1@pom"),
+                    dependencies.create("com.android.library:com.android.library.gradle.plugin:9.2.1@pom")
+                ).resolve()
                 configurations.detachedConfiguration(
                     dependencies.create("org.jetbrains.kotlin:kotlin-stdlib:2.2.10"),
                     dependencies.create("org.jetbrains.kotlin:kotlin-reflect:2.2.10"),
@@ -347,12 +352,6 @@ let
                     isTransitive = false
                 }.resolve()
                 buildscript.configurations.getByName("classpath").apply {
-                    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-stdlib:2.4.21")
-                    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-reflect:2.4.21")
-                    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-stdlib:2.4.21")
-                    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-reflect:2.4.21")
-                    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-stdlib:2.3.0")
-                    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-reflect:2.3.0")
                     resolutionStrategy.deactivateDependencyLocking()
                 }.resolve()
                 allprojects.forEach {
@@ -390,18 +389,6 @@ let
                   --replace-fail "implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1'" "implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'; implementation 'androidx.collection:collection:1.4.2'" \
                   --replace-fail "dependencies {" "tasks.matching { it.name == 'extractReleaseAnnotations' }.configureEach { enabled = false }; dependencies {" \
                   --replace-fail "implementation files(findRustlsPlatformVerifierClassesJar())" ""
-                substituteInPlace settings.gradle \
-                  --replace-fail "pluginManagement {" "pluginManagement {
-                      resolutionStrategy {
-                          eachPlugin {
-                              if (requested.id.id == \"com.android.application\" || requested.id.id == \"com.android.library\") {
-                                  useModule(\"com.android.tools.build:gradle:9.2.1\")
-                              }
-                              if (requested.id.id == \"org.jetbrains.kotlin.android\" || requested.id.id == \"org.jetbrains.kotlin.plugin.serialization\" || requested.id.id == \"org.jetbrains.kotlin.plugin.compose\") {
-                                  useModule(\"org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21\")
-                              }
-                          }
-                      }"
                 substituteInPlace settings.gradle \
                   --replace-fail "include ':app'" ""
                 if [[ -z "''${IN_GRADLE_UPDATE_DEPS:-}" && -d "${finalAttrs.mitmCache}" ]]; then

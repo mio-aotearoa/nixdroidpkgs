@@ -24,6 +24,14 @@ let
   flutterApkHelpers = ../_shared/flutter-apk-helpers.sh;
   mkFlutterSdkSourceBuilder = import ../_shared/mk-flutter-sdk-source-builder.nix;
   meshcoreCommon = import ./common.nix { inherit fetchFromGitHub; };
+  flutter = flutter347.wrapFlutter (
+    flutter347.mkFlutter (
+      lib.importJSON ./flutter-3.47.9.json
+      // {
+        inherit (flutter347.unwrapped) patches;
+      }
+    )
+  );
 
   appPackage =
     let
@@ -145,7 +153,7 @@ let
 
       pythonWithYaml = python3.withPackages (ps: [ ps.pyyaml ]);
     in
-    buildDartApplication.override { dart = flutter347; } (finalAttrs: {
+    buildDartApplication.override { dart = flutter; } (finalAttrs: {
       pname = "meshcore-open";
       inherit (meshcoreCommon) version;
 
@@ -183,7 +191,7 @@ let
       sdkSourceBuilders = {
         flutter = mkFlutterSdkSourceBuilder {
           inherit runCommand;
-          flutter = flutter347;
+          inherit flutter;
         };
       };
 
@@ -288,13 +296,6 @@ let
       postPatch = ''
         . ${flutterApkHelpers}
 
-        substituteInPlace android/app/build.gradle.kts \
-          --replace-fail 'compileSdk = flutter.compileSdkVersion' 'compileSdk = 36'
-
-        # The SDK package follows the same stable Flutter series as upstream.
-        substituteInPlace pubspec.yaml \
-          --replace-fail 'flutter: 3.47.9' 'flutter: ${flutter347.version}'
-
         # Preserve the installed app identity and downstream signing workflow.
         substituteInPlace android/app/build.gradle.kts \
           --replace-fail 'applicationId = "com.jadeonmesh.meshcore_open_vox"' 'applicationId = "com.meshcore.meshcore_open"'
@@ -302,7 +303,7 @@ let
         substituteInPlace lib/services/app_update_service.dart \
           --replace-fail "if (PlatformInfo.isAndroid) return 'android';" 'if (PlatformInfo.isAndroid) return null;'
 
-        setup_writable_flutter_sdk ${flutter347}
+        setup_writable_flutter_sdk ${flutter}
         # Nixpkgs' Gradle wrapper hardcodes HOME while Flutter itself
         # honors XDG_CACHE_HOME. Keep both in the same local cache.
         substituteInPlace flutter-sdk/packages/flutter_tools/gradle/settings.gradle \

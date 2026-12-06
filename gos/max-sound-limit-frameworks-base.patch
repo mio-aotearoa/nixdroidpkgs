@@ -1,29 +1,29 @@
 diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
-index f41f214..38e5671 100644
+index 2d92135..f418a02 100644
 --- a/core/java/android/provider/Settings.java
 +++ b/core/java/android/provider/Settings.java
-@@ -18703,6 +18703,27 @@ public final class Settings {
+@@ -18613,6 +18613,27 @@ public final class Settings {
          @Readable
          public static final String AUDIO_SAFE_VOLUME_STATE = "audio_safe_volume_state";
  
 +        /**
 +         * Whether the ear protection / volume limiter is enabled.
-+         * @hide
 +         */
++        @Hide
 +        @Readable
 +        public static final String VOLUME_LIMITER_ENABLED = "volume_limiter_enabled";
 +
 +        /**
 +         * Max volume limit percentage (40 to 100) when volume limiter is enabled.
-+         * @hide
 +         */
++        @Hide
 +        @Readable
 +        public static final String VOLUME_LIMITER_VALUE = "volume_limiter_value";
 +
 +        /**
 +         * Whether volume limiter applies only to headphones/headsets and Bluetooth devices.
-+         * @hide
 +         */
++        @Hide
 +        @Readable
 +        public static final String VOLUME_LIMITER_HEADPHONES_ONLY = "volume_limiter_headphones_only";
 +

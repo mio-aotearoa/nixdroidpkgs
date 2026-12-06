@@ -2,7 +2,7 @@
   mk-apk-package,
   lib,
   jdk21_headless,
-  gradle_8_14_3,
+  gradle_8_14_4,
   stdenv,
   fetchFromGitHub,
 
@@ -40,7 +40,7 @@ let
         s.cmake-3-31-6
       ]);
 
-      gradle = gradle_8_14_3;
+      gradle = gradle_8_14_4;
 
       pythonWithProtobuf = python3.withPackages (ps: [ ps.protobuf4 ]);
     in

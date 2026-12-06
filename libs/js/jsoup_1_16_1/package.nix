@@ -16,9 +16,10 @@ maven_3_9_14.buildMavenPackage {
   pname = "jsoup";
   inherit version src;
 
-  mvnHash = "sha256-oOo/EdOsuN6cj5VrbZQliZT3ykyBtCHvc48MZ7/rNAg=";
+  # doCheck defaults to true, so the upstream JUnit 5 test suite runs.
+  mvnHash = "sha256-pd3kmXQ+YlYDWG1caWUR2NVyw3OLnd4QVLgVSiNi0eM=";
 
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
+  mvnParameters = "-Dmaven.javadoc.skip=true";
 
   installPhase = ''
     mkdir -p $out

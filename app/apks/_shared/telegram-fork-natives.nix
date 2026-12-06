@@ -18,6 +18,7 @@
 {
   version,
   src,
+  withBuildTools35 ? false,
   # Forkgram 13.4.4.0's media3 widgets build lib-effect-ndk with NDK 28.2.
   withNdk28 ? false,
   # build_opus.sh downloads opus's DRED/dnn model archive; prefetch it here so
@@ -33,9 +34,9 @@ let
       s.platforms-android-36
       s.platforms-android-35
       s.build-tools-36-0-0
-      s.build-tools-35-0-0
-      s.ndk-27-2-12479018
     ]
+    ++ (if withBuildTools35 then [ s.build-tools-35-0-0 ] else [ ])
+    ++ [ s.ndk-27-2-12479018 ]
     ++ (if withNdk28 then [ s.ndk-28-2-13676358 ] else [ ])
   );
 

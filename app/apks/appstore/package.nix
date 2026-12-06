@@ -7,7 +7,7 @@
   jdk25_headless,
   jdk17_headless,
   jdk21_headless,
-  gradle_9_7_1,
+  gradle_9_8_2,
   path,
   stdenv,
   rustPlatform,
@@ -30,7 +30,7 @@ let
     s.build-tools-37-0-0
   ]);
 
-  gradle = gradle_9_7_1;
+  gradle = gradle_9_8_2;
 
   inaCargoDeps = rustPlatform.fetchCargoVendor {
     pname = "appstore-ina";
@@ -111,6 +111,7 @@ let
     inherit version src gradle;
 
     lockFile = mergeLock [
+      ../_shared/gradle-kotlin-runtime.lock
       ./gradle.lock
       ./more.gradle.lock
     ];

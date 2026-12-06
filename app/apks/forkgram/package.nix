@@ -27,7 +27,7 @@
   cargo,
   rustc,
   writableTmpDirAsHomeHook,
-  gradle_9_7_1,
+  gradle_9_9_2,
   nix-update,
   writeShellScriptBin,
 }:
@@ -80,7 +80,7 @@ buildGradlePackage {
   __darwinAllowLocalNetworking = true;
   __noChroot = stdenv.hostPlatform.isDarwin;
 
-  gradle = gradle_9_7_1;
+  gradle = gradle_9_9_2;
 
   # gradle.generated.lock is written by gradle2nix, gradle.lock holds the
   # artifacts gradle2nix's resolveAllArtifacts does not see.
@@ -282,7 +282,7 @@ buildGradlePackage {
       . "${../_shared/update-script-helpers.sh}"
       ${lib.getExe nix-update} --flake --src-only apk_forkgram
       refresh_update_deps novaCargoDeps.vendorStaging tgrustCargoDeps.vendorStaging
-      refresh_gradle_lock ${gradle_9_7_1.version} app/apks/forkgram/gradle.generated.lock
+      refresh_gradle_lock ${gradle_9_9_2.version} app/apks/forkgram/gradle.generated.lock
     '';
   };
   meta = with lib; {

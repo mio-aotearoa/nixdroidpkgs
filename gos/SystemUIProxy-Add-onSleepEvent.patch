@@ -1,24 +1,25 @@
 diff --git a/packages/SystemUI/shared/src/com/android/systemui/shared/recents/ISystemUiProxy.aidl b/packages/SystemUI/shared/src/com/android/systemui/shared/recents/ISystemUiProxy.aidl
-index 1f6bcbcc6..0f370f71f 100644
+index 2f03a7a..279a478 100644
 --- a/packages/SystemUI/shared/src/com/android/systemui/shared/recents/ISystemUiProxy.aidl
 +++ b/packages/SystemUI/shared/src/com/android/systemui/shared/recents/ISystemUiProxy.aidl
-@@ -207,5 +207,10 @@ interface ISystemUiProxy {
+@@ -218,6 +218,11 @@ interface ISystemUiProxy {
       */
-     oneway void onOverviewHidden(int displayId) = 62;
+     oneway void notifyDoubleTapToSleep(int x, int y) = 65;
  
--    // Next id = 63
+-    // Next id = 66
 +    /**
 +     * Notifies SystemUI of a double tap to sleep event.
 +     */
-+    oneway void onSleepEvent(in MotionEvent event) = 63;
++    oneway void onSleepEvent(in MotionEvent event) = 66;
 +
-+    // Next id = 64
++    // Next id = 67
  }
+ 
 diff --git a/packages/SystemUI/src/com/android/systemui/LauncherProxyService.java b/packages/SystemUI/src/com/android/systemui/LauncherProxyService.java
-index 234541e66..f70427797 100644
+index bb12367..48d4d92 100644
 --- a/packages/SystemUI/src/com/android/systemui/LauncherProxyService.java
 +++ b/packages/SystemUI/src/com/android/systemui/LauncherProxyService.java
-@@ -64,6 +64,7 @@ import android.os.IBinder;
+@@ -65,6 +65,7 @@ import android.os.IBinder;
  import android.os.IRemoteCallback;
  import android.os.Looper;
  import android.os.PatternMatcher;
@@ -26,7 +27,7 @@ index 234541e66..f70427797 100644
  import android.os.RemoteException;
  import android.os.SystemClock;
  import android.os.Trace;
-@@ -515,6 +516,16 @@ public class LauncherProxyService implements CallbackController<LauncherProxyLis
+@@ -537,6 +538,16 @@ public class LauncherProxyService implements CallbackController<LauncherProxyLis
                      mCommandQueue.toggleQuickSettingsPanel());
          }
  

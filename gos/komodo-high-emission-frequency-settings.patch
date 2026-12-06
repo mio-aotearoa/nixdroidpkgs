@@ -7,13 +7,13 @@ diff -ruN a/res/values/arrays_gos_komodo_high_emission_frequency.xml b/res/value
 +    <string-array name="komodo_high_emission_frequency_entries">
 +        <item>Off (stock; default each boot)</item>
 +        <item>Mode 0 (brightness compensation only)</item>
-+        <item>Mode 1 (panel commands with brightness compensation)</item>
-+        <item>Mode 2 (same panel commands as Mode 1, compensation off)</item>
-+        <item>Mode 3 (0x03,0x43,0x43,0x03)</item>
-+        <item>Mode 4 (0x04,0x43,0x43,0x03)</item>
-+        <item>Mode 5 (0x05,0x43,0x43,0x03)</item>
-+        <item>Mode 6 (0x06,0x43,0x43,0x03)</item>
-+        <item>Mode 7 (0x07,0x43,0x43,0x03)</item>
++        <item>Mode 1 (1-byte 0x03, locked, compensated)</item>
++        <item>Mode 2 (1-byte 0x07, locked, compensated)</item>
++        <item>Mode 3 (4-byte 0x21 only, 0x01,43,43,03)</item>
++        <item>Mode 4 (4-byte 0x21 locked, 0x07,43,43,03)</item>
++        <item>Mode 5 (1-byte 0x07, no compensation)</item>
++        <item>Mode 6 (1-byte 0x00, locked, compensated)</item>
++        <item>Mode 7 (both writes, 0x01,43,43,03)</item>
 +    </string-array>
 +
 +    <string-array name="komodo_high_emission_frequency_values">

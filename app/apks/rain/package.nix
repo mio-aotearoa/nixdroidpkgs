@@ -7,7 +7,7 @@
   flutter344,
   jdk17_headless,
   python3,
-  gradle_8_13,
+  gradle_8_14_3,
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
 }:
@@ -35,7 +35,7 @@ let
         s.cmake-3-31-6
       ]);
 
-      gradle = gradle_8_13;
+      gradle = gradle_8_14_3;
       androidSdkRoot = "${androidSdk}/share/android-sdk";
       aapt2 = "${androidSdkRoot}/build-tools/35.0.0/aapt2";
       pythonWithYaml = python3.withPackages (ps: [ ps.pyyaml ]);
@@ -212,11 +212,10 @@ let
           rewrite_mitm_gradle_repos_under android
           rewrite_mitm_gradle_repos_under .dart-patched
           rewrite_mitm_gradle_repos_under flutter-sdk/packages/flutter_tools/gradle
-
-          # rain_deps.json has lifecycle 2.7.0 / viewmodel-savedstate 2.6.1+2.7.0 but
-          # appcompat pulls 2.6.2; pin to locked versions for offline file repos.
-          cat ${./pin-lifecycle.gradle} >> android/build.gradle
         fi
+
+        # Keep the cached Lifecycle versions as a minimum for appcompat.
+        cat ${./pin-lifecycle.gradle} >> android/build.gradle
       '';
 
       buildPhase = ''

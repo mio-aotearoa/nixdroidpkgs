@@ -18,7 +18,7 @@ maven_3_9_14.buildMavenPackage {
   mvnJdk = jdk11_headless;
 
   mvnHash = "sha256-mF/dhw7Jcq+lG9TgiCuhLE6UA94t2PvXtfQvB7PNDRw=";
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true -pl txw/compiler -am";
+  mvnParameters = "-Dmaven.javadoc.skip=true -pl txw/compiler -am";
   sourceRoot = "${src.name}/jaxb-ri";
 
   installPhase = ''

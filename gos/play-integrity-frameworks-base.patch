@@ -20,49 +20,53 @@ diff -uNr -p a/core/java/android/app/ActivityThread.java b/core/java/android/app
          final IActivityManager mgr = ActivityManager.getService();
          final ContextImpl appContext = ContextImpl.createAppContext(this, data.info);
          mConfigurationController.updateLocaleListFromAppContext(appContext);
-diff -uNr -p a/core/java/android/app/IActivityManager.aidl b/core/java/android/app/IActivityManager.aidl
---- a/core/java/android/app/IActivityManager.aidl	2026-10-28 22:50:20.837859672 +1100
-+++ b/core/java/android/app/IActivityManager.aidl	2026-10-28 22:51:30.623221053 +1100
-@@ -1069,4 +1069,9 @@ interface IActivityManager {
-      * Unregisters the listener previously registered for ANR warning.
-      */
-     void unregisterAnrWarningListener(in IAnrWarningCallback callback);
+diff --git a/core/java/android/app/IActivityManager.aidl b/core/java/android/app/IActivityManager.aidl
+index e88e118..64deeca 100644
+--- a/core/java/android/app/IActivityManager.aidl
++++ b/core/java/android/app/IActivityManager.aidl
+@@ -1090,4 +1090,9 @@ interface IActivityManager {
+     @EnforcePermission("MANAGE_ACTIVITY_TASKS")
+     void setPrewarmedApps(in @nullable List<String> added, in @nullable List<String> removed,
+             int userId, boolean triggerOomAdjUpdate);
 +
 +    String getSpoofTrickyStoreKeyBox();
 +    String getSpoofTrickyStoreTarget();
 +    String getSpoofTrickyStorePatch();
 +    String getSpoofPifConfig();
  }
-diff -uNr -p a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
---- a/core/java/android/provider/Settings.java	2026-10-28 22:50:20.845859599 +1100
-+++ b/core/java/android/provider/Settings.java	2026-10-28 22:52:14.487819641 +1100
-@@ -7496,6 +7496,22 @@ public final class Settings {
+diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
+index 2d92135..3adb7ac 100644
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@ -7454,6 +7454,22 @@ public final class Settings {
+         /** @see android.provider.Settings#getPublicSettingsForClass */
+         // ExtSettings BEGIN
  
-         /** @hide */
-         @Protected(readWrite = KnownSystemPackage.SETTINGS)
++        @Hide
++        @Protected(readWrite = KnownSystemPackage.SETTINGS)
 +        public static final String SPOOF_TRICKYSTORE_TARGET = "spoof_trickystore_target";
 +
-+        /** @hide */
++        @Hide
 +        @Protected(readWrite = KnownSystemPackage.SETTINGS)
 +        public static final String SPOOF_TRICKYSTORE_KEYBOX = "spoof_trickystore_keybox";
 +
-+        /** @hide */
++        @Hide
 +        @Protected(readWrite = KnownSystemPackage.SETTINGS)
 +        public static final String SPOOF_TRICKYSTORE_PATCH = "spoof_trickystore_patch";
 +
-+        /** @hide */
++        @Hide
 +        @Protected(readWrite = KnownSystemPackage.SETTINGS)
 +        public static final String SPOOF_PIF_VALUES = "spoof_pif_values";
 +
-+        /** @hide */
-+        @Protected(readWrite = KnownSystemPackage.SETTINGS)
+         @Hide
+         @Protected(readWrite = KnownSystemPackage.SETTINGS)
          public static final String AUTO_GRANT_OTHER_SENSORS_PERMISSION = "auto_grant_OTHER_SENSORS_perm";
- 
-         /** @hide */
-diff -uNr -p a/core/java/android/security/pif/PlayIntegritySpoofService.java b/core/java/android/security/pif/PlayIntegritySpoofService.java
---- a/core/java/android/security/pif/PlayIntegritySpoofService.java	1970-01-01 10:00:00.000000000 +1000
-+++ b/core/java/android/security/pif/PlayIntegritySpoofService.java	2026-10-28 22:50:56.721531294 +1100
-@@ -0,0 +1,924 @@
+diff --git a/core/java/android/security/pif/PlayIntegritySpoofService.java b/core/java/android/security/pif/PlayIntegritySpoofService.java
+new file mode 100644
+index 0000000..84d5f33
+--- /dev/null
++++ b/core/java/android/security/pif/PlayIntegritySpoofService.java
+@@ -0,0 +1,925 @@
 +/*
 + * Copyright (C) 2024-2026 TrickyStoreOSS (beakthoven)
 + * Copyright (C) 2024-2026 Evolution X / AxionOS (Pranav Vashi, Joey, Chara, Enginex0)
@@ -75,6 +79,7 @@ diff -uNr -p a/core/java/android/security/pif/PlayIntegritySpoofService.java b/c
 +
 +package android.security.pif;
 +
++import android.annotation.Hide;
 +import android.app.ActivityManager;
 +import android.app.ActivityThread;
 +import android.app.IActivityManager;
@@ -103,7 +108,7 @@ diff -uNr -p a/core/java/android/security/pif/PlayIntegritySpoofService.java b/c
 +import java.util.Set;
 +import java.util.concurrent.ConcurrentHashMap;
 +
-+/** @hide */
++@Hide
 +public final class PlayIntegritySpoofService {
 +    private static final String TAG = "PIF";
 +
@@ -987,10 +992,12 @@ diff -uNr -p a/core/java/android/security/pif/PlayIntegritySpoofService.java b/c
 +        }
 +    }
 +}
-diff -uNr -p a/core/java/android/security/trickystore/AttestationUtils.java b/core/java/android/security/trickystore/AttestationUtils.java
---- a/core/java/android/security/trickystore/AttestationUtils.java	1970-01-01 10:00:00.000000000 +1000
-+++ b/core/java/android/security/trickystore/AttestationUtils.java	2026-10-28 22:50:29.169783425 +1100
-@@ -0,0 +1,561 @@
+diff --git a/core/java/android/security/trickystore/AttestationUtils.java b/core/java/android/security/trickystore/AttestationUtils.java
+new file mode 100644
+index 0000000..c973081
+--- /dev/null
++++ b/core/java/android/security/trickystore/AttestationUtils.java
+@@ -0,0 +1,562 @@
 +/*
 + * Copyright (C) 2024-2026 TrickyStoreOSS (beakthoven)
 + * Copyright (C) 2024-2026 Evolution X / AxionOS (Pranav Vashi, Joey, Chara, Enginex0)
@@ -1003,6 +1010,7 @@ diff -uNr -p a/core/java/android/security/trickystore/AttestationUtils.java b/co
 +
 +package android.security.trickystore;
 +
++import android.annotation.Hide;
 +import android.os.Build;
 +import android.os.SystemProperties;
 +import android.security.keystore.KeyGenParameterSpec;
@@ -1023,8 +1031,8 @@ diff -uNr -p a/core/java/android/security/trickystore/AttestationUtils.java b/co
 +import java.security.cert.*;
 +
 +/**
-+ * @hide
 + */
++@Hide
 +public final class AttestationUtils {
 +    private static final String TAG = "AttestationUtils";
 +
@@ -1552,10 +1560,12 @@ diff -uNr -p a/core/java/android/security/trickystore/AttestationUtils.java b/co
 +        return sb.toString();
 +    }
 +}
-diff -uNr -p a/core/java/android/security/trickystore/CertificateGenerator.java b/core/java/android/security/trickystore/CertificateGenerator.java
---- a/core/java/android/security/trickystore/CertificateGenerator.java	1970-01-01 10:00:00.000000000 +1000
-+++ b/core/java/android/security/trickystore/CertificateGenerator.java	2026-10-28 22:50:29.169783425 +1100
-@@ -0,0 +1,437 @@
+diff --git a/core/java/android/security/trickystore/CertificateGenerator.java b/core/java/android/security/trickystore/CertificateGenerator.java
+new file mode 100644
+index 0000000..538ad6f
+--- /dev/null
++++ b/core/java/android/security/trickystore/CertificateGenerator.java
+@@ -0,0 +1,438 @@
 +/*
 + * Copyright (C) 2024-2026 TrickyStoreOSS (beakthoven)
 + * Copyright (C) 2024-2026 Evolution X / AxionOS (Pranav Vashi, Joey, Chara, Enginex0)
@@ -1568,6 +1578,7 @@ diff -uNr -p a/core/java/android/security/trickystore/CertificateGenerator.java 
 +
 +package android.security.trickystore;
 +
++import android.annotation.Hide;
 +import android.app.ActivityThread;
 +import android.content.Context;
 +import android.content.pm.PackageInfo;
@@ -1620,8 +1631,8 @@ diff -uNr -p a/core/java/android/security/trickystore/CertificateGenerator.java 
 +import javax.security.auth.x500.X500Principal;
 +
 +/**
-+ * @hide
 + */
++@Hide
 +public final class CertificateGenerator {
 +    private static final String TAG = "CertificateGenerator";
 +    private static final int MAX_ATTESTATION_CHALLENGE_SIZE = 128;
@@ -1632,7 +1643,7 @@ diff -uNr -p a/core/java/android/security/trickystore/CertificateGenerator.java 
 +
 +    private CertificateGenerator() {}
 +
-+    /** @hide */
++    @Hide
 +    public static class KeyGenParameters {
 +        public int keySize;
 +        public int algorithm;
@@ -1993,10 +2004,12 @@ diff -uNr -p a/core/java/android/security/trickystore/CertificateGenerator.java 
 +        return new DEROctetString(new DERSequence(applicationIdAA).getEncoded());
 +    }
 +}
-diff -uNr -p a/core/java/android/security/trickystore/CertificateHacker.java b/core/java/android/security/trickystore/CertificateHacker.java
---- a/core/java/android/security/trickystore/CertificateHacker.java	1970-01-01 10:00:00.000000000 +1000
-+++ b/core/java/android/security/trickystore/CertificateHacker.java	2026-10-28 22:50:29.169783425 +1100
-@@ -0,0 +1,455 @@
+diff --git a/core/java/android/security/trickystore/CertificateHacker.java b/core/java/android/security/trickystore/CertificateHacker.java
+new file mode 100644
+index 0000000..987c8f4
+--- /dev/null
++++ b/core/java/android/security/trickystore/CertificateHacker.java
+@@ -0,0 +1,456 @@
 +/*
 + * Copyright (C) 2024-2026 TrickyStoreOSS (beakthoven)
 + * Copyright (C) 2024-2026 Evolution X / AxionOS (Pranav Vashi, Joey, Chara, Enginex0)
@@ -2009,6 +2022,7 @@ diff -uNr -p a/core/java/android/security/trickystore/CertificateHacker.java b/c
 +
 +package android.security.trickystore;
 +
++import android.annotation.Hide;
 +import android.security.pif.PlayIntegritySpoofService;
 +import android.util.Log;
 +
@@ -2059,8 +2073,8 @@ diff -uNr -p a/core/java/android/security/trickystore/CertificateHacker.java b/c
 +import java.util.concurrent.ConcurrentHashMap;
 +
 +/**
-+ * @hide
 + */
++@Hide
 +public final class CertificateHacker {
 +    private static final String TAG = "CertificateHacker";
 +
@@ -2452,10 +2466,12 @@ diff -uNr -p a/core/java/android/security/trickystore/CertificateHacker.java b/c
 +        return sLeafAlgorithms.remove(alias + "_" + uid);
 +    }
 +}
-diff -uNr -p a/core/java/android/security/trickystore/KeyBoxManager.java b/core/java/android/security/trickystore/KeyBoxManager.java
---- a/core/java/android/security/trickystore/KeyBoxManager.java	1970-01-01 10:00:00.000000000 +1000
-+++ b/core/java/android/security/trickystore/KeyBoxManager.java	2026-10-28 22:50:29.169783425 +1100
-@@ -0,0 +1,513 @@
+diff --git a/core/java/android/security/trickystore/KeyBoxManager.java b/core/java/android/security/trickystore/KeyBoxManager.java
+new file mode 100644
+index 0000000..9a10d3d
+--- /dev/null
++++ b/core/java/android/security/trickystore/KeyBoxManager.java
+@@ -0,0 +1,514 @@
 +/*
 + * Copyright (C) 2024-2026 TrickyStoreOSS (beakthoven)
 + * Copyright (C) 2024-2026 Evolution X / AxionOS (Pranav Vashi, Joey, Chara, Enginex0)
@@ -2468,6 +2484,7 @@ diff -uNr -p a/core/java/android/security/trickystore/KeyBoxManager.java b/core/
 +
 +package android.security.trickystore;
 +
++import android.annotation.Hide;
 +import android.util.Log;
 +
 +import com.android.internal.org.bouncycastle.asn1.ASN1InputStream;
@@ -2513,8 +2530,8 @@ diff -uNr -p a/core/java/android/security/trickystore/KeyBoxManager.java b/core/
 +import java.util.regex.Pattern;
 +
 +/**
-+ * @hide
 + */
++@Hide
 +public class KeyBoxManager {
 +    private static final String TAG = "KeyBoxManager";
 +
@@ -2523,7 +2540,7 @@ diff -uNr -p a/core/java/android/security/trickystore/KeyBoxManager.java b/core/
 +    private static final Pattern PEM_HEADER = Pattern.compile("-----BEGIN ([^-]+)-----");
 +    private static final Pattern XML_COMMENT = Pattern.compile("<!--.*?-->", Pattern.DOTALL);
 +
-+    /** @hide */
++    @Hide
 +    public static class KeyBox {
 +        /** Algorithm of the signing key, "EC" or "RSA". */
 +        public final String algorithm;
@@ -2969,10 +2986,12 @@ diff -uNr -p a/core/java/android/security/trickystore/KeyBoxManager.java b/core/
 +        return content.trim();
 +    }
 +}
-diff -uNr -p a/core/java/android/security/trickystore/TrickyStoreService.java b/core/java/android/security/trickystore/TrickyStoreService.java
---- a/core/java/android/security/trickystore/TrickyStoreService.java	1970-01-01 10:00:00.000000000 +1000
-+++ b/core/java/android/security/trickystore/TrickyStoreService.java	2026-10-28 22:50:29.169783425 +1100
-@@ -0,0 +1,833 @@
+diff --git a/core/java/android/security/trickystore/TrickyStoreService.java b/core/java/android/security/trickystore/TrickyStoreService.java
+new file mode 100644
+index 0000000..0f8f7dd
+--- /dev/null
++++ b/core/java/android/security/trickystore/TrickyStoreService.java
+@@ -0,0 +1,834 @@
 +/*
 + * Copyright (C) 2024-2026 TrickyStoreOSS (beakthoven)
 + * Copyright (C) 2024-2026 Evolution X / AxionOS (Pranav Vashi, Joey, Chara, Enginex0)
@@ -3001,6 +3020,7 @@ diff -uNr -p a/core/java/android/security/trickystore/TrickyStoreService.java b/
 +
 +package android.security.trickystore;
 +
++import android.annotation.Hide;
 +import android.app.ActivityManager;
 +import android.app.IActivityManager;
 +import android.os.RemoteException;
@@ -3025,8 +3045,8 @@ diff -uNr -p a/core/java/android/security/trickystore/TrickyStoreService.java b/
 +import java.util.Map;
 +
 +/**
-+ * @hide
 + */
++@Hide
 +public class TrickyStoreService {
 +    private static final String TAG = "TrickyStoreService";
 +
@@ -3142,12 +3162,12 @@ diff -uNr -p a/core/java/android/security/trickystore/TrickyStoreService.java b/
 +
 +    private final KeyBoxManager mKeyBoxManager;
 +
-+    /** @hide */
++    @Hide
 +    public enum Mode {
 +        AUTO, LEAF_HACK, GENERATE, SKIP
 +    }
 +
-+    /** @hide */
++    @Hide
 +    public static class CustomPatchLevel {
 +        public final String system;
 +        public final String vendor;

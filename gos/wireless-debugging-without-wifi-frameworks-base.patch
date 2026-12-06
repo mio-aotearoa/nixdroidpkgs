@@ -1,48 +1,8 @@
-diff --git a/services/core/java/com/android/server/adb/AdbBroadcastReceiver.java b/services/core/java/com/android/server/adb/AdbBroadcastReceiver.java
-index 7949080fd..68b069608 100644
---- a/services/core/java/com/android/server/adb/AdbBroadcastReceiver.java
-+++ b/services/core/java/com/android/server/adb/AdbBroadcastReceiver.java
-@@ -73,6 +73,10 @@ public class AdbBroadcastReceiver extends BroadcastReceiver implements AdbNetwor
-         Settings.Global.putInt(mContentResolver, Settings.Global.ADB_WIFI_ENABLED, 0);
-     }
- 
-+    private boolean shouldIgnoreMissingWifiContext() {
-+        return TextUtils.isEmpty(mAdbConnectionInfo.getBSSID());
-+    }
-+
-     @Override
-     public void onReceive(Context context, Intent intent) {
-         String action = intent.getAction();
-@@ -84,7 +88,8 @@ public class AdbBroadcastReceiver extends BroadcastReceiver implements AdbNetwor
-                             WifiManager.EXTRA_WIFI_STATE, WifiManager.WIFI_STATE_DISABLED);
- 
-             if (state == WifiManager.WIFI_STATE_DISABLED) {
--                disableWifi("Wifi disabled. Disabling adbwifi.");
-+                mAdbConnectionInfo.clear();
-+                Slog.i(TAG, "Wi-Fi disabled. Keeping adb available for loopback clients.");
-             }
-         } else if (WifiManager.NETWORK_STATE_CHANGED_ACTION.equals(action)) {
-             // We only care about wifi type connections
-@@ -100,7 +105,13 @@ public class AdbBroadcastReceiver extends BroadcastReceiver implements AdbNetwor
- 
-             // Check for network disconnect
-             if (!networkInfo.isConnected()) {
--                disableWifi("Network disconnected. Disabling adbwifi.");
-+                mAdbConnectionInfo.clear();
-+                Slog.i(TAG, "Wi-Fi disconnected. Keeping adb available for loopback clients.");
-+                return;
-+            }
-+
-+            if (shouldIgnoreMissingWifiContext()) {
-+                disableWifi("A new Wi-Fi network connected. Re-enable adb after trusting it.");
-                 return;
-             }
- 
 diff --git a/services/core/java/com/android/server/adb/AdbDebuggingManager.java b/services/core/java/com/android/server/adb/AdbDebuggingManager.java
-index af8523dd8..76f966515 100644
+index 18845a5..ac96034 100644
 --- a/services/core/java/com/android/server/adb/AdbDebuggingManager.java
 +++ b/services/core/java/com/android/server/adb/AdbDebuggingManager.java
-@@ -668,6 +668,9 @@ public class AdbDebuggingManager {
+@@ -320,6 +320,9 @@ public class AdbDebuggingManager {
          // Event sent when the mDNS hostname is known.
          static final int MSG_ON_LOCALHOSTNAME_KNOWN = 34;
  
@@ -52,58 +12,37 @@ index af8523dd8..76f966515 100644
          // === Messages we can send to adbd ===========
          static final String MSG_DISCONNECT_DEVICE = "DD";
          static final String MSG_START_ADB_WIFI = "W1";
-@@ -945,26 +948,21 @@ public class AdbDebuggingManager {
-                     }
+@@ -396,16 +399,26 @@ public class AdbDebuggingManager {
  
-                     AdbConnectionInfo currentInfo = getCurrentWifiApInfo();
--                    if (currentInfo == null) {
--                        if (!allowReconnect) {
--                            Settings.Global.putInt(
--                                    mContentResolver, Settings.Global.ADB_WIFI_ENABLED, 0);
--                        }
--                        break;
--                    }
--
--                    if (!verifyWifiNetwork(currentInfo.getBSSID(), currentInfo.getSSID())) {
--                        // This means that the network is not in the list of trusted networks.
--                        // We'll give user a prompt on whether to allow wireless debugging on
--                        // the current wifi network.
--                        if (!allowReconnect) {
--                            Settings.Global.putInt(
--                                    mContentResolver, Settings.Global.ADB_WIFI_ENABLED, 0);
-+                    if (currentInfo != null) {
-+                        if (!verifyWifiNetwork(currentInfo.getBSSID(), currentInfo.getSSID())) {
-+                            // This means that the network is not in the list of trusted networks.
-+                            // We'll give user a prompt on whether to allow wireless debugging on
-+                            // the current wifi network.
-+                            if (!allowReconnect) {
-+                                Settings.Global.putInt(
-+                                        mContentResolver, Settings.Global.ADB_WIFI_ENABLED, 0);
-+                            }
-+                            break;
-                         }
--                        break;
-+                        mAdbConnectionInfo.copy(currentInfo);
-+                    } else {
-+                        mAdbConnectionInfo.clear();
-                     }
--
--                    mAdbConnectionInfo.copy(currentInfo);
-                     mAdbNetworkMonitor.register();
-                     ensureAdbDebuggingThreadAlive();
-                     startTLSPortPoller();
-@@ -996,6 +994,10 @@ public class AdbDebuggingManager {
-                     }
+         /**
+          * Checks if the device is currently connected to a Wi-Fi network and if so, verifies
+-         * whether it is a trusted network for wireless debugging. If trusted, it starts the TLS
+-         * service and returns true. If not trusted, it prompts the user and returns false.
++         * whether it is a trusted network for wireless debugging. Starts the TLS service when
++         * offline or on trusted Wi-Fi. Prompts the user and returns false on untrusted Wi-Fi.
+          */
+         private boolean startAdbWifiIfTrusted() {
+             AdbConnectionInfo currentInfo = getCurrentWifiApInfo();
+             if (currentInfo == null) {
+-                return false;
++                mAdbConnectionInfo.clear();
++                ensureAdbDebuggingThreadAlive();
++                startAdbdWifi();
++                return true;
+             }
  
-                     if (!verifyWifiNetwork(currentInfo.getBSSID(), currentInfo.getSSID())) {
-+                        // Do not keep the listener reachable from a Wi-Fi network awaiting trust.
-+                        stopAdbdWifi();
-+                        mAdbWirelessInfo = new AdbWirelessInfo(0, Optional.empty());
-+                        onAdbdWifiServerDisconnected(-1);
-                         break;
-                     }
- 
-@@ -1016,6 +1018,13 @@ public class AdbDebuggingManager {
+             if (!isTrustedWifiNetworkOrPrompt(currentInfo.getBSSID(), currentInfo.getSSID())) {
++                // Stop the listener while this Wi-Fi network awaits user approval.
++                if (mThread.isAlive()) {
++                    stopAdbdWifi();
++                }
++                mAdbConnectionInfo.clear();
++                mAdbWirelessInfo = new AdbWirelessInfo(0, Optional.empty());
++                onAdbdWifiServerDisconnected(-1);
+                 // This means that the network is not in the list of trusted networks.
+                 // At this point, the user is being asynchronously asked to either trust or distrust
+                 // this network (via isTrustedWifiNetworkOrPrompt). A callback will resume the
+@@ -656,6 +669,13 @@ public class AdbDebuggingManager {
                      onAdbdWifiServerDisconnected(-1);
                      logAdbConnectionChanged(AdbProtoEnums.ADB_WIFI_AUTO_DISABLED);
                  }
@@ -115,9 +54,9 @@ index af8523dd8..76f966515 100644
 +                    }
 +                }
                  case MSG_ADBWIFI_ALLOW -> {
-                     if (!com.android.server.adb.Flags.allowAdbWifiReconnect()) {
-                         if (mAdbWifiEnabled) {
-@@ -1296,7 +1305,7 @@ public class AdbDebuggingManager {
+                     Bundle bundle = (Bundle) msg.obj;
+                     String bssid = bundle.getString("bssid");
+@@ -904,7 +924,7 @@ public class AdbDebuggingManager {
              WifiManager wifiManager = (WifiManager) mContext.getSystemService(Context.WIFI_SERVICE);
              WifiInfo wifiInfo = wifiManager.getConnectionInfo();
              if (wifiInfo == null || wifiInfo.getNetworkId() == -1) {
@@ -127,10 +66,10 @@ index af8523dd8..76f966515 100644
              }
  
 diff --git a/services/core/java/com/android/server/adb/AdbWifiNetworkMonitor.java b/services/core/java/com/android/server/adb/AdbWifiNetworkMonitor.java
-index 25d469478..965789ddb 100644
+index c67790c..56acab8 100644
 --- a/services/core/java/com/android/server/adb/AdbWifiNetworkMonitor.java
 +++ b/services/core/java/com/android/server/adb/AdbWifiNetworkMonitor.java
-@@ -111,8 +111,9 @@ public class AdbWifiNetworkMonitor extends ConnectivityManager.NetworkCallback
+@@ -108,8 +108,9 @@ public class AdbWifiNetworkMonitor extends ConnectivityManager.NetworkCallback {
      @Override
      public final void onLost(@NonNull Network network) {
          mLastSSID = null;

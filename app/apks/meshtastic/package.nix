@@ -1,7 +1,7 @@
 {
   mk-apk-package,
   lib,
-  gradle_9_6_1,
+  gradle_9_9_2,
   jdk21_headless,
   jdk17_headless,
   jdk25_headless,
@@ -24,7 +24,7 @@ let
         s.build-tools-36-0-0
       ]);
 
-      gradle = gradle_9_6_1;
+      gradle = gradle_9_9_2;
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "meshtastic";
@@ -175,6 +175,7 @@ let
         "-x"
         "checkDebugAarMetadata"
         "--no-configuration-cache"
+        "-Dorg.gradle.unsafe.isolated-projects=false"
         "-Dorg.gradle.java.installations.auto-download=false"
         "-Dorg.gradle.java.installations.paths=${jdk17_headless.passthru.home},${jdk21_headless.passthru.home},${jdk25_headless.passthru.home}"
         "-Dandroid.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2"

@@ -16,18 +16,25 @@ Every reboot is guaranteed to start in stock behavior:
 2. **RAM-only Android property:**
    - Settings writes `sys.komodo_high_emission_frequency_mode` (non-persistent `sys.*` property, not `persist.sys.*`), so no selection can survive a reboot.
 3. **Explicit `early-boot` reset & `boot_completed` guard:**
-   - `init.komodo.pwm.rc` resets `sys.komodo_high_emission_frequency_mode` to `off`, `freq_cmd` to `0x00,0x00,0x00,0x00`, and `linear_matrix_application_threshold` to `1` on `early-boot`.
+   - `init.komodo.pwm.rc` resets `freq_cmd` to `0x00,0x00,0x00,0x00`, `bd_write_mode` and `bd_wrap_unlock` to `0`, and `linear_matrix_application_threshold` to `1` on `early-boot`.
+   - The `setprop sys.komodo_high_emission_frequency_mode off` on `early-boot` cannot succeed: `vendor_init` is denied `set` on `exported_system_prop`. The property still reads empty after a reboot, and every mode trigger requires `property:sys.boot_completed=1`, so the reset does not depend on it. Expect the corresponding `avc: denied` line in `dmesg`.
    - All mode triggers (`off`, `zero`..`seven`) require `property:sys.boot_completed=1`.
 
 ## What each mode sets
 
-| UI selection | `freq_cmd` (`panel_gs_km4` / `panel_gs_cm4`) | `linear_matrix_application_threshold` (`exynos_drm`) |
-| --- | --- | --- |
-| `Off (stock; default each boot)` | `0x00,0x00,0x00,0x00` (stock path) | `1` (disabled) |
-| `Mode 0` (brightness compensation only) | `0x00,0x00,0x00,0x00` (stock path) | `600` |
-| `Mode 1` | `0x01,0x43,0x43,0x03` (plus `0x21` prefixed command) | `600` |
-| `Mode 2` (next firmware) | Same panel commands as Mode 1 | `1` (disabled) |
-| `Mode 3` – `Mode 7` | `0x03..0x07,0x43,0x43,0x03` (plus `0x21` prefixed command) | `600` |
+Each mode sets the write form, the payload and the compensation threshold independently. `bd_write_mode` is `0` for the stock single byte, `1` for a one-byte operation set taken from `freq_cmd[0]` (locked with `bd_wrap_unlock`), `2` for the Pixel 8 Pro four-byte payload behind the `0x21` sub-command and `3` for both writes at once (what the first experiment sent).
+
+| UI selection | `bd_write_mode` | `bd_wrap_unlock` | `freq_cmd` (`panel_gs_km4` / `panel_gs_cm4`) | `linear_matrix_application_threshold` (`exynos_drm`) |
+| --- | --- | --- | --- | --- |
+| `Off (stock; default each boot)` | `0` | `0` | `0x00,0x00,0x00,0x00` (stock path) | `1` (disabled) |
+| `Mode 0` (brightness compensation only) | `0` | `0` | `0x00,0x00,0x00,0x00` (stock path) | `600` |
+| `Mode 1` | `1` | `1` | `0x03,0x00,0x00,0x00` | `600` |
+| `Mode 2` | `1` | `1` | `0x07,0x00,0x00,0x00` | `600` |
+| `Mode 3` | `2` | `0` | `0x01,0x43,0x43,0x03` | `600` |
+| `Mode 4` | `2` | `1` | `0x07,0x43,0x43,0x03` | `600` |
+| `Mode 5` | `1` | `1` | `0x07,0x00,0x00,0x00` | `1` (disabled) |
+| `Mode 6` | `1` | `1` | `0x00,0x00,0x00,0x00` | `600` |
+| `Mode 7` | `3` | `0` | `0x01,0x43,0x43,0x03` | `600` |
 
 ## Komodo observations, 2026-11-29
 
@@ -40,9 +47,34 @@ With the previous Mode 0 (four-byte override and threshold 600), lock/wake chang
 
 Both modes use threshold `600`. The symptoms appeared with Mode 1 in this run, which points toward the experimental panel commands or their interaction with brightness compensation. The camera observation is qualitative, and the apparent lack of change in Mode 0 leaves actual matrix application unverified.
 
+## Komodo observations, 2026-12-06 (GrapheneOS `2026113000`)
+
+- **Mode 0:** normal at every brightness.
+- **Mode 1:** black frames while scrolling, yellow at high brightness.
+- **Mode 2:** yellow at high brightness, scrolling not reported.
+- **Mode 3:** black frames while scrolling, yellow at high brightness.
+- The black frames are tied to animation, not to a brightness level: the screen drops frames while a scroll or other animation is being drawn, at any slider position. That matches the refresh-rate switches an LTPO panel makes during motion, each of which re-runs `km4_set_panel_feat_early_exit()` and so re-sends the panel write.
+
+Mode 0 and Mode 1 share the same compensation and differ only in the panel write, and Mode 0 is clean, so the compensation path itself is not producing either symptom. Mode 2 has the panel write with compensation disabled and still goes yellow, which puts the yellow on the panel register alone.
+
+### Why the four-byte payload cannot work on KM4
+
+`panel-gs-km4.c` uses `0xB0 0x00 <page> 0xBD` to select a page and then writes parameters to `0xBD`. Every stock use of the `0x21` sub-command takes exactly one payload byte (`GS_DCS_BUF_ADD_CMD(dev, 0xBD, 0x21, (te_freq == 240) ? 0x41 : 0x01)` for gating TE), and `0xBD 0x21` with no payload is the trigger the driver sends before writing `0x60` and `0xF7 0x0F`. The Pixel 8 Pro form sends four payload bytes behind `0x21`; on KM4 the last three have nowhere to go and spill into the neighbouring page parameters. The driver also already provides `unlock_cmd_f0`, `freq_update` and `lock_cmd_f0`, so the wrapping sequence the Pixel 8 Pro port relies on exists here natively.
+
+The stock one-byte value is `0x01` in early exit and `0x81` otherwise, and `0x41` selects 240 Hz gating for TE, so the low bits of that byte are a plausible mode field. Modes 1, 2, 5 and 6 test that field with a legal one-byte write.
+
 ## Controlled comparison
 
-On the next firmware, compare Modes 1 and 2 from separate reboots. Check Off first, select the trial mode, then lock and unlock. Use the same brightness, ambient light, refresh settings, camera exposure and scrolling page. Record camera banding, scroll darkening and tint separately, with raw brightness and active refresh rate at onset if available. Stop the sweep if flashing returns. A symptom reproduced in Mode 2 can occur with compensation disabled.
+Reboot between trials, check Off first, select the trial mode, then lock and unlock. Use the same brightness, ambient light, refresh settings, camera exposure and scrolling page. Record camera banding, black frames during a fling, and tint separately, with the slider position at onset. Stop the sweep if flashing returns.
+
+The modes are chosen so each comparison isolates one question:
+
+- **Mode 1 / Mode 2 / Mode 6** — low three bits of the one-byte operation set (`0x03`, `0x07`, `0x00`) with a legal write and compensation on. This is the main question: does that byte select an emission mode on KM4 at all?
+- **Mode 1 versus Mode 5** — the same write with and without compensation, so a tint or darkening that only appears with compensation cannot be confused with a panel effect.
+- **Mode 3 versus Mode 7** — the four-byte payload alone versus the first experiment's two writes. If the yellow and black frames persist in Mode 3, the un-prefixed write was never the cause; if they disappear, it was.
+- **Mode 3 versus Mode 4** — payload `0x01` versus `0x07`, and with versus without the `F0` unlock / `F7 0F` update / `F0` lock wrapper the stock driver uses around frequency changes.
+
+Judge banding on a camera, not by eye: a correct frequency change is invisible on a still screen, and a tint is not evidence that the frequency moved.
 
 ## Testing & observation checklist
 

@@ -1,6 +1,7 @@
 {
   lib,
   fetchgit,
+  jdk11_headless,
   maven_3_9_14,
 }:
 let
@@ -15,9 +16,18 @@ maven_3_9_14.buildMavenPackage {
   pname = "jackson-databind";
   inherit version src;
 
-  mvnHash = "sha256-SWsyc1dL4+FGTvQdCsiXxMn509dgGX4VqbpMagnfVkY=";
+  # The 2.15 test suite assumes a JDK where java.base is not strongly
+  # encapsulated and the Security Manager still exists, so run it on JDK 11.
+  mvnJdk = jdk11_headless;
 
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
+  # doCheck defaults to true, so the upstream JUnit test suite runs.
+  mvnHash = "sha256-YnDyooLLohHtdDtAYHRA2AzU1yGCtHp7ymfjfsWxhq8=";
+
+  # -Dtest overrides the pom's surefire excludes, so re-exclude upstream's
+  # known-failing package explicitly. The two inet-address tests resolve
+  # google.com, which is unavailable in the Nix build sandbox, so skip just
+  # those methods.
+  mvnParameters = "-Dmaven.javadoc.skip=true -Dtest='!**/failing/**,!**/JDKTypeSerializationTest#testInetAddress,!**/JDKStringLikeTypeDeserTest#testInetAddress'";
 
   installPhase = ''
     mkdir -p $out

@@ -41,14 +41,21 @@ let
     fetchSubmodules = true;
   };
 
-  natives = import ../_shared/telegram-fork-natives.nix {
-    inherit
-      androidSdkBuilder
-      path
-      rustPlatform
-      stdenv
-      ;
-  } { inherit version src; };
+  natives =
+    import ../_shared/telegram-fork-natives.nix
+      {
+        inherit
+          androidSdkBuilder
+          path
+          rustPlatform
+          stdenv
+          ;
+      }
+      {
+        inherit version src;
+        # The bundled media3 AIDL build requires Build Tools 35 under AGP 8.
+        withBuildTools35 = true;
+      };
 
   inherit (natives)
     androidSdk
