@@ -125,7 +125,7 @@ let
         # Removed substituteInPlace because foojay plugin was removed in upstream RN plugin 0.81.6
 
         source ${./rewrite-mitm-repos.sh}
-        align_expo_kotlin_plugins
+        align_kotlin_plugins
         for f in \
           packages/app-mobile/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin-shared/build.gradle.kts \
           packages/app-mobile/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin/build.gradle.kts \

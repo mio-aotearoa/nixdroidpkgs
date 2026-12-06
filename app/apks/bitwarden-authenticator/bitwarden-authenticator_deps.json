@@ -1549,6 +1549,9 @@
    "jar": "sha256-ChmE0UzIBw9zTdzFqUfxIt/uNkzb4YWVr7aRqoA4kOA=",
    "pom": "sha256-t2VRyXfcCrCeW0xLY5fkmUSxe7RY7tFT9GgJ/3Qtn9M="
   },
+  "com/android/application#com.android.application.gradle.plugin/9.2.1": {
+   "pom": "sha256-uXtz3iezg9UHPZExTfqGc23aza5P5JjDs1vEnvFNnLI="
+  },
   "com/android/application#com.android.application.gradle.plugin/9.4.1": {
    "pom": "sha256-Dkt/BdqP+i8CUVvR1MCQVDIZqTqxr4vJFctysOUdvXY="
   },
@@ -1559,6 +1562,9 @@
   "com/android/databinding#baseLibrary/9.4.1": {
    "jar": "sha256-lroqXwAIRtMXrN2Q3mp0KXAaxWVz3izMhCPSukBEb9k=",
    "pom": "sha256-VI6CmqMVp2rKKXIJHFf53YBusvHAivNf9MSfx7IVgxs="
+  },
+  "com/android/library#com.android.library.gradle.plugin/9.2.1": {
+   "pom": "sha256-7+w18N62+ut6qp0EdLJl2EiH7hTzpDsoTLneq7eBCQM="
   },
   "com/android/library#com.android.library.gradle.plugin/9.4.1": {
    "pom": "sha256-HiOKfPfUtc1yyLJnLpTwL+ISnVP0bnukEwF+8n6Eu8I="
