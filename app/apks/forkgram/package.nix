@@ -33,14 +33,14 @@
 }:
 
 let
-  version = "13.4.4.0";
+  version = "13.4.5.0";
 
   src = fetchFromGitHub {
     owner = "forkgram";
     repo = "TelegramAndroid";
     name = "forkgram-${version}-source";
     tag = version;
-    hash = "sha256-ljJozT6Tj38IpuWM8+IzUlDWPUo8dh79xqj7AHau/FA=";
+    hash = "sha256-wOiGznJPnTm0bQofbchV3u7wPkJDEtdiZ6sgvNo/YgI=";
     fetchSubmodules = true;
   };
 

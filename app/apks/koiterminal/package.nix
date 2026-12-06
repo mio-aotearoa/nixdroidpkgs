@@ -121,13 +121,13 @@ let
     in
     {
       pname = "koiterminal";
-      version = "2026110200-unstable-2026-11-14";
+      version = "2026110200-unstable-2026-12-05";
 
       src = fetchFromGitHub {
         owner = "outlawsanzhang";
         repo = "koiTerminal";
-        rev = "80a1cf16acd562394cec2cb8c63e2fac04aea7ce";
-        hash = "sha256-8Nape86sKDmKwErBgKWbh2Dak5eFstRrRskLkPlr6VA=";
+        rev = "a5f96537215821c3aa0d5f6aa11c03e30ccf9969";
+        hash = "sha256-0eObT0hHoZzlFdLSzM8uNFx42b5fbdJ/5xKN/aRw9dM=";
       };
 
       sourceRoot = "${finalAttrs0.src.name}/AndroidStudioProject";

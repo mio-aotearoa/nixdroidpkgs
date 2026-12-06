@@ -21,20 +21,20 @@
 let
   appPackage =
     let
-      version = "1.106.3-tcd47bbd27-gec244c7a1";
+      version = "1.106.4-t88274021a-g546ee14c9";
 
       src = fetchFromGitHub {
         owner = "tailscale";
         repo = "tailscale-android";
         tag = version;
-        hash = "sha256-zh+lH4dIC8bjdBvQLBc6wmq53dgCFMbfIh++0Xg73i8=";
+        hash = "sha256-PpGaUdmSXd2Xq6UnGLY3rmYclBOqLjNuKZMGluw+iLg=";
       };
 
       tailscaleSrc = fetchFromGitHub {
         owner = "tailscale";
         repo = "tailscale";
-        rev = "7e9999a533f50c39f18919e1879bc48cd963036c";
-        hash = "sha256-xdNOzdp+ZI4y2zL4nYnvccFxq/cchQ+S3AG3Qwyf2/w=";
+        rev = "495fc46e0376ace00c2c941cafd9d43a7be01e73";
+        hash = "sha256-Mgi9NeM+U/Abkz1HCHg0vTrEOS4FJpASmJBGIvIVnPE=";
       };
 
       xMobileSrc = fetchFromGitHub {
@@ -60,7 +60,7 @@ let
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
         # Update hash to trigger rebuild with internet access
-        outputHash = "sha256-CrmcKzGbl9r1buTfuPhUhdWDRQZtyweyPUAEFZvDsqo=";
+        outputHash = "sha256-weWc9DyAxxt6otMUW5vqJD80vSg2tJT8h4cqNn1gRPQ=";
 
         dontConfigure = true;
         dontFixup = true;

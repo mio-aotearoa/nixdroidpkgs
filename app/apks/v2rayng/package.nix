@@ -179,14 +179,14 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "v2rayng";
-      version = "2.4.4";
+      version = "2.4.5";
 
       src = fetchFromGitHub {
         owner = "2dust";
         repo = "v2rayNG";
         tag = finalAttrs.version;
         fetchSubmodules = true;
-        hash = "sha256-yg3gnDAoc2Q/bImrz3eW+/FiDjvh/O7oLjwIdXo83pc=";
+        hash = "sha256-C9MYZamK2h72MOkoB2/fKoOp+A7LibTjArTQI2+1QZE=";
       };
 
       sourceRoot = "${finalAttrs.src.name}/V2rayNG";
