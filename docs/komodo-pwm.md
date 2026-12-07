@@ -1,40 +1,38 @@
-# Pixel 9 Pro XL (komodo): Pixel 8 Pro-style PWM & DPP matrix experiment
+# Pixel 9 Pro XL (Komodo) PWM experiments
 
-## Background & why we switched back from the 1-byte experiment
+## Experiment history
 
-- Commit `3320ffac` originally ported the Pixel 8 Pro (HK3) style 4-byte `freq_cmd` (`{mode, 0x43, 0x43, 0x03}` + `0x21` prefix) and `ea_panel_calc_backlight()` / `linear_matrix_application_threshold` DPP linear matrix scaling to CM4/KM4 (`kernel/pixel9pro-stock-0x01.patch`).
-- Commit `2d0c67b6` replaced that with a minimal 1-byte `pwm_mode` experiment on register `0xBD` (without `43 43 03`, `0x21`, or DPP matrix compensation). On-device testing showed that all modes looked identical to stock and had no visible effect.
-- The previous experiment restored the `3320ffac` kernel patch (4-byte `freq_cmd` + DPP linear matrix override) so we can evaluate its behavior towards a working high-PWM hack on Pixel 9 Pro XL, while keeping the safer non-persistent boot-reset mechanism from `2d0c67b6`.
+| Commit | Change and recorded result |
+| --- | --- |
+| `eafeff39`, `3b5a3d7a`, `c8407462` | The September Pixel 9 Pro family port added the shared display patch. Follow-up commits fixed patch formatting and a duplicate-state compilation error. |
+| `e8d1ed35`, `41d7ed9b` | Added Komodo's Settings control and fixed how selections reached the kernel parameters. |
+| `3320ffac` | Ported the Pixel 8 Pro HK3 four-byte `0xBD` commands and DPP brightness compensation to KM4 and CM4, with stock kernel defaults. |
+| `2d0c67b6` | Replaced the port with a one-byte override on the stock write path. The low bits could vary while the stock `0x80` bit was preserved. The notes report no visible difference from stock. This version had no added unlock/update/lock wrapper or DPP compensation and introduced the RAM-only setting. |
+| `1442778e` | Restored the four-byte commands and DPP compensation, retaining the RAM-only reset. |
+| `59106ec4`, `a7ed46f5` | Made Mode 0 compensation-only, then made Mode 2 use the same four-byte commands as Mode 1 with compensation disabled. |
+| `a68b7639` | Remapped Modes 1–7 to vary the write form, payload, wrapper and compensation. The commit records a kernel build with the new KM4 module parameters. |
 
 ## Safe boot-reset behavior (always starts stock)
 
 Every reboot is guaranteed to start in stock behavior:
 
-1. **Kernel defaults are stock:**
-   - `freq_cmd` defaults to `{0x00, 0x00, 0x00, 0x00}` in `panel-gs-km4.c` and `panel-gs-cm4.c`. Because `freq_cmd[1] == 0 && freq_cmd[2] == 0`, the driver takes the stock `0xB0 0x00 0x01 0xBD` / `0xBD val` path.
-   - `linear_matrix_application_threshold` defaults to `1` in `exynos_drm_crtc.c` (disabled for all normal brightness levels).
-2. **RAM-only Android property:**
-   - Settings writes `sys.komodo_high_emission_frequency_mode` (non-persistent `sys.*` property, not `persist.sys.*`), so no selection can survive a reboot.
-3. **Explicit `early-boot` reset & `boot_completed` guard:**
-   - `init.komodo.pwm.rc` resets `freq_cmd` to `0x00,0x00,0x00,0x00`, `bd_write_mode` and `bd_wrap_unlock` to `0`, and `linear_matrix_application_threshold` to `1` on `early-boot`.
-   - The `setprop sys.komodo_high_emission_frequency_mode off` on `early-boot` cannot succeed: `vendor_init` is denied `set` on `exported_system_prop`. The property still reads empty after a reboot, and every mode trigger requires `property:sys.boot_completed=1`, so the reset does not depend on it. Expect the corresponding `avc: denied` line in `dmesg`.
-   - All mode triggers (`off`, `zero`..`seven`) require `property:sys.boot_completed=1`.
+1. **Kernel defaults are stock.** `pwm_trial=0` uses the original one-byte command and `linear_matrix_application_threshold=1` disables compensation for normal brightness levels.
+2. **The selection is RAM-only.** Settings writes `sys.komodo_high_emission_frequency_mode`. It reads empty after a reboot and Settings treats the empty value as Off.
+3. **Init restores the module parameters at early boot.** Mode triggers require `sys.boot_completed=1`.
 
-## What each mode sets
+## Next firmware mode mapping
 
-Each mode sets the write form, the payload and the compensation threshold independently. `bd_write_mode` is `0` for the stock single byte, `1` for a one-byte operation set taken from `freq_cmd[0]` (locked with `bd_wrap_unlock`), `2` for the Pixel 8 Pro four-byte payload behind the `0x21` sub-command and `3` for both writes at once (what the first experiment sent).
+These modes supersede the `a68b7639` mapping used to interpret the earlier tests.
 
-| UI selection | `bd_write_mode` | `bd_wrap_unlock` | `freq_cmd` (`panel_gs_km4` / `panel_gs_cm4`) | `linear_matrix_application_threshold` (`exynos_drm`) |
+| UI selection | `pwm_trial` | Payload | Added wrapper | Compensation threshold |
 | --- | --- | --- | --- | --- |
-| `Off (stock; default each boot)` | `0` | `0` | `0x00,0x00,0x00,0x00` (stock path) | `1` (disabled) |
-| `Mode 0` (brightness compensation only) | `0` | `0` | `0x00,0x00,0x00,0x00` (stock path) | `600` |
-| `Mode 1` | `1` | `1` | `0x03,0x00,0x00,0x00` | `600` |
-| `Mode 2` | `1` | `1` | `0x07,0x00,0x00,0x00` | `600` |
-| `Mode 3` | `2` | `0` | `0x01,0x43,0x43,0x03` | `600` |
-| `Mode 4` | `2` | `1` | `0x07,0x43,0x43,0x03` | `600` |
-| `Mode 5` | `1` | `1` | `0x07,0x00,0x00,0x00` | `1` (disabled) |
-| `Mode 6` | `1` | `1` | `0x00,0x00,0x00,0x00` | `600` |
-| `Mode 7` | `3` | `0` | `0x01,0x43,0x43,0x03` | `600` |
+| Off | 0 | Native `0x01` / `0x81` | No | 1 |
+| Mode 0 | 0 | Native `0x01` / `0x81` | No | 600 |
+| Mode 1 | 1 | Native `0x01` / `0x81` | No | 1 |
+| Mode 2 | 2 | Native `0x01` / `0x81` | F0 unlock / F7 update / F0 lock | 1 |
+| Mode 3 | 3 | Candidate `0x03` / `0x83` | No | 1 |
+
+Mode 1 sends the stock commands and identifies the trial in dynamic debug output when enabled. Mode 2 reproduces the wrapper in its previous position around the operation-set write. The stock feature-update caller already unlocks the panel before that write and locks it after the remaining feature and frequency commands. The added wrapper can therefore issue an early update and relock the panel before those later commands.
 
 ## Komodo observations, 2026-11-29
 
@@ -53,38 +51,52 @@ Both modes use threshold `600`. The symptoms appeared with Mode 1 in this run, w
 - **Mode 1:** black frames while scrolling, yellow at high brightness.
 - **Mode 2:** yellow at high brightness, scrolling not reported.
 - **Mode 3:** black frames while scrolling, yellow at high brightness.
-- The black frames are tied to animation, not to a brightness level: the screen drops frames while a scroll or other animation is being drawn, at any slider position. That matches the refresh-rate switches an LTPO panel makes during motion, each of which re-runs `km4_set_panel_feat_early_exit()` and so re-sends the panel write.
+- Black frames were reported during scrolling or other animations at any slider position.
 
-Mode 0 and Mode 1 share the same compensation and differ only in the panel write, and Mode 0 is clean, so the compensation path itself is not producing either symptom. Mode 2 has the panel write with compensation disabled and still goes yellow, which puts the yellow on the panel register alone.
+These observations refer to the pre-`a68b7639` mapping. Modes 0 and 1 shared the same compensation setting, and the artifacts appeared with the experimental panel commands in Mode 1. Mode 2 used the same four-byte commands as Mode 1 with compensation disabled and still went yellow. Motion-triggered refresh changes could explain why the panel commands were resent during animation. The trial did not record refresh transitions.
 
-### Why the four-byte payload cannot work on KM4
+### Why the next build uses one-byte writes
 
-`panel-gs-km4.c` uses `0xB0 0x00 <page> 0xBD` to select a page and then writes parameters to `0xBD`. Every stock use of the `0x21` sub-command takes exactly one payload byte (`GS_DCS_BUF_ADD_CMD(dev, 0xBD, 0x21, (te_freq == 240) ? 0x41 : 0x01)` for gating TE), and `0xBD 0x21` with no payload is the trigger the driver sends before writing `0x60` and `0xF7 0x0F`. The Pixel 8 Pro form sends four payload bytes behind `0x21`; on KM4 the last three have nowhere to go and spill into the neighbouring page parameters. The driver also already provides `unlock_cmd_f0`, `freq_update` and `lock_cmd_f0`, so the wrapping sequence the Pixel 8 Pro port relies on exists here natively.
+`panel-gs-km4.c` uses `0xB0 0x00 <page> 0xBD` to select a page and then writes parameters to `0xBD`. Every stock use of the `0x21` sub-command takes exactly one payload byte (`GS_DCS_BUF_ADD_CMD(dev, 0xBD, 0x21, (te_freq == 240) ? 0x41 : 0x01)` for gating TE), and `0xBD 0x21` with no payload is the trigger the driver sends before writing `0x60` and `0xF7 0x0F`. The Pixel 8 Pro form sends four payload bytes behind `0x21`. The stock KM4 driver gives no example of that longer payload, and the display artifacts make it a poor control for the next experiment. The driver also already provides `unlock_cmd_f0`, `freq_update` and `lock_cmd_f0`, so the wrapping sequence the Pixel 8 Pro port relies on exists here natively.
 
-The stock one-byte value is `0x01` in early exit and `0x81` otherwise, and `0x41` selects 240 Hz gating for TE, so the low bits of that byte are a plausible mode field. Modes 1, 2, 5 and 6 test that field with a legal one-byte write.
+The stock one-byte value is `0x01` in early exit and `0x81` otherwise, and `0x41` selects 240 Hz gating for TE, so the low bits of that byte are a plausible mode field. The new candidate mode tests that field while retaining the stock command order.
 
-## Controlled comparison
+## Komodo observations, 2026-12-08 (GrapheneOS `2026120400`)
 
-Reboot between trials, check Off first, select the trial mode, then lock and unlock. Use the same brightness, ambient light, refresh settings, camera exposure and scrolling page. Record camera banding, black frames during a fling, and tint separately, with the slider position at onset. Stop the sweep if flashing returns.
+| Selected mode | On-device result |
+| --- | --- |
+| Mode 0 | Display looked normal after screen off/on. |
+| Mode 2 | After rebooting and selecting Mode 2, two power-button presses cycled the display. It stayed black, but the phone still vibrated on a long power-button press. A reboot was needed to recover. |
+| Mode 5 | The display stayed black after screen off/on. A reboot was needed to recover. |
 
-The modes are chosen so each comparison isolates one question:
+These trials recorded visible behavior. The active panel parameters, refresh rate, brightness and PWM frequency were unrecorded. Confirm the deployed mapping before assigning a cause from the build number alone. Under the `a68b7639` mapping, Modes 2 and 5 both send one-byte `0x07` or `0x87` depending on early exit, with the added F0 unlock / F7 update / F0 lock sequence. Mode 5 uses threshold `1`. If this mapping was active, the wake failure occurred with compensation disabled. The test leaves the payload, wrapper and surrounding command order as possible causes.
 
-- **Mode 1 / Mode 2 / Mode 6** — low three bits of the one-byte operation set (`0x03`, `0x07`, `0x00`) with a legal write and compensation on. This is the main question: does that byte select an emission mode on KM4 at all?
-- **Mode 1 versus Mode 5** — the same write with and without compensation, so a tint or darkening that only appears with compensation cannot be confused with a panel effect.
-- **Mode 3 versus Mode 7** — the four-byte payload alone versus the first experiment's two writes. If the yellow and black frames persist in Mode 3, the un-prefixed write was never the cause; if they disappear, it was.
-- **Mode 3 versus Mode 4** — payload `0x01` versus `0x07`, and with versus without the `F0` unlock / `F7 0F` update / `F0` lock wrapper the stock driver uses around frequency changes.
+The historical [mode table at `a68b7639`](https://github.com/mio-19/repo/blob/a68b763934cd2e56cb56aee384cf7bae9c2b6cdd/docs/komodo-pwm.md#what-each-mode-sets) records the full mapping for that patch revision.
 
-Judge banding on a camera, not by eye: a correct frequency change is invisible on a still screen, and a tint is not evidence that the frequency moved.
+## Next test session
 
-## Testing & observation checklist
+### Verify the installed build and collect a baseline
 
-1. **Baseline (`Off`):** Verify stock behavior, then select the mode under test in *Settings → Accessibility → Experimental PWM mode (resets after restart)*.
-2. **Cycle screen off/on:** `km4_set_panel_feat_early_exit` / `cm4_set_panel_feat_early_exit` only sends `0xBD` commands on panel feature updates (e.g., screen off/on or refresh rate change).
-3. **Observe brightness & DPP matrix scaling:**
-   - When `linear_matrix_application_threshold` is `600` and requested brightness is `< 600`, `ea_panel_calc_backlight()` clamps panel hardware brightness to `600` and sets `linear_matrix_override` to scale down via DQE/DPP.
-   - Note that `exynos_drm_crtc_get_linear_matrix()` is hooked in `exynos_drm_crtc_atomic_enable()`, so if the screen jumps bright on low brightness, test whether a screen off/on cycle or display commit engages the DPP matrix, or whether the DQE linear matrix scale/offset behavior differs on Pixel 9 (`caimito`/`zumapro`).
-4. **Measure PWM:** Compare Modes 1 and 2 against the Off baseline. In separate trials, compare modes `1`–`7` at fixed brightness (< 600 and >= 600) and refresh rates (60/80/120 Hz), plus AOD and fingerprint unlock.
-5. **Verify reboot safety:** Reboot after selecting a non-Off mode and confirm `getprop sys.komodo_high_emission_frequency_mode` is `off`, `freq_cmd` is `0,0,0,0`, and `linear_matrix_application_threshold` is `1`.
+1. Start from a fresh reboot in Off. Record the build number, fingerprint and kernel version. If the panel sysfs parameters are readable, capture `pwm_trial` and `linear_matrix_application_threshold` on the new firmware. For build `2026120400`, capture the older `freq_cmd`, `bd_write_mode` and `bd_wrap_unlock` parameters if present. Otherwise verify the mapping against the init RC and kernel artifacts used for the build. The RAM-only property may be empty after reboot.
+2. Use *Settings → Accessibility → Experimental PWM mode (resets after restart)*. Confirm that Off wakes normally and capture a second baseline in Mode 0 if needed. Build `2026120400` already reproduced the black-screen failure in two modes, so leave its Modes 2 and 5 out of this session. Leave the four-byte modes out of the next firmware test too, given the earlier display artifacts and the difference from the stock KM4 command format.
+3. If ADB is available, connect and authorize it while the display works. Start host-side log capture before the trial. Record the wake attempt time and, if the display goes black while ADB still responds, collect display state and available panel/kernel logs before rebooting. ADB responsiveness and vibration are separate observations from display recovery.
+
+### Compare one change at a time on the next experimental firmware
+
+Keep brightness compensation disabled throughout these comparisons. Preserve the driver's native early-exit decision and surrounding commands so the stock payload remains `0x01` or `0x81` as appropriate. The new firmware starts in Off and uses the RAM-only boot reset.
+
+| Order | Trial | Question |
+| --- | --- | --- |
+| 1 | Off. Ordinary stock driver path, native byte | Does this firmware wake and scroll normally at the chosen settings? |
+| 2 | Mode 1. Native byte and stock command order | Does the native-byte control reproduce the stock baseline? |
+| 3 | Mode 2. Same as trial 2, wrapper enabled | Can the wrapper alone cause a wake failure, black frames or tint with the native byte? |
+| 4 | Mode 3. Same as trial 2, payload changed to `0x03`/`0x83` | Can the candidate byte work on the stock sequence without the added wrapper? |
+
+Run each trial from a fresh boot. Keep brightness, display settings and ambient light fixed. Check the first wake before scrolling or increasing brightness. If it passes, repeat the wake a few times and check for black frames during a fling and tint at higher brightness. End that trial and reboot if the display stays black or flashes. If trial 2 fails, inspect its command trace against trial 1 before testing either the wrapper or a changed byte. If only trial 3 fails, focus on wrapper placement and command order. If only trial 4 fails, the byte change is sufficient to reproduce a failure on that sequence. Leave `0x07` out of this first set because it already failed with the wrapper on the reported mapping.
+
+For trials that pass the display checks, compare camera banding on the same still image with fixed exposure and brightness. Record the active refresh rate when available. Measure optical modulation with a photodiode and oscilloscope or a suitable flicker meter before assigning a PWM rate. Compare any surviving candidate with compensation enabled only after it passes these checks with compensation disabled.
+
+Mode 0 remains available to check DPP scaling independently. For a nonzero raw brightness below `600`, `ea_panel_calc_backlight()` raises hardware brightness to `600` and requests a linear matrix scale-down. If the display gets visibly brighter, record whether cycling the screen changes it. The CRTC reads the matrix override during atomic enable, so selecting Mode 0 by itself gives limited evidence that the matrix was applied.
 
 ## References
 

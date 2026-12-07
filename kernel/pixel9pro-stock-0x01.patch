@@ -78,7 +78,8 @@ diff -ruN a/private/google-modules/display/panels/caimito/BUILD.bazel b/private/
 +        "//private/google-modules/display/samsung:display.samsung",
      ],
  )
-diff -ruN a/private/google-modules/display/panels/caimito/panel-gs-cm4.c b/private/google-modules/display/panels/caimito/panel-gs-cm4.c
+diff --git a/private/google-modules/display/panels/caimito/panel-gs-cm4.c b/private/google-modules/display/panels/caimito/panel-gs-cm4.c
+index a149d31..899fbc5 100644
 --- a/private/google-modules/display/panels/caimito/panel-gs-cm4.c
 +++ b/private/google-modules/display/panels/caimito/panel-gs-cm4.c
 @@ -22,6 +22,7 @@
@@ -89,73 +90,57 @@ diff -ruN a/private/google-modules/display/panels/caimito/panel-gs-cm4.c b/priva
  #include "gs_panel/gs_panel_funcs_defaults.h"
  
  /**
-@@ -727,15 +728,62 @@
- 	dev_info(dev, "%s: irc_mode=%d\n", __func__, ctx->hw_status.irc_mode);
+@@ -728,14 +729,49 @@ static void cm4_set_panel_feat_hbm_irc(struct gs_panel *ctx)
  }
  
-+/* See panel-gs-km4.c: the write form and payload are selectable at runtime so
-+ * the stock one-byte, the HK3 four-byte and the wrapped variants can be
-+ * compared without rebuilding.
-+ */
-+static u8 freq_cmd[4] = {0x00, 0x00, 0x00, 0x00};
-+module_param_array(freq_cmd, byte, NULL, 0644);
-+
-+static int bd_write_mode;
-+module_param(bd_write_mode, int, 0644);
-+
-+static int bd_wrap_unlock;
-+module_param(bd_wrap_unlock, int, 0644);
-+
-+static void cm4_send_dimming_freq_cmd(struct gs_panel *ctx, const u8 *cmd, bool early_exit)
-+{
-+	struct device *dev = ctx->dev;
-+
-+	if (bd_wrap_unlock)
-+		GS_DCS_BUF_ADD_CMDLIST(dev, unlock_cmd_f0);
-+
-+	switch (bd_write_mode) {
-+	case 1:
-+		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
-+		GS_DCS_BUF_ADD_CMD(dev, 0xBD,
-+				   early_exit ? cmd[0] : (u8)(cmd[0] | 0x80));
-+		break;
-+	case 2:
-+		GS_DCS_BUF_ADD_CMD(dev, 0xBD, 0x21, cmd[0], cmd[1], cmd[2], cmd[3]);
-+		break;
-+	default:
-+		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
-+		GS_DCS_BUF_ADD_CMD(dev, 0xBD, cmd[0], cmd[1], cmd[2], cmd[3]);
-+		GS_DCS_BUF_ADD_CMD(dev, 0xBD, 0x21, cmd[0], cmd[1], cmd[2], cmd[3]);
-+		break;
-+	}
-+
-+	if (bd_wrap_unlock) {
-+		GS_DCS_BUF_ADD_CMDLIST(dev, freq_update);
-+		GS_DCS_BUF_ADD_CMDLIST(dev, lock_cmd_f0);
-+	}
-+}
  
++/*
++ * Trial 1 is a native-byte control. Trial 2 adds the previous wrapper
++ * around the native byte. Trial 3 changes only the low bits of the byte.
++ */
++enum pwm_trial {
++	PWM_TRIAL_STOCK,
++	PWM_TRIAL_NATIVE_BYTE,
++	PWM_TRIAL_WRAPPED_NATIVE_BYTE,
++	PWM_TRIAL_CANDIDATE_BYTE,
++};
++
++static int pwm_trial;
++module_param(pwm_trial, int, 0644);
++MODULE_PARM_DESC(pwm_trial, "PWM trial: 0=stock, 1=native byte, 2=wrapped native byte, 3=candidate byte");
++
  static void cm4_set_panel_feat_early_exit(struct gs_panel *ctx, unsigned long *feat, u32 vrefresh)
  {
  	struct device *dev = ctx->dev;
  	struct cm4_panel *spanel = to_spanel(ctx);
--	u8 val = (test_bit(FEAT_EARLY_EXIT, feat) && vrefresh != 80) ? 0x01 : 0x81;
-+	const bool early_exit = test_bit(FEAT_EARLY_EXIT, feat) && vrefresh != 80;
-+	u8 val = early_exit ? 0x01 : 0x81;
-+
-+	if (bd_write_mode) {
-+		cm4_send_dimming_freq_cmd(ctx, freq_cmd, early_exit);
-+	} else {
-+		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
-+		GS_DCS_BUF_ADD_CMD(dev, 0xBD, val);
-+	}
++	const int trial = READ_ONCE(pwm_trial);
+ 	u8 val = (test_bit(FEAT_EARLY_EXIT, feat) && vrefresh != 80) ? 0x01 : 0x81;
  
--	GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
--	GS_DCS_BUF_ADD_CMD(dev, 0xBD, val);
++	if (trial == PWM_TRIAL_CANDIDATE_BYTE)
++		val = (val & 0x80) | 0x03;
++
++	if (trial >= PWM_TRIAL_NATIVE_BYTE && trial <= PWM_TRIAL_CANDIDATE_BYTE)
++		dev_dbg(dev, "PWM trial %d: operation set %#x\n", trial, val);
++
++	/*
++	 * Reproduce the previous wrapper for this control only. The caller
++	 * already holds the panel unlocked through its frequency writes.
++	 */
++	if (trial == PWM_TRIAL_WRAPPED_NATIVE_BYTE)
++		GS_DCS_BUF_ADD_CMDLIST(dev, unlock_cmd_f0);
++
+ 	GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
+ 	GS_DCS_BUF_ADD_CMD(dev, 0xBD, val);
++
++	if (trial == PWM_TRIAL_WRAPPED_NATIVE_BYTE) {
++		GS_DCS_BUF_ADD_CMDLIST(dev, freq_update);
++		GS_DCS_BUF_ADD_CMDLIST(dev, lock_cmd_f0);
++	}
++
  	if (spanel->is_mrr_v1) {
  		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x10, 0xBD);
  		val = test_bit(FEAT_EARLY_EXIT, feat) ? 0x22 : 0x00;
-@@ -1706,6 +1754,7 @@
+@@ -1706,6 +1742,7 @@ static int cm4_set_brightness(struct gs_panel *ctx, u16 br)
  		spanel->is_pixel_off = false;
  	}
  
@@ -163,7 +148,8 @@ diff -ruN a/private/google-modules/display/panels/caimito/panel-gs-cm4.c b/priva
  	brightness = (br & 0xff) << 8 | br >> 8;
  	cm4_check_command_timing_for_te2(ctx);
  	ret = gs_dcs_set_brightness(ctx, brightness);
-diff -ruN a/private/google-modules/display/panels/caimito/panel-gs-km4.c b/private/google-modules/display/panels/caimito/panel-gs-km4.c
+diff --git a/private/google-modules/display/panels/caimito/panel-gs-km4.c b/private/google-modules/display/panels/caimito/panel-gs-km4.c
+index 98a2156..19ecaf9 100644
 --- a/private/google-modules/display/panels/caimito/panel-gs-km4.c
 +++ b/private/google-modules/display/panels/caimito/panel-gs-km4.c
 @@ -13,6 +13,7 @@
@@ -174,89 +160,57 @@ diff -ruN a/private/google-modules/display/panels/caimito/panel-gs-km4.c b/priva
  #include "gs_panel/gs_panel_funcs_defaults.h"
  
  /**
-@@ -720,15 +721,78 @@
- 	dev_info(dev, "%s: irc_mode=%d\n", __func__, ctx->hw_status.irc_mode);
+@@ -721,14 +722,49 @@ static void km4_set_panel_feat_hbm_irc(struct gs_panel *ctx)
  }
  
-+/*
-+ * Experimental emission/PWM frequency override.
-+ *
-+ * Register 0xBD is addressed through a page select (B0 00 <page> BD) and the
-+ * stock driver only ever writes a single payload byte to it (operation set /
-+ * early exit) or the zero-payload 0x21 sub-command that precedes a frequency
-+ * update.  The Pixel 8 Pro (HK3) form writes four payload bytes behind 0x21,
-+ * which cannot be expressed here without spilling into neighbouring page
-+ * parameters, so the write form and the payload are both selectable at
-+ * runtime and can be compared without rebuilding.
-+ *
-+ * bd_write_mode:
-+ *   0 - stock single byte, no override (default)
-+ *   1 - one-byte operation set taken from freq_cmd[0]
-+ *   2 - four payload bytes behind the 0x21 sub-command (HK3 form)
-+ *   3 - both forms, as the first experiment sent them
-+ *
-+ * bd_wrap_unlock wraps the write in the F0 unlock / F7 0F update / F0 lock
-+ * sequence the stock driver uses around frequency changes.
-+ */
-+static u8 freq_cmd[4] = {0x00, 0x00, 0x00, 0x00};
-+module_param_array(freq_cmd, byte, NULL, 0644);
-+
-+static int bd_write_mode;
-+module_param(bd_write_mode, int, 0644);
-+
-+static int bd_wrap_unlock;
-+module_param(bd_wrap_unlock, int, 0644);
-+
-+static void km4_send_dimming_freq_cmd(struct gs_panel *ctx, const u8 *cmd, bool early_exit)
-+{
-+	struct device *dev = ctx->dev;
-+
-+	if (bd_wrap_unlock)
-+		GS_DCS_BUF_ADD_CMDLIST(dev, unlock_cmd_f0);
-+
-+	switch (bd_write_mode) {
-+	case 1:
-+		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
-+		GS_DCS_BUF_ADD_CMD(dev, 0xBD,
-+				   early_exit ? cmd[0] : (u8)(cmd[0] | 0x80));
-+		break;
-+	case 2:
-+		GS_DCS_BUF_ADD_CMD(dev, 0xBD, 0x21, cmd[0], cmd[1], cmd[2], cmd[3]);
-+		break;
-+	default:
-+		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
-+		GS_DCS_BUF_ADD_CMD(dev, 0xBD, cmd[0], cmd[1], cmd[2], cmd[3]);
-+		GS_DCS_BUF_ADD_CMD(dev, 0xBD, 0x21, cmd[0], cmd[1], cmd[2], cmd[3]);
-+		break;
-+	}
-+
-+	if (bd_wrap_unlock) {
-+		GS_DCS_BUF_ADD_CMDLIST(dev, freq_update);
-+		GS_DCS_BUF_ADD_CMDLIST(dev, lock_cmd_f0);
-+	}
-+}
  
++/*
++ * Trial 1 is a native-byte control. Trial 2 adds the previous wrapper
++ * around the native byte. Trial 3 changes only the low bits of the byte.
++ */
++enum pwm_trial {
++	PWM_TRIAL_STOCK,
++	PWM_TRIAL_NATIVE_BYTE,
++	PWM_TRIAL_WRAPPED_NATIVE_BYTE,
++	PWM_TRIAL_CANDIDATE_BYTE,
++};
++
++static int pwm_trial;
++module_param(pwm_trial, int, 0644);
++MODULE_PARM_DESC(pwm_trial, "PWM trial: 0=stock, 1=native byte, 2=wrapped native byte, 3=candidate byte");
++
  static void km4_set_panel_feat_early_exit(struct gs_panel *ctx, unsigned long *feat, u32 vrefresh)
  {
  	struct device *dev = ctx->dev;
  	struct km4_panel *spanel = to_spanel(ctx);
--	u8 val = (test_bit(FEAT_EARLY_EXIT, feat) && vrefresh != 80) ? 0x01 : 0x81;
-+	const bool early_exit = test_bit(FEAT_EARLY_EXIT, feat) && vrefresh != 80;
-+	u8 val = early_exit ? 0x01 : 0x81;
-+
-+	if (bd_write_mode) {
-+		km4_send_dimming_freq_cmd(ctx, freq_cmd, early_exit);
-+	} else {
-+		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
-+		GS_DCS_BUF_ADD_CMD(dev, 0xBD, val);
-+	}
++	const int trial = READ_ONCE(pwm_trial);
+ 	u8 val = (test_bit(FEAT_EARLY_EXIT, feat) && vrefresh != 80) ? 0x01 : 0x81;
  
--	GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
--	GS_DCS_BUF_ADD_CMD(dev, 0xBD, val);
++	if (trial == PWM_TRIAL_CANDIDATE_BYTE)
++		val = (val & 0x80) | 0x03;
++
++	if (trial >= PWM_TRIAL_NATIVE_BYTE && trial <= PWM_TRIAL_CANDIDATE_BYTE)
++		dev_dbg(dev, "PWM trial %d: operation set %#x\n", trial, val);
++
++	/*
++	 * Reproduce the previous wrapper for this control only. The caller
++	 * already holds the panel unlocked through its frequency writes.
++	 */
++	if (trial == PWM_TRIAL_WRAPPED_NATIVE_BYTE)
++		GS_DCS_BUF_ADD_CMDLIST(dev, unlock_cmd_f0);
++
+ 	GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
+ 	GS_DCS_BUF_ADD_CMD(dev, 0xBD, val);
++
++	if (trial == PWM_TRIAL_WRAPPED_NATIVE_BYTE) {
++		GS_DCS_BUF_ADD_CMDLIST(dev, freq_update);
++		GS_DCS_BUF_ADD_CMDLIST(dev, lock_cmd_f0);
++	}
++
  	if (spanel->is_mrr_v1) {
  		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x10, 0xBD);
  		val = test_bit(FEAT_EARLY_EXIT, feat) ? 0x22 : 0x00;
-@@ -1699,6 +1763,7 @@
+@@ -1699,6 +1735,7 @@ static int km4_set_brightness(struct gs_panel *ctx, u16 br)
  		spanel->is_pixel_off = false;
  	}
  
