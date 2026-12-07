@@ -302,15 +302,15 @@
   };
   grapheneos_vanadium = {
     pname = "grapheneos_vanadium";
-    version = "f3f766985a5cd5f8874013568d212fc080f1b9d8";
+    version = "02b62900c21b5af11d50078fdf442b606cc567bd";
     src = fetchgit {
       url = "https://gitlab.com/grapheneos/platform_external_vanadium.git";
-      rev = "f3f766985a5cd5f8874013568d212fc080f1b9d8";
+      rev = "02b62900c21b5af11d50078fdf442b606cc567bd";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-4FTTxXddufpj3VkdEIrIxy3tfn4b2X5C+g8/gJmd6Go=";
+      sha256 = "sha256-Ajef8OfIFTsiQ1YEUNMI/5APM8ur3+6oL2zOoKdYgRs=";
     };
     date = "2026-12-01";
   };
@@ -610,17 +610,17 @@
   };
   lineage_launcher3 = {
     pname = "lineage_launcher3";
-    version = "b6d85347b5b85780265aca1d0044988a5f9d13dd";
+    version = "d28fad2de589eaac1861f690bd7468c2d6ee167c";
     src = fetchgit {
       url = "https://github.com/LineageOS/android_packages_apps_Launcher3.git";
-      rev = "b6d85347b5b85780265aca1d0044988a5f9d13dd";
+      rev = "d28fad2de589eaac1861f690bd7468c2d6ee167c";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-TAm3urA5myWzy0XbRF3SKNMpKf7LwQ50WcNbvwx3Tl0=";
+      sha256 = "sha256-iu3AHR3h/5xx34REsYrsxqeapFRI9f9LvnojIWjsNKI=";
     };
-    date = "2026-12-01";
+    date = "2026-12-06";
   };
   lineage_prebuilts_bootmgr = {
     pname = "lineage_prebuilts_bootmgr";
@@ -988,17 +988,17 @@
   };
   termux_x11 = {
     pname = "termux_x11";
-    version = "cde380c2abae8bb54c69eaf983167a8cebbfd047";
+    version = "cc507ac9659b74b48a8cb97363128f1fdb827bd1";
     src = fetchgit {
       url = "https://github.com/termux/termux-x11.git";
-      rev = "cde380c2abae8bb54c69eaf983167a8cebbfd047";
+      rev = "cc507ac9659b74b48a8cb97363128f1fdb827bd1";
       fetchSubmodules = true;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-+L6DOjZwvVQu6gpryrmHJnKH2AinHyc/yRQteWbhW80=";
+      sha256 = "sha256-Z+0kFfTuOxA9RDtrUIu3ZIPSidu/4L0vjlUaJ0sYUto=";
     };
-    date = "2026-12-03";
+    date = "2026-12-07";
   };
   vendor_gapps15 = {
     pname = "vendor_gapps15";

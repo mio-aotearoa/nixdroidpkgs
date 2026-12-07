@@ -431,13 +431,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "f3f766985a5cd5f8874013568d212fc080f1b9d8",
-            "sha256": "sha256-4FTTxXddufpj3VkdEIrIxy3tfn4b2X5C+g8/gJmd6Go=",
+            "rev": "02b62900c21b5af11d50078fdf442b606cc567bd",
+            "sha256": "sha256-Ajef8OfIFTsiQ1YEUNMI/5APM8ur3+6oL2zOoKdYgRs=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://gitlab.com/grapheneos/platform_external_vanadium.git"
         },
-        "version": "f3f766985a5cd5f8874013568d212fc080f1b9d8"
+        "version": "02b62900c21b5af11d50078fdf442b606cc567bd"
     },
     "gta4xlwifi-evobka-kernel": {
         "cargoLock": null,
@@ -861,7 +861,7 @@
     },
     "lineage_launcher3": {
         "cargoLock": null,
-        "date": "2026-12-01",
+        "date": "2026-12-06",
         "extract": null,
         "name": "lineage_launcher3",
         "passthru": null,
@@ -871,13 +871,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "b6d85347b5b85780265aca1d0044988a5f9d13dd",
-            "sha256": "sha256-TAm3urA5myWzy0XbRF3SKNMpKf7LwQ50WcNbvwx3Tl0=",
+            "rev": "d28fad2de589eaac1861f690bd7468c2d6ee167c",
+            "sha256": "sha256-iu3AHR3h/5xx34REsYrsxqeapFRI9f9LvnojIWjsNKI=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/LineageOS/android_packages_apps_Launcher3.git"
         },
-        "version": "b6d85347b5b85780265aca1d0044988a5f9d13dd"
+        "version": "d28fad2de589eaac1861f690bd7468c2d6ee167c"
     },
     "lineage_prebuilts_bootmgr": {
         "cargoLock": null,
@@ -1401,7 +1401,7 @@
     },
     "termux_x11": {
         "cargoLock": null,
-        "date": "2026-12-03",
+        "date": "2026-12-07",
         "extract": null,
         "name": "termux_x11",
         "passthru": null,
@@ -1411,13 +1411,13 @@
             "fetchSubmodules": true,
             "leaveDotGit": false,
             "name": null,
-            "rev": "cde380c2abae8bb54c69eaf983167a8cebbfd047",
-            "sha256": "sha256-+L6DOjZwvVQu6gpryrmHJnKH2AinHyc/yRQteWbhW80=",
+            "rev": "cc507ac9659b74b48a8cb97363128f1fdb827bd1",
+            "sha256": "sha256-Z+0kFfTuOxA9RDtrUIu3ZIPSidu/4L0vjlUaJ0sYUto=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/termux/termux-x11.git"
         },
-        "version": "cde380c2abae8bb54c69eaf983167a8cebbfd047"
+        "version": "cc507ac9659b74b48a8cb97363128f1fdb827bd1"
     },
     "vendor_gapps15": {
         "cargoLock": null,
