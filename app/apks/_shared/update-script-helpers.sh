@@ -110,6 +110,7 @@ refresh_mitm_cache() {
 refresh_gradle_lock() (
   local gradle_version="$1"
   local lock_file="$2"
+  local repo_root="$PWD"
   local tmp src
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT
@@ -118,7 +119,7 @@ refresh_gradle_lock() (
   chmod -R u+w "$tmp"
   nix develop "$package_attr" -c bash -c '
     cd "$1"
-    nix run github:tadfisher/gradle2nix/v2 -- --gradle-wrapper="$2"
-  ' bash "$tmp" "$gradle_version"
+    nix run "$2#gradle2nix" -- --gradle-wrapper="$3"
+  ' bash "$tmp" "$repo_root" "$gradle_version"
   mv "$tmp/gradle.lock" "$lock_file"
 )

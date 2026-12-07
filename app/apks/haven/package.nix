@@ -36,7 +36,6 @@ let
         s.platforms-android-36
         s.build-tools-37-0-0
         s.build-tools-36-0-0
-        s.build-tools-35-0-0
         s.ndk-29-0-14206865
         s.cmake-3-31-6
       ]);

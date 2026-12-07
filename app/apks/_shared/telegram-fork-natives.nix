@@ -1,14 +1,13 @@
 # Native JNI libraries shared by the Telegram Android forks in
 # app/apks/forkgram and app/apks/forkgram-classic: the Rust static libraries
 # are built with the same cross Rust toolchain from each package's own source
-# checkout. forkgram 13.4.4.0 links one bundle archive (libtgrust.a) plus the
-# Nova JavaScript engine; forkgram-classic still links tlottie, gram-wallet and
-# the speech libraries separately.
+# checkout. Both packages link the bundled libtgrust.a archive and the Nova
+# JavaScript engine.
 #
 # Usage:
 #   natives = import ../_shared/telegram-fork-natives.nix {
 #     inherit androidSdkBuilder path rustPlatform stdenv;
-#   } { inherit version src; };
+#   } { inherit version src cargoHashes; };
 {
   androidSdkBuilder,
   path,
@@ -18,7 +17,7 @@
 {
   version,
   src,
-  withBuildTools35 ? false,
+  cargoHashes,
   # Forkgram 13.4.4.0's media3 widgets build lib-effect-ndk with NDK 28.2.
   withNdk28 ? false,
   # build_opus.sh downloads opus's DRED/dnn model archive; prefetch it here so
@@ -35,7 +34,6 @@ let
       s.platforms-android-35
       s.build-tools-36-0-0
     ]
-    ++ (if withBuildTools35 then [ s.build-tools-35-0-0 ] else [ ])
     ++ [ s.ndk-27-2-12479018 ]
     ++ (if withNdk28 then [ s.ndk-28-2-13676358 ] else [ ])
   );
@@ -198,7 +196,7 @@ let
     pname = "forkgram-rust-bundle";
     inherit version src;
     cargoRoot = "TMessagesProj/jni/rust-bundle";
-    hash = "sha256-piw0QTBKIAWEOg9/vnXUSg8dcZ9vWYo2yitj8guzouE=";
+    hash = cargoHashes.tgrust;
   };
 
   mkTgrustArchive =
@@ -298,7 +296,7 @@ let
     pname = "forkgram-nova";
     inherit version src;
     cargoRoot = "TMessagesProj/jni/twidget/nova";
-    hash = "sha256-4M9VRE0rxInmqgaYHv1/YjXoyMyRkUuWULIh/HnVCPM=";
+    hash = cargoHashes.nova;
   };
 
   mkNovaArchive =

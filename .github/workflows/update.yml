@@ -58,7 +58,6 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Auto-update APK packages
-        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NIXPKGS_ALLOW_INSECURE: '1'
@@ -66,12 +65,23 @@ jobs:
         run: |
           ./scripts/update-packages.sh
 
-      - name: Commit and push changes
+      - name: Commit package updates locally
+        id: updates
         run: |
+          set -euo pipefail
           git add app/apks app/by-name
           if git diff --cached --quiet; then
             echo "No updates found."
             exit 0
           fi
+          git diff --exit-code
           git commit -m "chore: update APK packages [automated]"
-          git push || echo "No changes to push"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build F-Droid repository
+        if: steps.updates.outputs.changed == 'true'
+        run: nix build .#fdroid-repo --no-link --keep-going
+
+      - name: Push verified updates
+        if: steps.updates.outputs.changed == 'true'
+        run: git push

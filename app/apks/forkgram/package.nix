@@ -63,6 +63,10 @@ let
       }
       {
         inherit version src opusModelTarball;
+        cargoHashes = {
+          nova = "sha256-4M9VRE0rxInmqgaYHv1/YjXoyMyRkUuWULIh/HnVCPM=";
+          tgrust = "sha256-dBHb2ndSBs3q0up2Ge8Jm0sNcIXL/Db+ErLlKAEjznQ=";
+        };
         withNdk28 = true;
       };
 
@@ -280,7 +284,7 @@ buildGradlePackage {
       package_attr=".#apk_forkgram"
       fake_hash="${lib.fakeHash}"
       . "${../_shared/update-script-helpers.sh}"
-      ${lib.getExe nix-update} --flake --src-only apk_forkgram
+      ${lib.getExe nix-update} --flake --src-only "$@" apk_forkgram
       refresh_update_deps novaCargoDeps.vendorStaging tgrustCargoDeps.vendorStaging
       refresh_gradle_lock ${gradle_9_9_2.version} app/apks/forkgram/gradle.generated.lock
     '';

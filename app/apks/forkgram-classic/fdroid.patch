@@ -1,7 +1,8 @@
-diff -ruN a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
---- a/TMessagesProj/build.gradle	2026-12-01 00:16:57.344459155 +1100
-+++ b/TMessagesProj/build.gradle	2026-12-01 00:16:57.367459088 +1100
-@@ -74,14 +74,11 @@
+diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
+index e12009b..3b4018c 100644
+--- a/TMessagesProj/build.gradle
++++ b/TMessagesProj/build.gradle
+@@ -77,14 +77,11 @@ dependencies {
      implementation 'com.stripe:stripe-android:2.0.2'
      implementation 'com.google.code.gson:gson:2.11.0'
      implementation 'com.google.guava:guava:31.1-android'
@@ -16,7 +17,7 @@ diff -ruN a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
  
      implementation "io.noties.markwon:core:4.6.2"
      implementation "io.noties.markwon:ext-strikethrough:4.6.2"
-@@ -140,14 +137,14 @@
+@@ -145,8 +142,8 @@ android {
      }
  
      compileOptions {
@@ -27,17 +28,11 @@ diff -ruN a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
  
          coreLibraryDesugaringEnabled true
      }
- 
-     kotlinOptions {
--        jvmTarget = JavaVersion.VERSION_17
-+        jvmTarget = JavaVersion.VERSION_21
-     }
- 
-     defaultConfig.versionCode = Integer.parseInt(Utils['getVersionCode']())
-diff -ruN a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
---- a/TMessagesProj_App/build.gradle	2026-12-01 00:16:57.346459149 +1100
-+++ b/TMessagesProj_App/build.gradle	2026-12-01 00:16:57.367459088 +1100
-@@ -55,8 +55,8 @@
+diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
+index 6f5a64f..91a16af 100644
+--- a/TMessagesProj_App/build.gradle
++++ b/TMessagesProj_App/build.gradle
+@@ -53,8 +53,8 @@ android {
      }
  
      compileOptions {
@@ -48,7 +43,7 @@ diff -ruN a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
  
          coreLibraryDesugaringEnabled true
      }
-@@ -82,7 +82,21 @@
+@@ -80,7 +80,21 @@ android {
  
  
      signingConfigs {
@@ -71,7 +66,7 @@ diff -ruN a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
              debug {
                  storeFile file("../TMessagesProj/config/release.keystore")
                  storePassword RELEASE_STORE_PASSWORD
-@@ -97,9 +111,6 @@
+@@ -95,9 +109,6 @@ android {
                  keyPassword RELEASE_KEY_PASSWORD
              }
          }
@@ -81,7 +76,7 @@ diff -ruN a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
      }
  
  
-@@ -128,7 +139,7 @@
+@@ -126,7 +137,7 @@ android {
          standalone {
              debuggable false
              jniDebuggable false

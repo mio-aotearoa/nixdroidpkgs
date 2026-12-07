@@ -2,7 +2,9 @@
   androidSdkBuilder,
   cmake,
   darwin,
+  curl,
   fetchFromGitHub,
+  fetchurl,
   git,
   path,
   rustPlatform,
@@ -24,7 +26,7 @@
   cargo,
   rustc,
   writableTmpDirAsHomeHook,
-  gradle_8_14_4,
+  gradle_9_9_2,
   mergeLock,
   nix-update,
   writeShellScriptBin,
@@ -41,6 +43,13 @@ let
     fetchSubmodules = true;
   };
 
+  # build_opus.sh downloads opus's DRED/dnn model archive (sha256 pinned in
+  # third_party/xiph/opus/autogen.sh) from media.xiph.org.
+  opusModelTarball = fetchurl {
+    url = "https://media.xiph.org/opus/models/opus_data-a5177ec6fb7d15058e99e57029746100121f68e4890b1467d4094aa336b6013e.tar.gz";
+    hash = "sha256-pRd+xvt9FQWOmeVwKXRhABIfaOSJCxRn1AlKoza2AT4=";
+  };
+
   natives =
     import ../_shared/telegram-fork-natives.nix
       {
@@ -52,17 +61,18 @@ let
           ;
       }
       {
-        inherit version src;
-        # The bundled media3 AIDL build requires Build Tools 35 under AGP 8.
-        withBuildTools35 = true;
+        inherit version src opusModelTarball;
+        cargoHashes = {
+          nova = "sha256-4M9VRE0rxInmqgaYHv1/YjXoyMyRkUuWULIh/HnVCPM=";
+          tgrust = "sha256-dBHb2ndSBs3q0up2Ge8Jm0sNcIXL/Db+ErLlKAEjznQ=";
+        };
+        withNdk28 = true;
       };
 
   inherit (natives)
     androidSdk
-    tlottieArm64
-    tlottieArmv7
-    walletArm64
-    walletArmv7
+    novaCargoDeps
+    tgrustCargoDeps
     ;
 
 in
@@ -73,7 +83,7 @@ buildGradlePackage {
   __darwinAllowLocalNetworking = true;
   __noChroot = stdenv.hostPlatform.isDarwin;
 
-  gradle = gradle_8_14_4;
+  gradle = gradle_9_9_2;
 
   lockFile = mergeLock [
     ./gradle.lock
@@ -87,6 +97,7 @@ buildGradlePackage {
   nativeBuildInputs = [
     androidSdk
     cmake
+    curl
     git
     gperf
     go
@@ -107,38 +118,19 @@ buildGradlePackage {
   ];
 
   patches = [
-    ../_shared/telegram-use-prebuilt-speech.patch
+    ../_shared/telegram-use-prebuilt-rust-bundle.patch
     ./0001-Killergram.patch
     ./fdroid.patch
+    ./android-cmake.patch
   ];
 
   postPatch = ''
 
             find . -name "build.gradle" -type f -print0 | while IFS= read -r -d "" file; do if grep -q "androidx.annotation:annotation:" "$file"; then substituteInPlace "$file" --replace-fail "androidx.annotation:annotation:" "androidx.annotation:annotation-jvm:"; fi; done
             
-            cat << 'EOF' > TMessagesProj/jni/prebuild/build_tlottie.sh
-    #!/usr/bin/env bash
-    SCRIPT_DIR="$(cd "$(dirname "''${BASH_SOURCE[0]}")" && pwd)"
-    LIB_DIR="$SCRIPT_DIR/lib"
-    mkdir -p "$LIB_DIR/arm64-v8a" "$LIB_DIR/armeabi-v7a"
-    cp "$SCRIPT_DIR/safe_tlottie/arm64-v8a/libtlottie.a" "$LIB_DIR/arm64-v8a/"
-    cp "$SCRIPT_DIR/safe_tlottie/armeabi-v7a/libtlottie.a" "$LIB_DIR/armeabi-v7a/"
-    EOF
 
-            cp -r TMessagesProj/jni/prebuild/include/wallet-engine TMessagesProj/jni/prebuild/saved_wallet_include
-
-            cat << 'EOF' > TMessagesProj/jni/prebuild/build_wallet_engine.sh
-    #!/usr/bin/env bash
-    SCRIPT_DIR="$(cd "$(dirname "''${BASH_SOURCE[0]}")" && pwd)"
-    LIB_DIR="$SCRIPT_DIR/lib"
-    INCLUDE_DIR="$SCRIPT_DIR/include"
-    mkdir -p "$LIB_DIR/arm64-v8a" "$LIB_DIR/armeabi-v7a" "$INCLUDE_DIR"
-    cp -r "$SCRIPT_DIR/saved_wallet_include" "$INCLUDE_DIR/wallet-engine"
-    cp "$SCRIPT_DIR/wallet_engine/arm64-v8a/libwallet_engine.a" "$LIB_DIR/arm64-v8a/"
-    cp "$SCRIPT_DIR/wallet_engine/armeabi-v7a/libwallet_engine.a" "$LIB_DIR/armeabi-v7a/"
-    EOF
-            
-            ${natives.installSpeechArchives}
+            ${natives.installOpusModel}
+            ${natives.installRustBundle}
             patchShebangs TMessagesProj/jni/
 
             substituteInPlace TMessagesProj/jni/prepare.py \
@@ -153,34 +145,16 @@ buildGradlePackage {
               --replace-quiet "git checkout -- ffmpeg" "" \
               --replace-quiet "git checkout -- prebuild" ""
 
-            substituteInPlace TMessagesProj/jni/prebuild/build_wamr.sh --replace-fail "-DWAMR_BUILD_LIB_WASI_THREADS=0" "-DWAMR_BUILD_LIB_WASI_THREADS=0 -DWAMR_BUILD_SIMD=0"
-
-            install -Dm644 ${tlottieArm64}/arm64-v8a/libtlottie.a \
-              TMessagesProj/jni/prebuild/safe_tlottie/arm64-v8a/libtlottie.a
-            install -Dm644 ${tlottieArmv7}/armeabi-v7a/libtlottie.a \
-              TMessagesProj/jni/prebuild/safe_tlottie/armeabi-v7a/libtlottie.a
-
-            install -Dm644 ${walletArm64}/arm64-v8a/libwallet_engine.a \
-              TMessagesProj/jni/prebuild/wallet_engine/arm64-v8a/libwallet_engine.a
-            install -Dm644 ${walletArmv7}/armeabi-v7a/libwallet_engine.a \
-              TMessagesProj/jni/prebuild/wallet_engine/armeabi-v7a/libwallet_engine.a
+            # prepare.py stages still shell out to git; an empty repo is enough.
+            git -C . init
+            git -C . config user.email 'nixbld@localhost'
+            git -C . config user.name 'nixbld'
+            git -C . commit --allow-empty -m 'nix source' --quiet
 
             substituteInPlace TMessagesProj/jni/CMakeLists.txt \
               --replace-fail 'set(CMAKE_C_FLAGS "''${CMAKE_C_FLAGS} -ffunction-sections -fdata-sections -fvisibility=hidden -flto=full")' 'set(CMAKE_C_FLAGS "''${CMAKE_C_FLAGS} -ffunction-sections -fdata-sections -fvisibility=hidden")' \
               --replace-fail 'set(CMAKE_CXX_FLAGS "''${CMAKE_CXX_FLAGS} -ffunction-sections -fdata-sections -fvisibility=hidden -fvisibility-inlines-hidden -flto=full")' 'set(CMAKE_CXX_FLAGS "''${CMAKE_CXX_FLAGS} -ffunction-sections -fdata-sections -fvisibility=hidden -fvisibility-inlines-hidden")' \
-              --replace-fail 'set(CMAKE_SHARED_LINKER_FLAGS "''${CMAKE_SHARED_LINKER_FLAGS} -flto=full -Wl,--gc-sections -Wl,--icf=safe -Wl,-Bsymbolic")' 'set(CMAKE_SHARED_LINKER_FLAGS "''${CMAKE_SHARED_LINKER_FLAGS} -Wl,--gc-sections -Wl,-Bsymbolic")' \
-              --replace-fail 'include(AndroidNdkModules)
-    android_ndk_import_module_cpufeatures()' 'add_library(cpufeatures STATIC "''${ANDROID_NDK}/sources/android/cpufeatures/cpu-features.c")
-    target_include_directories(cpufeatures PUBLIC "''${ANDROID_NDK}/sources/android/cpufeatures")
-    set_target_properties(cpufeatures PROPERTIES POSITION_INDEPENDENT_CODE ON)'
-
-            substituteInPlace TMessagesProj/jni/td/CMakeLists.txt \
-              --replace-fail 'find_package(ZLIB)' 'set(ZLIB_FOUND 1)
-    set(ZLIB_LIBRARIES z)'
-
-            substituteInPlace TMessagesProj/jni/td/tdutils/CMakeLists.txt \
-              --replace-fail 'find_package(ZLIB)' 'set(ZLIB_FOUND 1)
-    set(ZLIB_LIBRARIES z)'
+              --replace-fail 'set(CMAKE_SHARED_LINKER_FLAGS "''${CMAKE_SHARED_LINKER_FLAGS} -flto=full -Wl,--gc-sections -Wl,--icf=safe -Wl,-Bsymbolic")' 'set(CMAKE_SHARED_LINKER_FLAGS "''${CMAKE_SHARED_LINKER_FLAGS} -Wl,--gc-sections -Wl,-Bsymbolic")'
 
             echo "APP_ID=14577864" >> gradle.properties
             echo "APP_HASH=54d3ae230fd8f985ce9adccf08fbd9d6" >> gradle.properties
@@ -190,7 +164,14 @@ buildGradlePackage {
             echo "cmake.dir=${cmake}" >> local.properties
             echo "ndk.dir=${androidSdk}/share/android-sdk/ndk/27.2.12479018" >> local.properties
             echo "android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2" >> gradle.properties
+            # The media3 modules are an included build: it reads its own gradle.properties,
+            # so the aapt2 override has to go there too.
+            echo "android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2" \
+              >> TMessagesProj_Modules/media/gradle.properties
 
+
+
+            # F-Droid signing config references release.keystore; regenerate for build, re-sign externally.
             rm -f TMessagesProj/config/release.keystore
             keytool -genkey -v \
               -keystore TMessagesProj/config/release.keystore \
@@ -214,6 +195,8 @@ buildGradlePackage {
                 --replace-quiet "\''${TOOLS_PREFIX}nm" "\''${LLVM_BIN}/llvm-nm"
             done
 
+
+            # boringssl runs 'go run err_data_generate.go' with vendored golang.org/x/{crypto,net}.
             mkdir -p TMessagesProj/jni/boringssl/vendor/golang.org/x/crypto
             mkdir -p TMessagesProj/jni/boringssl/vendor/golang.org/x/net
             cat > TMessagesProj/jni/boringssl/vendor/modules.txt << 'EOF'
@@ -264,6 +247,7 @@ buildGradlePackage {
   '';
 
   passthru = {
+    inherit novaCargoDeps tgrustCargoDeps;
     signScript = mkSignScript {
       name = "sign-forkgram-classic";
       apkPath = "${placeholder "out"}/forkgram-classic.apk";
@@ -272,20 +256,13 @@ buildGradlePackage {
     updateScript = writeShellScriptBin "update-forkgram-classic" ''
       set -euo pipefail
 
-      ${lib.getExe nix-update} --flake --src-only apk_forkgram-classic
-
-      tmp="$(mktemp -d)"
-      trap 'rm -rf "$tmp"' EXIT
-      src="$(nix eval --impure --raw .#apk_forkgram-classic.src)"
-      cp -R "$src"/. "$tmp"/
-      chmod -R u+w "$tmp"
-
-      nix develop .#apk_forkgram-classic -c bash -c '
-        cd "$1"
-        nix run github:tadfisher/gradle2nix/v2 -- --gradle-wrapper=8.14.4
-      ' bash "$tmp"
-
-      cp "$tmp/gradle.lock" app/apks/forkgram-classic/gradle.generated.lock
+      package_file="app/apks/forkgram-classic/package.nix"
+      package_attr=".#apk_forkgram-classic"
+      fake_hash="${lib.fakeHash}"
+      . "${../_shared/update-script-helpers.sh}"
+      ${lib.getExe nix-update} --flake --src-only "$@" apk_forkgram-classic
+      refresh_update_deps novaCargoDeps.vendorStaging tgrustCargoDeps.vendorStaging
+      refresh_gradle_lock ${gradle_9_9_2.version} app/apks/forkgram-classic/gradle.generated.lock
     '';
   };
 

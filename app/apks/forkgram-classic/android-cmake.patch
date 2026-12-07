@@ -1,0 +1,42 @@
+diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
+index 515e086..31030ba 100644
+--- a/TMessagesProj/jni/CMakeLists.txt
++++ b/TMessagesProj/jni/CMakeLists.txt
+@@ -343,5 +343,7 @@ target_link_libraries(${NATIVE_LIB}
+ #            c)
+ #endif()
+ 
+-include(AndroidNdkModules)
+-android_ndk_import_module_cpufeatures()
++add_library(cpufeatures STATIC "${ANDROID_NDK}/sources/android/cpufeatures/cpu-features.c")
++target_include_directories(cpufeatures PUBLIC "${ANDROID_NDK}/sources/android/cpufeatures")
++set_target_properties(cpufeatures PROPERTIES POSITION_INDEPENDENT_CODE ON)
++include_directories("${ANDROID_NDK}/sources/android/cpufeatures")
+diff --git a/TMessagesProj/jni/td/CMakeLists.txt b/TMessagesProj/jni/td/CMakeLists.txt
+index 09e194a..f9a0063 100644
+--- a/TMessagesProj/jni/td/CMakeLists.txt
++++ b/TMessagesProj/jni/td/CMakeLists.txt
+@@ -175,7 +175,8 @@ if (NOT OPENSSL_FOUND OR TD_GENERATE_SOURCE_FILES)
+ endif()
+ 
+ if (NOT ZLIB_FOUND)
+-  find_package(ZLIB)
++  set(ZLIB_FOUND 1)
++  set(ZLIB_LIBRARIES z)
+ endif()
+ if (NOT ZLIB_FOUND)
+   message(WARNING "Can't find zlib: stop building")
+diff --git a/TMessagesProj/jni/td/tdutils/CMakeLists.txt b/TMessagesProj/jni/td/tdutils/CMakeLists.txt
+index 5576fed..e3b0b03 100644
+--- a/TMessagesProj/jni/td/tdutils/CMakeLists.txt
++++ b/TMessagesProj/jni/td/tdutils/CMakeLists.txt
+@@ -11,7 +11,8 @@ if (NOT DEFINED CMAKE_INSTALL_LIBDIR)
+ endif()
+ 
+ if (NOT ZLIB_FOUND AND TDUTILS_USE_EXTERNAL_DEPENDENCIES)
+-  find_package(ZLIB)
++  set(ZLIB_FOUND 1)
++  set(ZLIB_LIBRARIES z)
+ endif()
+ if (ZLIB_FOUND)
+   set(TD_HAVE_ZLIB 1)
