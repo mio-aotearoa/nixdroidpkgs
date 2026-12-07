@@ -1,7 +1,7 @@
 {
   lib,
   jdk21_headless,
-  gradle_9_7_1,
+  gradle_9_9_2,
   stdenv,
   fetchFromGitHub,
   makeWrapper,
@@ -12,10 +12,9 @@
   multidexlib2-src,
 
   morphe-library-m2_1_4_0,
-  morphe-patcher-src_2_7_0,
+  morphe-patcher-src_2_8_2,
   writeShellScriptBin,
   nix-update,
-  jq,
 }:
 let
   androidSdk = androidSdkBuilder (s: [
@@ -27,7 +26,7 @@ let
     s.build-tools-35-0-0
   ]);
 
-  gradle = gradle_9_7_1;
+  gradle = gradle_9_9_2;
 
   # Keep in step with morphe-cli gradle/libs.versions.toml (arsclib pin).
   arsclib-src = fetchFromGitHub {
@@ -83,7 +82,7 @@ stdenv.mkDerivation (finalAttrs: {
     root="$PWD"
 
     # Copy dependency sources as writable sibling directories.
-    cp -a ${morphe-patcher-src_2_7_0} "$root/morphe-patcher"
+    cp -a ${morphe-patcher-src_2_8_2} "$root/morphe-patcher"
     chmod -R u+w "$root/morphe-patcher"
 
     cp -a ${arsclib-src} "$root/ARSCLib"
@@ -111,6 +110,9 @@ stdenv.mkDerivation (finalAttrs: {
     substituteInPlace "$sourceRoot/build.gradle.kts" --replace-fail "$gh_credentials" ""
     substituteInPlace "$sourceRoot/build.gradle.kts" --replace-fail '    mavenLocal()' ""
     substituteInPlace "$root/morphe-patcher/build.gradle.kts" --replace-fail '    mavenLocal()' ""
+    # Keep AboutLibraries from querying GitHub during dependency capture.
+    substituteInPlace "$sourceRoot/build.gradle.kts" \
+      --replace-fail 'aboutLibraries {' $'aboutLibraries {\n    offlineMode.set(true)'
 
     # ---- Remove morphe-library from composite builds (use pre-built m2 instead) ----
     # Older morphe-cli versions included morphe-library as a composite build, but the
@@ -193,8 +195,6 @@ stdenv.mkDerivation (finalAttrs: {
       ${lib.getExe nix-update} --flake --src-only --version-regex='^v?([0-9]+\.[0-9]+\.[0-9]+)$' morphe-cli
       system="$(nix eval --impure --raw --expr builtins.currentSystem)"
       "$(nix build ".#packages.$system.morphe-cli.mitmCache.updateScript" --no-link --print-out-paths)"
-      ${lib.getExe jq} 'del(."https:/"?."api.github")' app/by-name/morphe-cli/morphe-cli_deps.json > app/by-name/morphe-cli/morphe-cli_deps.json.tmp
-      mv app/by-name/morphe-cli/morphe-cli_deps.json.tmp app/by-name/morphe-cli/morphe-cli_deps.json
     '';
   };
 })

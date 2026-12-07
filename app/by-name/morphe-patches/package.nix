@@ -2,18 +2,18 @@
   lib,
   stdenv,
   fetchFromGitHub,
-  gradle_9_7_1,
+  gradle_9_9_2,
   jdk17_headless,
   jdk21_headless,
   androidSdkBuilder,
   writableTmpDirAsHomeHook,
-  morphe-patches-gradle-plugin_2_0_0,
+  morphe-patches-gradle-plugin_2_1_2,
   morphe-library-m2_1_4_0,
-  morphe-patches-library-m2_2_3_0,
+  morphe-patches-library-m2_2_3_3,
   quackjs-java-m2_0_1_4,
   apktool-src,
   multidexlib2-src,
-  morphe-patcher-src_2_5_0,
+  morphe-patcher-src_2_8_2,
   writeShellScriptBin,
   nix-update,
 }:
@@ -28,17 +28,16 @@ let
     s.build-tools-37-0-0
     s.platforms-android-36
     s.build-tools-34-0-0
-    s.build-tools-35-0-0
     s.build-tools-36-0-0
   ]);
 
-  gradle = gradle_9_7_1;
+  gradle = gradle_9_9_2;
 
   arsclib-src = fetchFromGitHub {
     owner = "MorpheApp";
     repo = "ARSCLib";
-    rev = "50418a07a8";
-    hash = "sha256-HUwbRUeicslsO20xPWH9nqYSG9V2gATuWZtp4DQkUAs=";
+    rev = "e016e76dcc";
+    hash = "sha256-QpE2xHU7OTapiyukmouymKQfe4W7KBExlnuZ5o1PP18=";
   };
 
 in
@@ -77,15 +76,15 @@ stdenv.mkDerivation (finalAttrs: {
     ANDROID_HOME = "${androidSdk}/share/android-sdk";
     ANDROID_SDK_ROOT = "${androidSdk}/share/android-sdk";
     ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = "${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2";
-    MORPHE_PLUGIN_M2 = "${morphe-patches-gradle-plugin_2_0_0}";
+    MORPHE_PLUGIN_M2 = "${morphe-patches-gradle-plugin_2_1_2}";
     MORPHE_LIBRARY_M2 = "${morphe-library-m2_1_4_0}";
-    MORPHE_PATCHES_LIBRARY_M2 = "${morphe-patches-library-m2_2_3_0}";
+    MORPHE_PATCHES_LIBRARY_M2 = "${morphe-patches-library-m2_2_3_3}";
     QUACKJS_M2 = "${quackjs-java-m2_0_1_4}";
   };
 
   postUnpack = ''
     root="$PWD"
-    cp -a ${morphe-patcher-src_2_5_0} "$root/morphe-patcher"
+    cp -a ${morphe-patcher-src_2_8_2} "$root/morphe-patcher"
     chmod -R u+w "$root/morphe-patcher"
     cp -a ${arsclib-src} "$root/ARSCLib"
     chmod -R u+w "$root/ARSCLib"
@@ -100,14 +99,6 @@ stdenv.mkDerivation (finalAttrs: {
     patch -d "$sourceRoot" -p0 < ${./morphe-patches-settings.patch}
     substituteInPlace "$sourceRoot/settings.gradle.kts" \
       --replace-fail '    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"' ""
-    # Pin the patches Gradle plugin to the version packaged in this repo. Upstream
-    # bumps it frequently, so handle the versions we know about explicitly.
-    for plugin_version in 2.1.1 2.1.2; do
-      if grep -q "id(\"app.morphe.patches\") version \"$plugin_version\"" "$sourceRoot/settings.gradle.kts"; then
-        substituteInPlace "$sourceRoot/settings.gradle.kts" \
-          --replace-fail "id(\"app.morphe.patches\") version \"$plugin_version\"" 'id("app.morphe.patches") version "2.0.0"'
-      fi
-    done
     patch -d "$sourceRoot" -p1 < ${./morphe-patches-version-name-suffix-compatible.patch}
     patch -d "$sourceRoot" -p1 < ${./morphe-patches-flip-video.patch}
 

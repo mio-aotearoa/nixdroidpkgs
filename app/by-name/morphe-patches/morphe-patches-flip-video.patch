@@ -27,19 +27,19 @@ index 0000000..053f0fd
 +    }
 +}
 diff --git a/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java b/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java
-index 6f307b9..d39f16b 100644
+index 4a320eb..09bd9b3 100644
 --- a/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java
 +++ b/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java
-@@ -286,6 +286,9 @@ public class Settings extends SharedYouTubeSettings {
-     public static final BooleanSetting SANITIZE_VIDEO_SUBTITLE = new BooleanSetting("morphe_sanitize_video_subtitle", FALSE);
+@@ -764,6 +764,9 @@ public class Settings extends SharedYouTubeSettings {
+     public static final BooleanSetting NICONICO_COMMENTS_TIMED_COMMENTS_WITH_REPLAY = new BooleanSetting("morphe_niconico_comments_timed_comments_with_replay", FALSE, parentsAll(NICONICO_COMMENTS, NICONICO_COMMENTS_TIMED_COMMENTS));
  
-     // Overlay buttons
+     // Overlay buttons (Player)
 +    public static final BooleanSetting FLIP_VIDEO_BUTTON = new BooleanSetting("morphe_flip_video_button", TRUE, true);
 +    public static final BooleanSetting FLIP_VIDEO_BUTTON_FULLSCREEN_ONLY = new BooleanSetting("morphe_flip_video_button_fullscreen_only", FALSE, parent(FLIP_VIDEO_BUTTON));
 +    public static final BooleanSetting FLIP_VIDEO_REMEMBER = new BooleanSetting("morphe_flip_video_remember", FALSE, parent(FLIP_VIDEO_BUTTON));
      public static final BooleanSetting FULLSCREEN_VIDEO_SCALE_BUTTON = new BooleanSetting("morphe_fullscreen_video_scale_button", FALSE, true);
      public static final BooleanSetting FULLSCREEN_VIDEO_SCALE_BUTTON_FULLSCREEN_ONLY = new BooleanSetting("morphe_fullscreen_video_scale_button_fullscreen_only", FALSE, parent(FULLSCREEN_VIDEO_SCALE_BUTTON));
-     public static final BooleanSetting COPY_VIDEO_LINK_BUTTON = new BooleanSetting("morphe_copy_video_link_button", FALSE, true);
+     public static final BooleanSetting FULLSCREEN_VIDEO_ALIGNMENT_BUTTON = new BooleanSetting("morphe_fullscreen_video_alignment_button", FALSE, true);
 diff --git a/extensions/youtube/src/main/java/app/morphe/extension/youtube/videoplayer/FlipVideoButton.java b/extensions/youtube/src/main/java/app/morphe/extension/youtube/videoplayer/FlipVideoButton.java
 new file mode 100644
 index 0000000..0ed8859
@@ -575,7 +575,7 @@ index 0000000..0ed8859
 +}
 diff --git a/patches/src/main/kotlin/app/morphe/patches/youtube/layout/player/buttons/FlipVideoButtonPatch.kt b/patches/src/main/kotlin/app/morphe/patches/youtube/layout/player/buttons/FlipVideoButtonPatch.kt
 new file mode 100644
-index 0000000..8ddaab3
+index 0000000..4d72ba6
 --- /dev/null
 +++ b/patches/src/main/kotlin/app/morphe/patches/youtube/layout/player/buttons/FlipVideoButtonPatch.kt
 @@ -0,0 +1,87 @@
@@ -589,6 +589,7 @@ index 0000000..8ddaab3
 +
 +import app.morphe.patcher.patch.bytecodePatch
 +import app.morphe.patcher.patch.resourcePatch
++import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 +import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
 +import app.morphe.patches.shared.misc.settings.preference.noTitleUnsortedPreferenceCategory
 +import app.morphe.patches.youtube.layout.buttons.overlay.addPlayerOverlayPreferences
@@ -603,7 +604,6 @@ index 0000000..8ddaab3
 +import app.morphe.patches.youtube.shared.Constants.COMPATIBILITY_YOUTUBE
 +import app.morphe.patches.youtube.shared.hookVideoStarted
 +import app.morphe.patches.youtube.shared.startVideoInformerPatch
-+import app.morphe.util.addInstructionsAtControlFlowLabel
 +
 +private const val EXTENSION_BUTTON =
 +    "Lapp/morphe/extension/youtube/videoplayer/FlipVideoButton;"
@@ -667,10 +667,10 @@ index 0000000..8ddaab3
 +    }
 +}
 diff --git a/patches/src/main/resources/addresources/values/youtube/strings.xml b/patches/src/main/resources/addresources/values/youtube/strings.xml
-index d64eb6c..fb31c6b 100644
+index fbdd8b4..6fa6165 100644
 --- a/patches/src/main/resources/addresources/values/youtube/strings.xml
 +++ b/patches/src/main/resources/addresources/values/youtube/strings.xml
-@@ -1076,6 +1076,16 @@ Settings → Playback (or Autoplay) → Autoplay next video"</string>
+@@ -1548,6 +1548,16 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
      <!-- layout.player.buttons.muteVideoButtonPatch -->
      <string name="morphe_mute_video_button_title">Show Mute button</string>
  
@@ -684,9 +684,9 @@ index d64eb6c..fb31c6b 100644
 +    <string name="morphe_flip_video_toast_on">Video flipped horizontally</string>
 +    <string name="morphe_flip_video_toast_off">Video restored to normal</string>
 +
-     <!-- layout.player.overlay.customPlayerOverlayOpacityPatch -->
-     <string name="morphe_player_overlay_opacity_title">Player overlay opacity</string>
-     <string name="morphe_player_overlay_opacity_summary">Adjust the transparency level (0 is transparent, 100 is opaque)</string>
+     <!-- layout.player.fullscreen.disableFullscreenGesturesPatch -->
+     <string name="morphe_disable_fullscreen_dragged_down_gesture_title">Disable landscape swipe-down gesture</string>
+     <string name="morphe_disable_fullscreen_gestures_title">Fullscreen gestures</string>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off.xml
 new file mode 100644
 index 0000000..1111111
