@@ -1,19 +1,17 @@
-diff -ruN a/res/values/arrays_gos_komodo_high_emission_frequency.xml b/res/values/arrays_gos_komodo_high_emission_frequency.xml
---- a/res/values/arrays_gos_komodo_high_emission_frequency.xml	1970-01-01 10:00:00.000000000 +1000
-+++ b/res/values/arrays_gos_komodo_high_emission_frequency.xml	2026-11-08 22:44:49.432608253 +1100
-@@ -0,0 +1,26 @@
+diff --git a/res/values/arrays_gos_komodo_high_emission_frequency.xml b/res/values/arrays_gos_komodo_high_emission_frequency.xml
+new file mode 100644
+index 0000000..ccfff19
+--- /dev/null
++++ b/res/values/arrays_gos_komodo_high_emission_frequency.xml
+@@ -0,0 +1,18 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string-array name="komodo_high_emission_frequency_entries">
 +        <item>Off (stock; default each boot)</item>
 +        <item>Mode 0 (brightness compensation only)</item>
-+        <item>Mode 1 (1-byte 0x03, locked, compensated)</item>
-+        <item>Mode 2 (1-byte 0x07, locked, compensated)</item>
-+        <item>Mode 3 (4-byte 0x21 only, 0x01,43,43,03)</item>
-+        <item>Mode 4 (4-byte 0x21 locked, 0x07,43,43,03)</item>
-+        <item>Mode 5 (1-byte 0x07, no compensation)</item>
-+        <item>Mode 6 (1-byte 0x00, locked, compensated)</item>
-+        <item>Mode 7 (both writes, 0x01,43,43,03)</item>
++        <item>Mode 1 (native byte, stock sequence)</item>
++        <item>Mode 2 (native byte, experimental wrapper)</item>
++        <item>Mode 3 (0x03/0x83, stock sequence)</item>
 +    </string-array>
 +
 +    <string-array name="komodo_high_emission_frequency_values">
@@ -22,10 +20,6 @@ diff -ruN a/res/values/arrays_gos_komodo_high_emission_frequency.xml b/res/value
 +        <item>one</item>
 +        <item>two</item>
 +        <item>three</item>
-+        <item>four</item>
-+        <item>five</item>
-+        <item>six</item>
-+        <item>seven</item>
 +    </string-array>
 +</resources>
 diff -ruN a/res/values/strings_gos_komodo_high_emission_frequency.xml b/res/values/strings_gos_komodo_high_emission_frequency.xml
