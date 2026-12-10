@@ -37,7 +37,8 @@ let
 
   gradle = gradle_9_3_1;
 
-  # The upstream allowlist filename follows the APK version.
+  # Upstream derives the allowlist filename from versionName; it is kept in sync
+  # with the APK version, and updateScript refreshes upstreamAllowlist's hash.
   allowlistVersion = lib.replaceStrings [ "." ] [ "_" ] version;
 
   upstreamAllowlist = fetchurl {
