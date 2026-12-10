@@ -13,7 +13,7 @@
   nix-update,
 }:
 let
-  version = "0.1.7";
+  version = "0.1.9";
 
   # Upstream ships QEMU engines, Turnip, and the Apple-setup helper VM outside git
   # (pull-libs.sh / pull-libs26.sh / pull-setup.sh). Reuse the matching release APK
@@ -21,7 +21,7 @@ let
   # updateScript refreshes this hash via passthru.updateDeps after nix-update.
   prebuiltsApk = fetchurl {
     url = "https://github.com/alpersamur3/asoft-ios-android/releases/download/v${version}/ASoftware-iOS-Android-${version}.apk";
-    hash = "sha256-Vh3Sj3uUPkWm87X9kk/aoxNVwSoKhotJHmN2c2TjjqQ=";
+    hash = "sha256-y+rQeJcGmV1UNoxSy54UO+DFYbx2eYxo+oRyGAATrmY=";
   };
 
   androidSdk = androidSdkBuilder (s: [
@@ -49,7 +49,7 @@ let
       owner = "alpersamur3";
       repo = "asoft-ios-android";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-0oQJNn3IIyCPs7pIkBC38hw2WsMA9inJga5dkoLmNEw=";
+      hash = "sha256-/qYoBc3fD2iC6Yg7jzzzNDXfx86Scz0yFbOXEwY3mKc=";
     };
 
     gradleBuildTask = ":app:assembleRelease";
@@ -115,7 +115,7 @@ let
         name="$(basename "$f")"
         case "$name" in
           # Built here via CMake / Conscrypt AAR — do not keep release copies.
-          libgpucheck.so|librender.so|libunpack.so|libconscrypt_jni.so) ;;
+          libgpucheck.so|librender.so|libunpack.so|libxhscreen.so|libconscrypt_jni.so) ;;
           libqemu26.so|lib_libvulkan.so.so|lib_libvulkan_freedreno.so.so)
             mv "$f" "$jni26/"
             ;;

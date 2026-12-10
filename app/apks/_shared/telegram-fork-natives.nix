@@ -20,6 +20,7 @@
   cargoHashes,
   # Forkgram 13.4.4.0's media3 widgets build lib-effect-ndk with NDK 28.2.
   withNdk28 ? false,
+  withTwidgetRust ? false,
   # build_opus.sh downloads opus's DRED/dnn model archive; prefetch it here so
   # the build stays offline.
   opusModelTarball ? null,
@@ -252,6 +253,7 @@ let
           --keep-global-symbol='tinyasr_*' \
           --keep-global-symbol='tinylid_*' \
           --keep-global-symbol='mt_*' \
+          --keep-global-symbol='twc_*' \
           --keep-global-symbol='uniffi_*' \
           --keep-global-symbol='UNIFFI_*' \
           --keep-global-symbol='ffi_wallet_*' \
@@ -292,10 +294,16 @@ let
   # widgets (jni/twidget), from the nova-safe checkout in the source tree.
   # Adapted from TMessagesProj/jni/prebuild/build_nova.sh (GPL-2.0,
   # https://github.com/forkgram/TelegramAndroid/blob/13.4.4.0/TMessagesProj/jni/prebuild/build_nova.sh).
+  # Since 13.4.7.0 the widget archive incorporates Nova.
+  # Forkgram build_twidget_rust.sh (GPL-2.0):
+  # https://github.com/forkgram/TelegramAndroid/blob/13.4.7.0/TMessagesProj/jni/prebuild/build_twidget_rust.sh
+  widgetCargoRoot =
+    if withTwidgetRust then "TMessagesProj/jni/twidget/rust" else "TMessagesProj/jni/twidget/nova";
+  widgetArchive = if withTwidgetRust then "libtwidget_rust.a" else "libnova_embed_ffi.a";
   novaCargoDeps = rustPlatform.fetchCargoVendor {
     pname = "forkgram-nova";
     inherit version src;
-    cargoRoot = "TMessagesProj/jni/twidget/nova";
+    cargoRoot = widgetCargoRoot;
     hash = cargoHashes.nova;
   };
 
@@ -316,7 +324,7 @@ let
       pname = "forkgram-nova-${abi}";
       inherit version src;
 
-      sourceRoot = "${src.name}/TMessagesProj/jni/twidget/nova";
+      sourceRoot = "${src.name}/${widgetCargoRoot}";
       cargoDeps = novaCargoDeps;
       CARGO_BUILD_TARGET = rustTarget;
       doCheck = false;
@@ -338,7 +346,7 @@ let
 
         # `cargo rustc --crate-type staticlib`, as build_nova.sh: the crate is
         # also an rlib, and only this form applies the profile's fat LTO.
-        cargo rustc --package nova_embed_ffi --lib --locked --offline \
+        cargo rustc ${if withTwidgetRust then "" else "--package nova_embed_ffi"} --lib --locked --offline \
           --profile release --target ${rustTarget} --crate-type staticlib
 
         runHook postBuild
@@ -346,8 +354,8 @@ let
 
       installPhase = ''
         runHook preInstall
-        install -Dm644 target/${rustTarget}/release/libnova_embed_ffi.a \
-          "$out/${abi}/libnova_embed_ffi.a"
+        install -Dm644 target/${rustTarget}/release/${widgetArchive} \
+          "$out/${abi}/${widgetArchive}"
         runHook postInstall
       '';
     };
@@ -395,9 +403,17 @@ let
     source "$(dirname "$0")/common.sh"
     install -Dm644 ${tgrustArm64}/arm64-v8a/libtgrust.a "$LIB_DIR/arm64-v8a/libtgrust.a"
     install -Dm644 ${tgrustArmv7}/armeabi-v7a/libtgrust.a "$LIB_DIR/armeabi-v7a/libtgrust.a"
-    install -Dm644 ${novaArm64}/arm64-v8a/libnova_embed_ffi.a "$LIB_DIR/arm64-v8a/libnova_embed_ffi.a"
-    install -Dm644 ${novaArmv7}/armeabi-v7a/libnova_embed_ffi.a "$LIB_DIR/armeabi-v7a/libnova_embed_ffi.a"
+    install -Dm644 ${novaArm64}/arm64-v8a/${widgetArchive} "$LIB_DIR/arm64-v8a/${widgetArchive}"
+    install -Dm644 ${novaArmv7}/armeabi-v7a/${widgetArchive} "$LIB_DIR/armeabi-v7a/${widgetArchive}"
     cp -r "$SCRIPT_DIR/saved_include/." "$INCLUDE_DIR/"
+    ${
+      if withTwidgetRust then
+        ''
+          install -Dm644 "$SCRIPT_DIR/../twidget/rust/include/twidget_rust.h" "$INCLUDE_DIR/twidget_rust/twidget_rust.h"
+        ''
+      else
+        ""
+    }
     EOF
     chmod +x "$prebuild/install_tgrust.sh"
   '';

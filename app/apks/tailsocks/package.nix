@@ -39,28 +39,28 @@ let
 
   gradle = gradle_9_2_1;
 
-  version = "6.7.0";
+  version = "6.8.5";
   src = fetchFromGitHub {
     owner = "bropines";
     repo = "tailsocks";
     name = "tailsocks-${version}-source";
     tag = "v${version}";
-    hash = "sha256-JLiHpNcZ8cvQ9p3KkLxbrWMaK5I/l/ecHGv0LZyEYxo=";
+    hash = "sha256-J2IOE8I15jZVQIguJVmj0qJpVOni71YoUYiLuyxjJw0=";
   };
 
-  tailscaleVersion = "1.104.5";
-  # git rev-parse v1.104.5^{}
-  tailscaleCommit = "73a48057aaf5f60e4f770b398e9b7af576b01dbe";
-  # git rev-parse v6.7.0^{}
-  appCommit = "ca1314926a94efe8c50f8929dfca4b1dff5352df";
-  # TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d_%H%M%S v6.7.0^{}
-  appCommitTime = "20261203_034335";
+  tailscaleVersion = "1.106.4";
+  # Gitlink at appctr/tailscale_src in the app release.
+  tailscaleCommit = "4ac5eab98642f670321be5e9e46dfb0dcba6b18f";
+  # git rev-parse v6.8.5^{}
+  appCommit = "9cb50dbdaace47eb53bc29c9212b6690adfe7095";
+  # TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d_%H%M%S v6.8.5^{}
+  appCommitTime = "20261208_160548";
 
   tailscaleSrc = fetchFromGitHub {
-    owner = "tailscale";
-    repo = "tailscale";
-    tag = "v${tailscaleVersion}";
-    hash = "sha256-aq4pBe75wNRFDEa3kSDa/pBLsZws5mOUOjHDUycpmXM=";
+    owner = "bropines";
+    repo = "tailsocks-core";
+    rev = tailscaleCommit;
+    hash = "sha256-A1FJDRintThYBuYZ84g7g1ckdk3IeCuexDkxp4l7MWA=";
   };
 
   hevSocks5Tunnel = fetchFromGitHub {
@@ -71,17 +71,10 @@ let
     hash = "sha256-eLErBWUseEJ+zvsNPtMU6tFo7GtzT3owPaAMIHzlIFc=";
   };
 
-  # Patches use paths orig/... and tailscale_src/... ; -p1 makes both apply
-  # inside the unpacked Tailscale tree, matching appctr/build.sh.
   prepareTailscale = ''
-    rm -rf appctr/tailscale_src
+    rmdir appctr/tailscale_src
     cp -R ${tailscaleSrc} appctr/tailscale_src
     chmod -R u+w appctr/tailscale_src
-    for p in appctr/patches/*.patch; do
-      patch -p1 --batch --forward -F0 -d appctr/tailscale_src < "$p"
-    done
-    echo "v${tailscaleVersion}" > appctr/tailscale_src/.build_version
-    echo "${tailscaleCommit}" > appctr/tailscale_src/.commit
   '';
 
   goModCache = stdenvNoCC.mkDerivation {
@@ -98,7 +91,7 @@ let
 
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
-    outputHash = "sha256-wda/pD25IPQ0pPfIbEzJOEGkVpb65Sk9qHozhpkHgz8=";
+    outputHash = "sha256-lftrrVhvDwSINBCQlVlikGB5SVwpKCwedUBWW62a/To=";
 
     dontConfigure = true;
     dontFixup = true;
@@ -121,12 +114,7 @@ let
       cd source
       ${prepareTailscale}
 
-      anet_version=$(awk '$1 == "github.com/wlynxg/anet" { print $2; exit }' appctr/go.mod)
-      (
-        cd appctr/tailscale_src
-        go get "github.com/wlynxg/anet@$anet_version"
-        go mod tidy
-      )
+      (cd appctr/tailscale_src && go mod download)
 
       # Go 1.27 rejects x/mobile's godebug gotypesalias=0. Replace it with a
       # stripped tree before the appctr module graph loads that go.mod.
@@ -146,9 +134,6 @@ let
       )
       (cd "$TMPDIR/x-mobile" && go mod download)
 
-      cp appctr/tailscale_src/go.mod "$TMPDIR/tailscale.go.mod"
-      cp appctr/tailscale_src/go.sum "$TMPDIR/tailscale.go.sum"
-
       runHook postBuild
     '';
 
@@ -159,10 +144,6 @@ let
       mkdir -p "$out"
       mv "$TMPDIR/go-mod-cache" "$out/cache"
       mv "$TMPDIR/x-mobile" "$out/x-mobile"
-      # go get/tidy added anet for the Android patches. The offline build
-      # starts from upstream sources, so keep the settled module files.
-      mv "$TMPDIR/tailscale.go.mod" "$out/tailscale.go.mod"
-      mv "$TMPDIR/tailscale.go.sum" "$out/tailscale.go.sum"
       runHook postInstall
     '';
   };
@@ -209,8 +190,6 @@ let
       chmod -R u+w source
       cd source
       ${prepareTailscale}
-      cp ${goModCache}/tailscale.go.mod appctr/tailscale_src/go.mod
-      cp ${goModCache}/tailscale.go.sum appctr/tailscale_src/go.sum
 
       cp -R ${goModCache}/x-mobile x-mobile
       chmod -R u+w x-mobile
@@ -229,7 +208,7 @@ let
       ts_commit="${tailscaleCommit}"
       app_commit="${appCommit}"
       version_ldflags="-X tailscale.com/version.shortStamp=${tailscaleVersion} -X tailscale.com/version.longStamp=${tailscaleVersion}-t''${ts_commit:0:9}-g''${app_commit:0:9} -X tailscale.com/version.gitCommitStamp=$ts_commit -X tailscale.com/version.extraGitCommitStamp=$app_commit"
-      tags="ts_omit_systray,ts_omit_kube,ts_omit_aws,ts_omit_bird,ts_omit_qrcodes,ts_omit_desktop_sessions,ts_omit_dbus,ts_omit_networkmanager,ts_omit_resolved,ts_omit_sdnotify,ts_omit_tpm,ts_omit_logtail,ts_omit_synology,ts_omit_syspolicy,ts_omit_ssh,ts_omit_iptables,ts_omit_tap,ts_omit_linuxdnsfight,ts_omit_captiveportal,ts_omit_completion,ts_omit_completion_scripts,ts_omit_oauthkey,ts_omit_syslog,ts_omit_clientupdate,ts_omit_portlist,ts_omit_capture,ts_omit_debugportmapper,ts_omit_wakeonlan,ts_omit_serviceclientprefs,ts_omit_androidbin,ts_omit_androiddns,ts_omit_connreject"
+      tags="ts_omit_systray,ts_omit_kube,ts_omit_aws,ts_omit_bird,ts_omit_qrcodes,ts_omit_desktop_sessions,ts_omit_dbus,ts_omit_networkmanager,ts_omit_resolved,ts_omit_sdnotify,ts_omit_tpm,ts_omit_logtail,ts_omit_synology,ts_omit_syspolicy,ts_omit_iptables,ts_omit_tap,ts_omit_linuxdnsfight,ts_omit_captiveportal,ts_omit_completion,ts_omit_completion_scripts,ts_omit_oauthkey,ts_omit_syslog,ts_omit_clientupdate,ts_omit_portlist,ts_omit_capture,ts_omit_debugportmapper,ts_omit_wakeonlan,ts_omit_serviceclientprefs,ts_omit_androidbin,ts_omit_androiddns,ts_omit_connreject"
 
       abi_goarch() { case $1 in armeabi-v7a) echo arm;; arm64-v8a) echo arm64;; x86) echo 386;; x86_64) echo amd64;; esac; }
       abi_clang() { case $1 in armeabi-v7a) echo armv7a-linux-androideabi21;; arm64-v8a) echo aarch64-linux-android21;; x86) echo i686-linux-android21;; x86_64) echo x86_64-linux-android21;; esac; }
@@ -364,7 +343,6 @@ let
         replace_literal "# git rev-parse v$old_version^{}" "# git rev-parse v$new_version^{}"
         replace_literal "# TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d_%H%M%S v$old_version^{}" \
           "# TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d_%H%M%S v$new_version^{}"
-        src="$(nix build .#apk_tailsocks.src --no-link --print-out-paths)"
 
         tag_checkout="$(mktemp -d)"
         trap 'rm -rf "$tag_checkout"' EXIT
@@ -385,27 +363,17 @@ let
           replace_literal "appCommitTime = \"$old_commit_time\";" "appCommitTime = \"$app_commit_time\";"
         fi
 
-        # Keep the Tailscale pin in sync with upstream's TAILSCALE_VERSION.
-        ts_tag="$(tr -d ' \n\r' < "$src/appctr/TAILSCALE_VERSION")"
-        ts_version="''${ts_tag#v}"
-        old_ts_version="$(sed -n 's/^[[:space:]]*tailscaleVersion = "\([^"]*\)";/\1/p' "$package_file" | head -n 1)"
-        if [[ -n "$ts_version" && "$ts_version" != "$old_ts_version" ]]; then
-          replace_literal "tailscaleVersion = \"$old_ts_version\";" "tailscaleVersion = \"$ts_version\";"
-          ${lib.getExe git} -C "$tag_checkout" fetch -q --depth=1 \
-            https://github.com/tailscale/tailscale.git "refs/tags/$ts_tag"
-          ts_commit="$(${lib.getExe git} -C "$tag_checkout" rev-parse 'FETCH_HEAD^{commit}')"
-          old_ts_commit="$(sed -n 's/^[[:space:]]*tailscaleCommit = "\([^"]*\)";/\1/p' "$package_file" | head -n 1)"
-          replace_literal "tailscaleCommit = \"$old_ts_commit\";" "tailscaleCommit = \"$ts_commit\";"
-          old_ts_hash="$(nix eval --impure --raw .#apk_tailsocks.tailscaleSrc.outputHash)"
-          replace_literal "$old_ts_hash" "$fake_hash"
-          if ts_log="$(nix build .#apk_tailsocks.tailscaleSrc --no-link 2>&1)"; then
-            replace_literal "$fake_hash" "$old_ts_hash"
-          else
-            new_ts_hash="$(sed -n 's/^ *got: *//p' <<<"$ts_log" | head -n 1)"
-            [[ -n "$new_ts_hash" ]] || { echo "$ts_log" >&2; exit 1; }
-            replace_literal "$fake_hash" "$new_ts_hash"
-          fi
-        fi
+        # Match the core gitlink in the app release.
+        ts_commit="$("${lib.getExe git}" -C "$tag_checkout" ls-tree "$app_commit" appctr/tailscale_src | awk '$2 == "commit" { print $3 }')"
+        test -n "$ts_commit"
+        old_ts_commit="$(sed -n 's/^[[:space:]]*tailscaleCommit = "\([^"]*\)";/\1/p' "$package_file")"
+        replace_literal "$old_ts_commit" "$ts_commit"
+        refresh_fod_hash tailscaleSrc
+        core_src="$(nix build "$package_attr.tailscaleSrc" --no-link --print-out-paths)"
+        ts_version="$(tr -d '[:space:]' < "$core_src/VERSION.txt")"
+        test -n "$ts_version"
+        old_ts_version="$(sed -n 's/^[[:space:]]*tailscaleVersion = "\([^"]*\)";/\1/p' "$package_file")"
+        replace_literal "tailscaleVersion = \"$old_ts_version\";" "tailscaleVersion = \"$ts_version\";"
 
         refresh_update_deps goModCache
 
@@ -454,17 +422,18 @@ let
         replace_in_file "$gradle_kts" \
           '    compileSdk = 37' \
           '    compileSdk = 37; buildToolsVersion = "36.0.0"'
+        repo_root="$PWD"
         nix develop .#apk_tailsocks -c bash -ec '
           cd "$1"
-          nix run github:tadfisher/gradle2nix/v2 -- \
+          nix run "$3#gradle2nix" -- \
             --gradle-wrapper="$2" \
             --lock-file=gradle-base.lock \
             -- -PallowUnsignedRelease
-          nix run github:tadfisher/gradle2nix/v2 -- \
+          nix run "$3#gradle2nix" -- \
             --gradle-wrapper="$2" \
             --lock-file=gradle-release.lock --task=:app:assembleRelease \
             -- -PallowUnsignedRelease
-        ' bash "$lock_tmp" ${gradle.version}
+        ' bash "$lock_tmp" ${gradle.version} "$repo_root"
         ${lib.getExe jq} -sS '.[0] * .[1]' "$lock_tmp/gradle-base.lock" "$lock_tmp/gradle-release.lock" > "$lock_tmp/gradle.lock"
         mv "$lock_tmp/gradle.lock" app/apks/tailsocks/gradle.lock
       '';

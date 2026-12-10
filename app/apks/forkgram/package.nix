@@ -33,14 +33,14 @@
 }:
 
 let
-  version = "13.4.5.0";
+  version = "13.4.7.0";
 
   src = fetchFromGitHub {
     owner = "forkgram";
     repo = "TelegramAndroid";
     name = "forkgram-${version}-source";
     tag = version;
-    hash = "sha256-wOiGznJPnTm0bQofbchV3u7wPkJDEtdiZ6sgvNo/YgI=";
+    hash = "sha256-giWRRUVv6tQdE6StY30tkQmeasSZWqHkaCL95oT3/Qk=";
     fetchSubmodules = true;
   };
 
@@ -64,10 +64,11 @@ let
       {
         inherit version src opusModelTarball;
         cargoHashes = {
-          nova = "sha256-4M9VRE0rxInmqgaYHv1/YjXoyMyRkUuWULIh/HnVCPM=";
-          tgrust = "sha256-dBHb2ndSBs3q0up2Ge8Jm0sNcIXL/Db+ErLlKAEjznQ=";
+          nova = "sha256-QnuoO5sI268BTvsJO6P/obzTuLRPEVzuf6sV/Io2uns=";
+          tgrust = "sha256-X/3/iYfsQniaoaVEATbwSXtbYXGX6nCLipD13cEHPYg=";
         };
         withNdk28 = true;
+        withTwidgetRust = true;
       };
 
   inherit (natives)
@@ -121,7 +122,7 @@ buildGradlePackage {
   ];
 
   patches = [
-    ../_shared/telegram-use-prebuilt-rust-bundle.patch
+    ./use-prebuilt-rust-bundle.patch
     # TODO: consider https://github.com/DrKLO/Telegram/pull/1854
     ./0001-Killergram.patch
     # NOTE: The max account patch renders the application unusable.

@@ -4,7 +4,7 @@
   buildGradlePackage,
   lib,
   androidSdkBuilder,
-  gradle_9_2_1,
+  gradle_9_3_1,
   jdk21_headless,
   runCommand,
   fetchurl,
@@ -17,35 +17,34 @@
   writeShellScriptBin,
 }:
 let
-  version = "1.0.23";
+  version = "1.0.24";
 
   src = fetchFromGitHub {
     owner = "google-ai-edge";
     repo = "gallery";
     tag = version;
-    hash = "sha256-My30b1FIArWHOX3zU3DeU365xlcGq8Pb7bV9J3M3vuY=";
+    hash = "sha256-Ef2d0K2EKTQL2eBJRNXOPcuLgOtkeReV8M2iNR0blfw=";
   };
 
   androidSdk = androidSdkBuilder (s: [
     s.cmdline-tools-latest
     s.platform-tools
     s.platforms-android-35
-    s.platforms-android-37-0
-    s.build-tools-35-0-0
+    s.platforms-android-37-1
     s.build-tools-36-0-0
     s.build-tools-37-0-0
   ]);
 
-  gradle = gradle_9_2_1;
+  gradle = gradle_9_3_1;
 
-  # kept in sync with versionName in upstream source code. remember to set upstreamAllowlist's hash to empty to get new hash when bumping version.
+  # The upstream allowlist filename follows the APK version.
   allowlistVersion = lib.replaceStrings [ "." ] [ "_" ] version;
 
   upstreamAllowlist = fetchurl {
     # https://github.com/google-ai-edge/gallery/blob/ff16cf71ca75dcf83072bd69546051d10c85039f/Android/src/app/src/main/java/com/google/ai/edge/gallery/ui/modelmanager/ModelManagerViewModel.kt#L86
     # https://github.com/google-ai-edge/gallery/tree/main/model_allowlists
     url = "https://raw.githubusercontent.com/google-ai-edge/gallery/refs/heads/main/model_allowlists/${allowlistVersion}.json";
-    hash = "sha256-bMGjCFq2QecCNm+H/V0ACMd41FIOyQAzxX2Q6P0HwBM=";
+    hash = "sha256-7X2VKOKFWTyv6I1bBtmMi78rVH//g3+hgOEdaB8iubw=";
   };
 
   patchedAllowlist =
@@ -215,23 +214,30 @@ let
       runHook postInstall
     '';
 
+    passthru.upstreamAllowlist = upstreamAllowlist;
     passthru.updateScript = writeShellScriptBin "update-gallery" ''
       set -euo pipefail
 
+      package_attr=.#apk_gallery
+      package_file=app/apks/gallery/package.nix
+      fake_hash="${lib.fakeHash}"
+      source ${../_shared/update-script-helpers.sh}
       ${lib.getExe nix-update} --flake --src-only apk_gallery
+      refresh_fod_hash upstreamAllowlist
 
       tmp="$(mktemp -d)"
       trap 'rm -rf "$tmp"' EXIT
-      src="$(nix eval --impure --raw .#apk_gallery.src)"
-      cp -R "$src/Android/src"/ "$tmp"/
+      src="$(nix build "$package_attr.src" --no-link --print-out-paths)"
+      cp -R "$src/Android/src/." "$tmp/"
       chmod -R u+w "$tmp"
       echo "org.gradle.jvmargs=-Xmx4g" >> "$tmp/gradle.properties"
       echo "kotlin.daemon.jvmargs=-Xmx4g" >> "$tmp/gradle.properties"
 
+      repo_root="$PWD"
       nix develop .#apk_gallery -c bash -c '
         cd "$1"
-        nix run github:tadfisher/gradle2nix/v2 -- --gradle-wrapper=9.2.1
-      ' bash "$tmp"
+        nix run "$2#gradle2nix" -- --gradle-wrapper=${gradle.version}
+      ' bash "$tmp" "$repo_root"
 
       cp "$tmp/gradle.lock" app/apks/gallery/gradle.lock
     '';

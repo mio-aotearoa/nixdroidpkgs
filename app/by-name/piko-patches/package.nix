@@ -2,15 +2,16 @@
   lib,
   stdenv,
   fetchFromGitHub,
-  gradle_9_3_1,
+  gradle_9_8_2,
   jdk21_headless,
   androidSdkBuilder,
   writableTmpDirAsHomeHook,
   morphe-patches-gradle-plugin_1_3_4,
   morphe-patches-library-m2_2_2_0_dev_4,
+  morphe-patches-library-m2_2_3_3,
   apktool-src,
   multidexlib2-src,
-  morphe-patcher-src_2_3_0,
+  morphe-patcher-src_2_8_2,
   nix-update-script,
 }:
 let
@@ -26,27 +27,33 @@ let
     s.build-tools-36-0-0
   ]);
 
-  gradle = gradle_9_3_1;
+  gradle = gradle_9_8_2;
 
-  morphe-cli-deps-filtered = lib.filterAttrs (
-    name: _: !lib.any (pattern: !builtins.isNull (builtins.match pattern name)) [ "api.github" ]
-  ) (lib.importJSON ../morphe-patches/morphe-patches_deps.json);
+  morpheBytecode = fetchFromGitHub {
+    owner = "crimera";
+    repo = "morphe-bytecode";
+    tag = "v0.1.5";
+    hash = "sha256-tcxfknfZbGJOKRI9S21InXN/ckLSpRGg2std5E0yarA=";
+  };
 
-  hoodles-patches-deps = lib.importJSON ../hoodles-patches/morphe-patches_deps.json;
-  brosssh-patches-deps = lib.importJSON ../brosssh-patches/morphe-patches_deps.json;
-  piko-patches-deps = lib.importJSON ./piko-patches_deps.json;
+  pikoLibrary = fetchFromGitHub {
+    owner = "crimera";
+    repo = "piko-patches-library";
+    tag = "v0.11.0-dev.1";
+    hash = "sha256-xK1iD7gra0c1xLHA5mYXY2jDQwaI9AEWKR/84uBxOPo=";
+  };
 
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "piko-patches";
-  version = "3.11.1";
+  version = "3.12.0";
 
   src = fetchFromGitHub {
     owner = "crimera";
     repo = "piko";
     name = "piko-patches-${finalAttrs.version}-source";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-HYyn+jXrTR12nT3YNdtfYbMH2F/aWIv829P3U4JFJ/k=";
+    hash = "sha256-mA0rdt7bqx4vFybrcZS+RP8AO6HG1FJhUwSlc0ghOcY=";
   };
 
   sourceRoot = finalAttrs.src.name;
@@ -57,12 +64,29 @@ stdenv.mkDerivation (finalAttrs: {
     ANDROID_SDK_ROOT = "${androidSdk}/share/android-sdk";
     ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = "${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2";
     MORPHE_PLUGIN_M2 = "${morphe-patches-gradle-plugin_1_3_4}";
-    MORPHE_LIBRARY_M2 = "${morphe-patches-library-m2_2_2_0_dev_4}";
+    MORPHE_LIBRARY_M2 = "${morphe-patches-library-m2_2_3_3}";
   };
 
   postUnpack = ''
     root="$PWD"
-    cp -a ${morphe-patcher-src_2_3_0} "$root/morphe-patcher"
+    cp -a ${morpheBytecode} "$root/morphe-bytecode"
+    cp -a ${pikoLibrary} "$root/piko-patches-library"
+    chmod -R u+w "$root/morphe-bytecode" "$root/piko-patches-library"
+    for library in morphe-bytecode piko-patches-library; do
+      substituteInPlace "$root/$library/settings.gradle.kts" \
+        --replace-fail 'url = uri("https://maven.pkg.github.com/MorpheApp/registry")' \
+                       'url = uri("file://${morphe-patches-library-m2_2_2_0_dev_4}")'
+    done
+
+    substituteInPlace "$root/piko-patches-library/settings.gradle.kts" \
+      --replace-fail 'url = uri("https://maven.pkg.github.com/crimera/morphe-bytecode")' \
+                     'url = uri("file://${morphe-patches-library-m2_2_3_3}")'
+    # Compile the in-app code against the Morphe extension API that Piko packages.
+    substituteInPlace "$root/piko-patches-library/extension/build.gradle.kts" \
+      --replace-fail 'app.morphe:morphe-extensions-library:2.0.1-dev.1' \
+                     'app.morphe:morphe-extensions-library:2.3.3'
+
+    cp -a ${morphe-patcher-src_2_8_2} "$root/morphe-patcher"
     chmod -R u+w "$root/morphe-patcher"
     cp -a ${apktool-src} "$root/Apktool"
     chmod -R u+w "$root/Apktool"

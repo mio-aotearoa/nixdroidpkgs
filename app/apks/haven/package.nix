@@ -33,6 +33,7 @@ let
         s.cmdline-tools-latest
         s.platform-tools
         s.platforms-android-37-0
+        s.platforms-android-37-1
         s.platforms-android-36
         s.build-tools-37-0-0
         s.build-tools-36-0-0
@@ -95,7 +96,7 @@ let
         pname = "haven-rdp-transport-jni-libs";
         inherit (finalAttrs0) version src;
         cargoRoot = "rdp-kotlin/rust";
-        hash = "sha256-O2RhLuVXiXqJ+HGE5R4TClMpxztLtYgR+XMYQy0ZjcI=";
+        hash = "sha256-ffPml+IiyZoDv2+paN1H52oM4s7uB8nbJJ6D+Wn7FiI=";
       };
 
       mkRdpTransportJniLib =
@@ -317,7 +318,7 @@ let
 
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
-        outputHash = "sha256-2sxWj/VYbe44YghNUYZyCqvNqRSL/WN+gAhifFIx9M0=";
+        outputHash = "sha256-KrLvjeAqqHftMEXEPpnRSfw8jl0fGDqm7yFAun/R4b0=";
         dontConfigure = true;
         dontFixup = true;
 
@@ -529,7 +530,7 @@ let
     in
     {
       pname = "haven";
-      version = "6.0.22";
+      version = "6.0.40";
 
       __darwinAllowLocalNetworking = true;
       __noChroot = stdenv.hostPlatform.isDarwin;
@@ -540,7 +541,7 @@ let
         name = "haven-${finalAttrs0.version}-source";
         tag = "v${finalAttrs0.version}";
         fetchSubmodules = true;
-        hash = "sha256-vxk9y4csix3cgFFdvwN0ZZauO0M3V6UB7jIEAWshG2Y=";
+        hash = "sha256-hyvR1qIKIWfrrhnZYzIK+W4M1HwyhmIBGWi9Lt026JY=";
       };
 
       patches = [

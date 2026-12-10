@@ -725,25 +725,25 @@
   "termux/termux-am-library/v2.0.0/termux-am-library-v2.0.0": {
    "aar": "sha256-CRKKQJvU2alYB9U+F+Bwyp0cmMFpSsQpfLYZYWV6rZE="
   },
-  "termux/termux-app#terminal-emulator/7bceab88e2272f961d1b94ef736f1a9e20173247": {
-   "module": "sha256-FeP+GinvBsvjVHD3Ua/ZIXjjKBt0vEUHONGDZJnfoSU=",
-   "pom": "sha256-IpahbYr16I+8NM/cpZHef3XsN7JWjrsqn/U940CAphI="
+  "termux/termux-app#terminal-emulator/8aca6dbbf475576bb2d0554041c047f279958b9e": {
+   "module": "sha256-vPd0J92i6adhsKxMFp6oBMQZG4KspsLeQo6E2fQKho0=",
+   "pom": "sha256-pARJ7GeBnu0IcAHhhWNwf1sevFuQ4NvxieDdMdWE8Ak="
   },
-  "termux/termux-app#terminal-view/7bceab88e2272f961d1b94ef736f1a9e20173247": {
-   "module": "sha256-CxdoAefzGFxb1Im0aSf/BRDLoHuBJ8ayfnGr2o29DLc=",
-   "pom": "sha256-yBnMlNB8fpl8zgVXtPOw5cU1tt2VcyC91/iYcF7E9ks="
+  "termux/termux-app#terminal-view/8aca6dbbf475576bb2d0554041c047f279958b9e": {
+   "module": "sha256-dwzFM3FSqNtuW0mGu+Xj5Fs6rVOhimEAnCXyG+H6dN4=",
+   "pom": "sha256-hhbFPWt08GzgxEC73l6epFOJaJuxVv2hWCy1rpHqgvo="
   },
-  "termux/termux-app#termux-shared/7bceab88e2272f961d1b94ef736f1a9e20173247": {
-   "module": "sha256-ielI6doRjpJd0ADDipq2eRX8O1TaPXv5l6dm/iiMEwI=",
-   "pom": "sha256-xk6kMMOUdnX7ATcD7w88m6tMO8fDQDZSFiVK4RpTYJo="
+  "termux/termux-app#termux-shared/8aca6dbbf475576bb2d0554041c047f279958b9e": {
+   "module": "sha256-StlUf/B31+P49BinpZf1FT1Nb/aLFmiKBGH7lVXGUOI=",
+   "pom": "sha256-7uASQ+mdIbaT3yOj9ui3KeYyOhXxCeN1605ECn2Ygmg="
   },
-  "termux/termux-app/terminal-emulator/7bceab88e2272f961d1b94ef736f1a9e20173247/terminal-emulator-7bceab88e2272f961d1b94ef736f1a9e20173247": {
+  "termux/termux-app/terminal-emulator/8aca6dbbf475576bb2d0554041c047f279958b9e/terminal-emulator-8aca6dbbf475576bb2d0554041c047f279958b9e": {
    "aar": "sha256-AK9X21A+4h2Aei1gRC7aqzZzmUZeYIIESQu2pP94oN0="
   },
-  "termux/termux-app/terminal-view/7bceab88e2272f961d1b94ef736f1a9e20173247/terminal-view-7bceab88e2272f961d1b94ef736f1a9e20173247": {
+  "termux/termux-app/terminal-view/8aca6dbbf475576bb2d0554041c047f279958b9e/terminal-view-8aca6dbbf475576bb2d0554041c047f279958b9e": {
    "aar": "sha256-fShx+Jr59JPb1qjiZOBeAlXzB4Vsr/R6v0Z9VYa9F+A="
   },
-  "termux/termux-app/termux-shared/7bceab88e2272f961d1b94ef736f1a9e20173247/termux-shared-7bceab88e2272f961d1b94ef736f1a9e20173247": {
+  "termux/termux-app/termux-shared/8aca6dbbf475576bb2d0554041c047f279958b9e/termux-shared-8aca6dbbf475576bb2d0554041c047f279958b9e": {
    "aar": "sha256-u0xX8CXab9wEVDDOOKVzxG6TX33R1hy/39olkPYWciU="
   }
  },

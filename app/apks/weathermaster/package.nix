@@ -4,22 +4,24 @@
   jdk25_headless,
   stdenv,
   fetchFromGitHub,
+  nix-update,
+  writeShellScriptBin,
 
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
   gradle,
-  gradle_9,
+  gradle_9_7_0,
 }:
 let
   appPackage = stdenv.mkDerivation (finalAttrs: {
     pname = "weathermaster";
-    version = "3.11.0";
+    version = "3.11.1";
 
     src = fetchFromGitHub {
       owner = "PranshulGG";
       repo = "WeatherMaster";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-P0G9an3b2qe8ldQLF0WFgtCL6UFms5kZE3wR5kEVGI0=";
+      hash = "sha256-c6/R0Fw6SvnEtG6nXhQVToxYIXUGRFz4VQhAIbUBIzY=";
     };
     patches = [ ];
 
@@ -36,8 +38,6 @@ let
       s.platforms-android-35
       s.platforms-android-36
       s.platforms-android-37-0
-      s.build-tools-34-0-0
-      s.build-tools-35-0-0
       s.build-tools-36-0-0
       s.build-tools-36-1-0
       s.build-tools-37-0-0
@@ -55,7 +55,7 @@ let
     };
 
     nativeBuildInputs = [
-      gradle_9
+      gradle_9_7_0
       jdk25_headless
 
       writableTmpDirAsHomeHook
@@ -114,6 +114,19 @@ let
       install -Dm644 "$apk_path" "$out/weathermaster.apk"
       runHook postInstall
     '';
+
+    passthru = {
+      inherit (finalAttrs) mitmCache;
+      updateScript = writeShellScriptBin "update-weathermaster" ''
+        set -euo pipefail
+        package_attr=.#apk_weathermaster
+        package_file=app/apks/weathermaster/package.nix
+        fake_hash="${lib.fakeHash}"
+        source ${../_shared/update-script-helpers.sh}
+        ${lib.getExe nix-update} --flake --src-only apk_weathermaster
+        refresh_mitm_cache
+      '';
+    };
 
     meta = with lib; {
       sourceProvenance = with sourceTypes; [ fromSource ];

@@ -5,6 +5,9 @@
   gradle_8_9,
   stdenv,
   fetchFromGitHub,
+  nix-update,
+  curl,
+  writeShellScriptBin,
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
 }:
@@ -22,23 +25,26 @@ let
       ]);
 
       gradle = gradle_8_9;
+      termuxSharedCommit = "8aca6dbbf475576bb2d0554041c047f279958b9e";
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "termux-api";
-      version = "0.53.0";
+      version = "0.54.1";
 
       src = fetchFromGitHub {
         owner = "termux";
         repo = "termux-api";
         tag = "v${finalAttrs.version}";
-        hash = "sha256-jWAGXhS8nvCEoafEfNeYSmN/R5fo7sBYAGH+Fv1LaU0=";
+        hash = "sha256-Pco5954nE4KUqwVj87Qbam4auOT8a5Uai9dQpBLRVME=";
       };
 
       postPatch = ''
         substituteInPlace app/build.gradle \
           --replace-fail \
-            'implementation "com.termux.termux-app:termux-shared:7bceab88e2"' \
-            'implementation "com.termux.termux-app:termux-shared:7bceab88e2272f961d1b94ef736f1a9e20173247"'
+            'implementation "com.termux.termux-app:termux-shared:${
+              builtins.substring 0 10 termuxSharedCommit
+            }"' \
+            'implementation "com.termux.termux-app:termux-shared:${termuxSharedCommit}"'
       '';
 
       gradleBuildTask = ":app:assembleRelease";
@@ -93,6 +99,26 @@ let
         install -Dm644 "$apk_path" "$out/termux-api.apk"
         runHook postInstall
       '';
+
+      passthru = {
+        inherit (finalAttrs) mitmCache;
+        updateScript = writeShellScriptBin "update-termux-api" ''
+          set -euo pipefail
+          package_attr=.#apk_termux-api
+          package_file=app/apks/termux-api/package.nix
+          fake_hash="${lib.fakeHash}"
+          source ${../_shared/update-script-helpers.sh}
+          ${lib.getExe nix-update} --flake --src-only apk_termux-api
+          src="$(nix build "$package_attr.src" --no-link --print-out-paths)"
+          short_commit="$(sed -n 's/.*implementation "com.termux.termux-app:termux-shared:\([0-9a-f]*\)".*/\1/p' "$src/app/build.gradle")"
+          [[ "$short_commit" =~ ^[0-9a-f]{10}$ ]]
+          commit="$(${lib.getExe curl} -fsSL "https://github.com/termux/termux-app/commit/$short_commit.patch" | awk 'NR == 1 { print $2 }')"
+          [[ "$commit" =~ ^"$short_commit"[0-9a-f]{30}$ ]]
+          old_commit="$(sed -n 's/^[[:space:]]*termuxSharedCommit = "\([0-9a-f]*\)";/\1/p' "$package_file")"
+          replace_literal "$old_commit" "$commit"
+          refresh_mitm_cache
+        '';
+      };
 
       meta = with lib; {
         sourceProvenance = with sourceTypes; [ fromSource ];
