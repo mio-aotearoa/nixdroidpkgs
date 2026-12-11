@@ -174,6 +174,10 @@ in
       url = "https://github.com/GrapheneOS/platform_packages_apps_Settings/pull/411.diff";
       hash = "sha256-Pp4UEZ34PbMIHVz6ou/DUxkLAqXESkoB7ZEDbhWX7RI=";
     })
+
+    # Adds a "Stop charging" switch to the USB preferences page so USB can be used for data
+    # without charging the battery, using UsbPort.enableLimitPowerTransfer().
+    ./usb-limit-charging-settings.patch
   ];
   source.dirs."packages/modules/Permission".patches = [
     # adapted from https://github.com/GrapheneOS/platform_packages_modules_Permission/pull/83
