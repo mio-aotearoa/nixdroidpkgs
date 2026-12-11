@@ -1,0 +1,12 @@
+--- a/android/TerminalApp/java/com/android/virtualization/koiterminal/new2/core/VmController.kt
++++ b/android/TerminalApp/java/com/android/virtualization/koiterminal/new2/core/VmController.kt
+@@ -313,7 +313,8 @@
+                             _guestAgentController.value?.stop()
+                         }
+ 
+-                        override fun onGuestAgentRegistered(
++                        // The SDK stubs predate this 17 QPR2 callback overload.
++                        fun onGuestAgentRegistered(
+                             vm: VirtualMachine,
+                             port: Int,
+                         ) {

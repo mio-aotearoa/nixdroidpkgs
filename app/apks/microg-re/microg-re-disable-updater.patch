@@ -1,6 +1,6 @@
---- a/play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt	2026-10-05 03:01:03.253156981 +1100
-+++ b/play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt	2026-10-05 03:01:03.448155434 +1100
-@@ -114,23 +114,12 @@
+--- a/play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
++++ b/play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
+@@ -121,23 +121,11 @@
      @JvmStatic
      fun checkOnLaunch(activity: Activity) {
          if (maybeWarnWrongAbiVariant(activity)) return
@@ -11,7 +11,7 @@
 -            check(activity, force = true)
 -            return
 -        }
--        if (System.currentTimeMillis() - prefs(activity).getLong(PREFS_LAST_CHECK, 0) < UPDATE_COOLDOWN_MS) {
+-        if (System.currentTimeMillis() - readUpdater(activity, Updater.LAST_CHECK, default = 0L) { it.getLong(0) } < UPDATE_COOLDOWN_MS) {
 -            return
 -        }
 -        check(activity, force = false)
@@ -21,7 +21,6 @@
      @JvmStatic
      fun checkManually(activity: Activity) {
 -        check(activity, force = true, manual = true)
-+        
      }
  
      /** Downloads [update] and hands the APK to the system installer. */

@@ -13,7 +13,7 @@
   nix-update,
 }:
 let
-  version = "0.1.9";
+  version = "0.1.9.1";
 
   # Upstream ships QEMU engines, Turnip, and the Apple-setup helper VM outside git
   # (pull-libs.sh / pull-libs26.sh / pull-setup.sh). Reuse the matching release APK
@@ -21,7 +21,7 @@ let
   # updateScript refreshes this hash via passthru.updateDeps after nix-update.
   prebuiltsApk = fetchurl {
     url = "https://github.com/alpersamur3/asoft-ios-android/releases/download/v${version}/ASoftware-iOS-Android-${version}.apk";
-    hash = "sha256-y+rQeJcGmV1UNoxSy54UO+DFYbx2eYxo+oRyGAATrmY=";
+    hash = "sha256-jJbtIrkGeI1+7zaxWiGr3KLLsTAHTXfiBCuoI9k9JFU=";
   };
 
   androidSdk = androidSdkBuilder (s: [
@@ -49,7 +49,7 @@ let
       owner = "alpersamur3";
       repo = "asoft-ios-android";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-/qYoBc3fD2iC6Yg7jzzzNDXfx86Scz0yFbOXEwY3mKc=";
+      hash = "sha256-ok76Ayv9gf1V63GkDEW0SFLPMegGRC7dLrFCPIJ7/TQ=";
     };
 
     gradleBuildTask = ":app:assembleRelease";
@@ -168,7 +168,7 @@ let
 
         . "${../_shared/update-script-helpers.sh}"
 
-        ${lib.getExe nix-update} --flake --src-only --version-regex='^v?([0-9]+\.[0-9]+\.[0-9]+)$' apk_asoft-ios
+        ${lib.getExe nix-update} --flake --src-only --version-regex='^v?([0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?)$' apk_asoft-ios
 
         refresh_update_deps ${lib.concatStringsSep " " finalAttrs.passthru.updateDeps}
 

@@ -530,7 +530,7 @@ let
     in
     {
       pname = "haven";
-      version = "6.0.40";
+      version = "6.0.41";
 
       __darwinAllowLocalNetworking = true;
       __noChroot = stdenv.hostPlatform.isDarwin;
@@ -541,7 +541,7 @@ let
         name = "haven-${finalAttrs0.version}-source";
         tag = "v${finalAttrs0.version}";
         fetchSubmodules = true;
-        hash = "sha256-hyvR1qIKIWfrrhnZYzIK+W4M1HwyhmIBGWi9Lt026JY=";
+        hash = "sha256-XCPIqIZ1c3wldvabh3WOxYZ98+NvRVqqFRoMHLuuks0=";
       };
 
       patches = [
