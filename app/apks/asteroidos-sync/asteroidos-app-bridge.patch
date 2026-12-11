@@ -21,43 +21,10 @@ index 026a17b..2bdc213 100644
      <uses-permission android:name="android.permission.WAKE_LOCK" />
      <uses-permission android:name="android.permission.INTERNET" />
 diff --git a/app/src/main/java/org/asteroidos/sync/asteroid/AsteroidBleManager.java b/app/src/main/java/org/asteroidos/sync/asteroid/AsteroidBleManager.java
-index e05a625..aa2be7e 100644
+index 5b49c03..f331930 100644
 --- a/app/src/main/java/org/asteroidos/sync/asteroid/AsteroidBleManager.java
 +++ b/app/src/main/java/org/asteroidos/sync/asteroid/AsteroidBleManager.java
-@@ -116,6 +116,9 @@ public class AsteroidBleManager extends BleManager {
- 
-             for (IConnectivityService service : mSynchronizationService.getServices().values()) {
-                 BluetoothGattService bluetoothGattService = gatt.getService(service.getServiceUUID());
-+                if (bluetoothGattService == null) {
-+                    continue;
-+                }
-                 List<UUID> sendUuids = new ArrayList<>();
-                 service.getCharacteristicUUIDs().forEach((uuid, direction) -> {
-                     if (direction == IConnectivityService.Direction.TO_WATCH)
-@@ -125,14 +128,17 @@ public class AsteroidBleManager extends BleManager {
- 
-                 for (UUID uuid : sendUuids) {
-                     BluetoothGattCharacteristic characteristic = bluetoothGattService.getCharacteristic(uuid);
--                    sendingCharacteristics.put(uuid, characteristic);
--                    bluetoothGattService.addCharacteristic(characteristic);
-+                    if (characteristic != null) {
-+                        sendingCharacteristics.put(uuid, characteristic);
-+                    }
-                 }
-                 recvCallbacks.forEach((characteristic, callback) -> {
-                     BluetoothGattCharacteristic characteristic1 = bluetoothGattService.getCharacteristic(characteristic);
--                    removeNotificationCallback(characteristic1);
--                    setNotificationCallback(characteristic1).with((device, data) -> callback.call(data.getValue()));
--                    enableNotifications(characteristic1).enqueue();
-+                    if (characteristic1 != null) {
-+                        removeNotificationCallback(characteristic1);
-+                        setNotificationCallback(characteristic1).with((device, data) -> callback.call(data.getValue()));
-+                        enableNotifications(characteristic1).enqueue();
-+                    }
-                 });
-             }
- 
-@@ -142,7 +148,7 @@ public class AsteroidBleManager extends BleManager {
+@@ -173,7 +173,7 @@ public class AsteroidBleManager extends BleManager {
          @Override
          protected final void initialize() {
              beginAtomicRequestQueue()
@@ -87,11 +54,11 @@ index ec81988..c75ea7a 100644
  
          handleConnect();
 diff --git a/app/src/main/java/org/asteroidos/sync/utils/AsteroidUUIDS.java b/app/src/main/java/org/asteroidos/sync/utils/AsteroidUUIDS.java
-index 6aa29e9..f5407dc 100644
+index a04a7c7..53313a4 100644
 --- a/app/src/main/java/org/asteroidos/sync/utils/AsteroidUUIDS.java
 +++ b/app/src/main/java/org/asteroidos/sync/utils/AsteroidUUIDS.java
 @@ -62,4 +62,9 @@ public class AsteroidUUIDS {
-     // Find Phone Service (High Hex range to avoid future upstream collision)
+     // Find Phone Service
      public static final UUID FINDPHONE_SERVICE_UUID     = UUID.fromString("0000F071-0000-0000-0000-00A57E401D05");
      public static final UUID FINDPHONE_RING_CHAR        = UUID.fromString("0000F001-0000-0000-0000-00A57E401D05");
 +
