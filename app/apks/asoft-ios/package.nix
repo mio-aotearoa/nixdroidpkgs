@@ -13,7 +13,7 @@
   nix-update,
 }:
 let
-  version = "0.1.9.1";
+  version = "0.1.9.2";
 
   # Upstream ships QEMU engines, Turnip, and the Apple-setup helper VM outside git
   # (pull-libs.sh / pull-libs26.sh / pull-setup.sh). Reuse the matching release APK
@@ -21,7 +21,7 @@ let
   # updateScript refreshes this hash via passthru.updateDeps after nix-update.
   prebuiltsApk = fetchurl {
     url = "https://github.com/alpersamur3/asoft-ios-android/releases/download/v${version}/ASoftware-iOS-Android-${version}.apk";
-    hash = "sha256-jJbtIrkGeI1+7zaxWiGr3KLLsTAHTXfiBCuoI9k9JFU=";
+    hash = "sha256-MPIkEpYhRNsC2+U2KHGI/XMhArPWfdG3sO1ifOTG7+A=";
   };
 
   androidSdk = androidSdkBuilder (s: [
@@ -49,7 +49,7 @@ let
       owner = "alpersamur3";
       repo = "asoft-ios-android";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-ok76Ayv9gf1V63GkDEW0SFLPMegGRC7dLrFCPIJ7/TQ=";
+      hash = "sha256-//foVsKogjemJyR/Mat/eg0kznFemyN94szH8ljCeiM=";
     };
 
     gradleBuildTask = ":app:assembleRelease";

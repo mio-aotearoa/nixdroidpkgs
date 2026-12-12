@@ -45,15 +45,20 @@ let
       # Upstream app versionName is 0.29; nix version tracks the unstable rev + our patch train.
       upstreamVersionName = "0.29";
       patchVersion = "p3";
-      version = "0.29-unstable-2026-12-09+${finalAttrs.patchVersion}";
+      version = "0.29-unstable-2026-12-12+${finalAttrs.patchVersion}";
 
       src = fetchFromGitHub {
         owner = "AsteroidOS";
         repo = "AsteroidOSSync";
-        rev = "d044022b8d9e94c8035685617716b7c149729fe1";
-        hash = "sha256-dxfbzJzRDX/7x3ra5VCWNDJQBXQ5gT/xWJymrCXk77g=";
+        rev = "8ac2addb953e45d954bb684bc1f2d89858b5774d";
+        hash = "sha256-Jljvu7+8YFdI2C3xxZp9Frq0P+p16am9hMPTDRa1GZI=";
       };
 
+      # Offset hunks can otherwise leave .orig files in Android resource directories.
+      patchFlags = [
+        "-p1"
+        "--no-backup-if-mismatch"
+      ];
       patches = [
         ./easyweather-from-source.patch
         (fetchpatch {
