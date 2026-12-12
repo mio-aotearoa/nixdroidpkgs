@@ -321,7 +321,7 @@
     },
     "grapheneos_appstore": {
         "cargoLock": null,
-        "date": "2026-11-17",
+        "date": "2026-12-08",
         "extract": null,
         "name": "grapheneos_appstore",
         "passthru": null,
@@ -331,17 +331,17 @@
             "fetchSubmodules": true,
             "leaveDotGit": false,
             "name": null,
-            "rev": "636a200aa6219a5a6237f59879e978cd4420dc77",
-            "sha256": "sha256-HwqCMtcdIx912JE5fWoEI6Ln+KagO52d39FZeq0AMyY=",
+            "rev": "44cb819f8492bf342d2fde7a6311b588c3edadce",
+            "sha256": "sha256-wg6yHOKC9xal/pN/OBExG9JlS0psbyen49ZAhB51tE8=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/GrapheneOS/AppStore.git"
         },
-        "version": "636a200aa6219a5a6237f59879e978cd4420dc77"
+        "version": "44cb819f8492bf342d2fde7a6311b588c3edadce"
     },
     "grapheneos_camera": {
         "cargoLock": null,
-        "date": "2026-11-25",
+        "date": "2026-12-08",
         "extract": null,
         "name": "grapheneos_camera",
         "passthru": null,
@@ -351,17 +351,17 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "040abf703521b76d73237bcc3ee8a0d5e171998a",
-            "sha256": "sha256-fd3R8UukyyVewB6LGhB5pkYSuC+aCspv+3iZqqrhdGU=",
+            "rev": "f2b943e83f1e3293185422d3385ae8a520b4cc9f",
+            "sha256": "sha256-u+1D1bTJfoQQZ/hxT3RPM3nOFXh10UGSf2dyirrj+Is=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/GrapheneOS/Camera.git"
         },
-        "version": "040abf703521b76d73237bcc3ee8a0d5e171998a"
+        "version": "f2b943e83f1e3293185422d3385ae8a520b4cc9f"
     },
     "grapheneos_info": {
         "cargoLock": null,
-        "date": "2026-11-17",
+        "date": "2026-12-08",
         "extract": null,
         "name": "grapheneos_info",
         "passthru": null,
@@ -371,17 +371,17 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "f7340fbec9dbef7760d35db3d3c222952f88edb0",
-            "sha256": "sha256-4WYi0Hn3q6Sn4JrSW+2Hdvhl/Ffoqw/byWdAIyZaY0Y=",
+            "rev": "c89236ad4e883be8a87561ffa5e563fa319aca3f",
+            "sha256": "sha256-duza4HpDr1ZohoBPRYpAUz8eyJiZM5Lo6HIXge7MAEM=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/GrapheneOS/Info.git"
         },
-        "version": "f7340fbec9dbef7760d35db3d3c222952f88edb0"
+        "version": "c89236ad4e883be8a87561ffa5e563fa319aca3f"
     },
     "grapheneos_messaging": {
         "cargoLock": null,
-        "date": "2026-12-02",
+        "date": "2026-12-11",
         "extract": null,
         "name": "grapheneos_messaging",
         "passthru": null,
@@ -391,17 +391,17 @@
             "fetchSubmodules": true,
             "leaveDotGit": false,
             "name": null,
-            "rev": "fe3c96269703c4cf6749a10c1c5bfc0920e0c54b",
-            "sha256": "sha256-jWbkceOm/p8W4gNdC4Rc7S7maGSdImuUXSZaTNP33/M=",
+            "rev": "01d14ddf011f33ee805ece49030d6b09f945537c",
+            "sha256": "sha256-MukdOyxBd9j22na4oAxBv4Ln92Mwir66rJXxd/6t/NE=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/GrapheneOS/Messaging.git"
         },
-        "version": "fe3c96269703c4cf6749a10c1c5bfc0920e0c54b"
+        "version": "01d14ddf011f33ee805ece49030d6b09f945537c"
     },
     "grapheneos_pdfviewer": {
         "cargoLock": null,
-        "date": "2026-12-04",
+        "date": "2026-12-08",
         "extract": null,
         "name": "grapheneos_pdfviewer",
         "passthru": null,
@@ -411,17 +411,17 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "571db4559eaa0aaeeff8aa36c3f79d8d1bf9f60b",
-            "sha256": "sha256-VmPaMLWPcEe3NRdsi/zNVIHmXqWIal7Vfl/PD4UWClA=",
+            "rev": "a4a177faadd7a694920e94efbd68c5e9375c1482",
+            "sha256": "sha256-nm9+59NvVIlI4IxMNhdioh6Lu5EMUF8nL7qbSiNFCyE=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/GrapheneOS/PdfViewer.git"
         },
-        "version": "571db4559eaa0aaeeff8aa36c3f79d8d1bf9f60b"
+        "version": "a4a177faadd7a694920e94efbd68c5e9375c1482"
     },
     "grapheneos_vanadium": {
         "cargoLock": null,
-        "date": "2026-12-01",
+        "date": "2026-12-08",
         "extract": null,
         "name": "grapheneos_vanadium",
         "passthru": null,
@@ -431,13 +431,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "02b62900c21b5af11d50078fdf442b606cc567bd",
-            "sha256": "sha256-Ajef8OfIFTsiQ1YEUNMI/5APM8ur3+6oL2zOoKdYgRs=",
+            "rev": "382144562b0e6c4ee1d7573099fb3d5ad1d875c3",
+            "sha256": "sha256-qfniwO7fljf2H0vhkc7dGsURUmVvxpbeRHWQ36VpNSY=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://gitlab.com/grapheneos/platform_external_vanadium.git"
         },
-        "version": "02b62900c21b5af11d50078fdf442b606cc567bd"
+        "version": "382144562b0e6c4ee1d7573099fb3d5ad1d875c3"
     },
     "gta4xlwifi-evobka-kernel": {
         "cargoLock": null,
@@ -861,7 +861,7 @@
     },
     "lineage_launcher3": {
         "cargoLock": null,
-        "date": "2026-12-06",
+        "date": "2026-12-09",
         "extract": null,
         "name": "lineage_launcher3",
         "passthru": null,
@@ -871,13 +871,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "d28fad2de589eaac1861f690bd7468c2d6ee167c",
-            "sha256": "sha256-iu3AHR3h/5xx34REsYrsxqeapFRI9f9LvnojIWjsNKI=",
+            "rev": "b738420da2098e9f8ff5cb0774cab2821920e356",
+            "sha256": "sha256-lfC9ASGbcplXsRi2ly5Uy/qoXZox5HeqGzPPoIGIxZ4=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/LineageOS/android_packages_apps_Launcher3.git"
         },
-        "version": "d28fad2de589eaac1861f690bd7468c2d6ee167c"
+        "version": "b738420da2098e9f8ff5cb0774cab2821920e356"
     },
     "lineage_prebuilts_bootmgr": {
         "cargoLock": null,
@@ -1381,7 +1381,7 @@
     },
     "termux_app": {
         "cargoLock": null,
-        "date": "2026-09-26",
+        "date": "2026-12-11",
         "extract": null,
         "name": "termux_app",
         "passthru": null,
@@ -1391,17 +1391,17 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "8629e632fcb95da272221be327db653fb24befe9",
-            "sha256": "sha256-XhuzluXUBuqyFScTR5SMzBIUFSXbsEzmWJHkEC2M+cw=",
+            "rev": "29e2f153cbc2434c7a448b16125cd800889ccf15",
+            "sha256": "sha256-HYLaZ3luXFIi8iPFhK1+1zQ1vAEo+cX5bbqB9vaZpfU=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/termux/termux-app.git"
         },
-        "version": "8629e632fcb95da272221be327db653fb24befe9"
+        "version": "29e2f153cbc2434c7a448b16125cd800889ccf15"
     },
     "termux_x11": {
         "cargoLock": null,
-        "date": "2026-12-07",
+        "date": "2026-12-08",
         "extract": null,
         "name": "termux_x11",
         "passthru": null,
@@ -1411,13 +1411,13 @@
             "fetchSubmodules": true,
             "leaveDotGit": false,
             "name": null,
-            "rev": "cc507ac9659b74b48a8cb97363128f1fdb827bd1",
-            "sha256": "sha256-Z+0kFfTuOxA9RDtrUIu3ZIPSidu/4L0vjlUaJ0sYUto=",
+            "rev": "1a7f6db789323674bcc80e989601d304bb490001",
+            "sha256": "sha256-+Hb8x6mOBYT14kAF3B/O0ENhc7SMkRwh5rPIIeD+GIk=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/termux/termux-x11.git"
         },
-        "version": "cc507ac9659b74b48a8cb97363128f1fdb827bd1"
+        "version": "1a7f6db789323674bcc80e989601d304bb490001"
     },
     "vendor_gapps15": {
         "cargoLock": null,
