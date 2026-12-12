@@ -121,16 +121,22 @@ let
     in
     {
       pname = "koiterminal";
-      version = "2026110200-unstable-2026-12-05";
+      version = "2026113000-unstable-2026-12-10";
 
       src = fetchFromGitHub {
         owner = "outlawsanzhang";
         repo = "koiTerminal";
-        rev = "a5f96537215821c3aa0d5f6aa11c03e30ccf9969";
-        hash = "sha256-0eObT0hHoZzlFdLSzM8uNFx42b5fbdJ/5xKN/aRw9dM=";
+        rev = "d66557e315371e6cbbeed8151e5f6500187b4317";
+        hash = "sha256-+6akcOnvfcBO5tdnpM4ASfAhpVQHLVMu4jHL4CGji40=";
       };
 
       sourceRoot = "${finalAttrs0.src.name}/AndroidStudioProject";
+      patches = [ ./guest-agent-callback.patch ];
+      patchFlags = [
+        "-p1"
+        "-d"
+        ".."
+      ];
 
       postUnpack = ''
         chmod -R u+w .

@@ -1,5 +1,5 @@
 diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
-index a39f06e..fc36fba 100644
+index 3ab84c7..4a8c7da 100644
 --- a/app/src/main/AndroidManifest.xml
 +++ b/app/src/main/AndroidManifest.xml
 @@ -19,6 +19,17 @@
@@ -21,7 +21,7 @@ index a39f06e..fc36fba 100644
  
      <!-- Since Android 10 -->
 diff --git a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/asteroidos/AsteroidOSConstants.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/asteroidos/AsteroidOSConstants.java
-index 287221a..f2598cb 100644
+index 9bf15ff..dc4fcd1 100644
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/asteroidos/AsteroidOSConstants.java
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/asteroidos/AsteroidOSConstants.java
 @@ -143,4 +143,17 @@ public class AsteroidOSConstants {
@@ -43,7 +43,7 @@ index 287221a..f2598cb 100644
 +    public static final UUID APP_BRIDGE_RX_CHAR          = UUID.fromString("0000A002-0000-0000-0000-00A57E401D05");
  }
 diff --git a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/asteroidos/AsteroidOSDeviceSupport.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/asteroidos/AsteroidOSDeviceSupport.java
-index ed648c4..b60b4e6 100644
+index d06d612..2e7584e 100644
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/asteroidos/AsteroidOSDeviceSupport.java
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/asteroidos/AsteroidOSDeviceSupport.java
 @@ -32,6 +32,35 @@ import java.util.GregorianCalendar;
@@ -82,7 +82,7 @@ index ed648c4..b60b4e6 100644
  import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventBatteryInfo;
  import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventFindPhone;
  import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventMusicControl;
-@@ -71,15 +90,18 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
+@@ -71,6 +100,7 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
          addSupportedService(AsteroidOSConstants.MEDIA_SERVICE_UUID);
          addSupportedService(AsteroidOSConstants.SCREENSHOT_SERVICE_UUID);
          addSupportedService(AsteroidOSConstants.FINDPHONE_SERVICE_UUID);
@@ -90,18 +90,16 @@ index ed648c4..b60b4e6 100644
  
          IntentListener mListener = intent -> {
              String action = intent.getAction();
-             if (BatteryInfoProfile.ACTION_BATTERY_INFO.equals(action)) {
-                 handleBatteryInfo(Objects.requireNonNull(intent.getParcelableExtra(BatteryInfoProfile.EXTRA_BATTERY_INFO)));
-             }
-         };
- 
+@@ -82,6 +112,8 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
          batteryInfoProfile = new BatteryInfoProfile<>(this);
          batteryInfoProfile.addListener(mListener);
          addSupportedProfile(batteryInfoProfile);
 +        registerAppBridgeReceiver();
 +        registerKeyboardReplyReceiver();
      }
-@@ -109,6 +132,10 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
+ 
+     private void handleBatteryInfo(@NonNull nodomain.freeyourgadget.gadgetbridge.service.btle.profiles.battery.BatteryInfo info) {
+@@ -109,6 +141,10 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
              handleFindPhone(value);
              return true;
          }
@@ -112,16 +110,16 @@ index ed648c4..b60b4e6 100644
  
          LOG.info("Characteristic changed UUID: {}", characteristicUUID);
          LOG.info("Characteristic changed value: {}", Arrays.toString(value));
-@@ -126,6 +153,8 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
+@@ -125,6 +161,8 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
+         builder.notify(AsteroidOSConstants.MEDIA_COMMANDS_CHAR, true);
          builder.notify(AsteroidOSConstants.SCREENSHOT_CONTENT_CHAR, true);
          builder.notify(AsteroidOSConstants.FINDPHONE_RING_CHAR, true);
-         builder.read(AsteroidOSConstants.FINDPHONE_RING_CHAR);
 +        builder.requestMtu(512);
 +        builder.notify(AsteroidOSConstants.APP_BRIDGE_TX_CHAR, true);
          builder.setDeviceState(GBDevice.State.INITIALIZED);
  
          batteryInfoProfile.requestBatteryInfo(builder);
-@@ -331,6 +361,509 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
+@@ -323,6 +361,509 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
          evaluateGBDeviceEvent(findPhoneEvent);
      }
  

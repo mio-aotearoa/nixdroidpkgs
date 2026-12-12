@@ -41,7 +41,7 @@ let
 
       # Upstream tag; Android versionName / nix version append +<patchVersion>.
       upstreamVersion = "2026.11.1";
-      patchVersion = "p3";
+      patchVersion = "p4";
       version = "${upstreamVersion}+${patchVersion}";
     in
     buildGradlePackage {
@@ -61,7 +61,7 @@ let
         ./fix-fossil-hr-build.patch
         (fetchpatch {
           url = "https://codeberg.org/Freeyourgadget/Gadgetbridge/pulls/7419.diff";
-          hash = "sha256-WqflfOaVDbskQHZ/k32hKFv3xdXGOQnUgBOlCaCd+mw=";
+          hash = "sha256-4zEFqscny4xBBC60Iinkq1QWWopUmpDXApjnWHNiDhA=";
         })
         ./asteroidos-app-bridge.patch
         ./asteroidos-sync-time-default.patch

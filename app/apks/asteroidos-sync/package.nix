@@ -44,7 +44,7 @@ let
       pname = "asteroidos-sync";
       # Upstream app versionName is 0.29; nix version tracks the unstable rev + our patch train.
       upstreamVersionName = "0.29";
-      patchVersion = "p2";
+      patchVersion = "p3";
       version = "0.29-unstable-2026-12-09+${finalAttrs.patchVersion}";
 
       src = fetchFromGitHub {
@@ -58,7 +58,7 @@ let
         ./easyweather-from-source.patch
         (fetchpatch {
           url = "https://github.com/AsteroidOS/AsteroidOSSync/pull/236.diff";
-          hash = "sha256-8ZQxPB9K6MWjWwOWxXpeOKGEevrgod+9GtFAHKCJ2p8=";
+          hash = "sha256-7eRCOWrJDgPxDoqDQv5kBKiC4Eze3AhFzuMcIq8repY=";
         })
         ./asteroidos-app-bridge.patch
         ./sync-time-default.patch
