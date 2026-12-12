@@ -66,6 +66,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-utils.follows = "flake-utils";
     };
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     mvn2nix = {
       #url = "github:fzakaria/mvn2nix";
       # https://github.com/fzakaria/mvn2nix/pull/64
@@ -215,6 +219,7 @@
             inherit system;
             overlays = [
               inputs.android-nixpkgs.overlays.default
+              inputs.rust-overlay.overlays.default
               (final: prev: rec {
                 inherit (selfPackages) ant;
                 inherit (pkgs) openapi-generator-cli;
