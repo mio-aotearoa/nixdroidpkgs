@@ -1,0 +1,18 @@
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index cb90248..fcf8360 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -50,13 +50,6 @@ android {
+         getByName("standard").kotlin.srcDir("src/noshizuku/java")
+         getByName("fdroid").kotlin.srcDir("src/noshizuku/java")
+     }
+-    buildTypes {
+-        release {
+-            isMinifyEnabled = false
+-            // Sideloaded from GitHub releases: signed with this machine's debug key until a release key exists.
+-            signingConfig = signingConfigs.getByName("debug")
+-        }
+-    }
+     lint {
+         checkReleaseBuilds = false
+     }
