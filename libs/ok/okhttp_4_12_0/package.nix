@@ -79,7 +79,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   dontConfigure = true;
-  dontUnpack = true;
+  patches = [ ./kotlin-lowercase.patch ];
 
   installPhase = ''
     runHook preInstall
@@ -88,17 +88,17 @@ stdenv.mkDerivation (finalAttrs: {
     tmp="$(mktemp -d)"
 
     # OkHttp.VERSION is normally filled in from java-templates by Gradle.
-    substitute "${finalAttrs.src}/okhttp/src/main/java-templates/okhttp3/OkHttp.kt" \
+    substitute "okhttp/src/main/java-templates/okhttp3/OkHttp.kt" \
       "$tmp/OkHttp.kt" \
       --replace-fail '$projectVersion' '${finalAttrs.version}'
 
-    find "${finalAttrs.src}/okhttp/src/main/kotlin" -name '*.kt' | sort > sources.txt
+    find "okhttp/src/main/kotlin" -name '*.kt' | sort > sources.txt
     echo "$tmp/OkHttp.kt" >> sources.txt
 
     mkdir -p "$tmp/classes"
     ${kotlin}/bin/kotlinc \
-      -language-version 2.0 \
-      -api-version 2.0 \
+      -language-version 2.2 \
+      -api-version 2.2 \
       -Xmetadata-version=2.0.0 \
       -jvm-target 1.8 \
       -classpath "${okio_3_16_4}/okio-jvm-${okio_3_16_4.version}.jar:${animal_sniffer_annotations_1_23}/animal-sniffer-annotations-${animal_sniffer_annotations_1_23.version}.jar:${jsr305_3_0_2}/jsr305-${jsr305_3_0_2.version}.jar:${androidJar}:${sslCp}" \
@@ -106,7 +106,7 @@ stdenv.mkDerivation (finalAttrs: {
       -d "$tmp/classes" \
       @sources.txt
 
-    cp -r "${finalAttrs.src}/okhttp/src/main/resources/." "$tmp/classes/"
+    cp -r "okhttp/src/main/resources/." "$tmp/classes/"
     jar cf "$tmp/okhttp-${finalAttrs.version}.jar" -C "$tmp/classes" .
 
     mkdir -p "$out"

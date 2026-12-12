@@ -1,0 +1,85 @@
+Use the supported locale-aware lowercase API with Kotlin 2.5.
+
+Source: https://github.com/square/okhttp/tree/parent-4.12.0
+Project: Square's OkHttp
+License: Apache-2.0 (LICENSE.txt in the upstream source)
+
+--- a/okhttp/src/main/kotlin/okhttp3/Challenge.kt
++++ b/okhttp/src/main/kotlin/okhttp3/Challenge.kt
+@@ -60,7 +60,7 @@
+   init {
+     val newAuthParams = mutableMapOf<String?, String>()
+     for ((key, value) in authParams) {
+-      val newKey = key?.toLowerCase(US)
++      val newKey = key?.lowercase(US)
+       newAuthParams[newKey] = value
+     }
+     this.authParams = unmodifiableMap<String?, String>(newAuthParams)
+--- a/okhttp/src/main/kotlin/okhttp3/Cookie.kt
++++ b/okhttp/src/main/kotlin/okhttp3/Cookie.kt
+@@ -509,7 +509,7 @@
+             dayOfMonth = matcher.group(1).toInt()
+           }
+           month == -1 && matcher.usePattern(MONTH_PATTERN).matches() -> {
+-            val monthString = matcher.group(1).toLowerCase(Locale.US)
++            val monthString = matcher.group(1).lowercase(Locale.US)
+             month = MONTH_PATTERN.pattern().indexOf(monthString) / 4 // Sneaky! jan=1, dec=12.
+           }
+           year == -1 && matcher.usePattern(YEAR_PATTERN).matches() -> {
+--- a/okhttp/src/main/kotlin/okhttp3/Headers.kt
++++ b/okhttp/src/main/kotlin/okhttp3/Headers.kt
+@@ -210,7 +210,7 @@
+   fun toMultimap(): Map<String, List<String>> {
+     val result = TreeMap<String, MutableList<String>>(String.CASE_INSENSITIVE_ORDER)
+     for (i in 0 until size) {
+-      val name = name(i).toLowerCase(Locale.US)
++      val name = name(i).lowercase(Locale.US)
+       var values: MutableList<String>? = result[name]
+       if (values == null) {
+         values = ArrayList(2)
+--- a/okhttp/src/main/kotlin/okhttp3/MediaType.kt
++++ b/okhttp/src/main/kotlin/okhttp3/MediaType.kt
+@@ -109,8 +109,8 @@
+     fun String.toMediaType(): MediaType {
+       val typeSubtype = TYPE_SUBTYPE.matcher(this)
+       require(typeSubtype.lookingAt()) { "No subtype found for: \"$this\"" }
+-      val type = typeSubtype.group(1).toLowerCase(Locale.US)
+-      val subtype = typeSubtype.group(2).toLowerCase(Locale.US)
++      val type = typeSubtype.group(1).lowercase(Locale.US)
++      val subtype = typeSubtype.group(2).lowercase(Locale.US)
+ 
+       val parameterNamesAndValues = mutableListOf<String>()
+       val parameter = PARAMETER.matcher(this)
+--- a/okhttp/src/main/kotlin/okhttp3/internal/hostnames.kt
++++ b/okhttp/src/main/kotlin/okhttp3/internal/hostnames.kt
+@@ -47,7 +47,7 @@
+   }
+ 
+   try {
+-    val result = IDN.toASCII(host).toLowerCase(Locale.US)
++    val result = IDN.toASCII(host).lowercase(Locale.US)
+     if (result.isEmpty()) return null
+ 
+     // Confirm that the IDN ToASCII result doesn't contain any illegal characters.
+--- a/okhttp/src/main/kotlin/okhttp3/internal/http2/Http2ExchangeCodec.kt
++++ b/okhttp/src/main/kotlin/okhttp3/internal/http2/Http2ExchangeCodec.kt
+@@ -170,7 +170,7 @@
+ 
+       for (i in 0 until headers.size) {
+         // header names must be lowercase.
+-        val name = headers.name(i).toLowerCase(Locale.US)
++        val name = headers.name(i).lowercase(Locale.US)
+         if (name !in HTTP_2_SKIPPED_REQUEST_HEADERS ||
+             name == TE && headers.value(i) == "trailers") {
+           result.add(Header(name, headers.value(i)))
+--- a/okhttp/src/main/kotlin/okhttp3/internal/tls/OkHostnameVerifier.kt
++++ b/okhttp/src/main/kotlin/okhttp3/internal/tls/OkHostnameVerifier.kt
+@@ -80,7 +80,7 @@
+    */
+   private fun String.asciiToLowercase(): String {
+     return when {
+-      isAscii() -> toLowerCase(Locale.US) // This is an ASCII string.
++      isAscii() -> lowercase(Locale.US) // This is an ASCII string.
+       else -> this
+     }
+   }

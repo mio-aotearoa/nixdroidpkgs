@@ -63,8 +63,8 @@ stdenv.mkDerivation (finalAttrs: {
       -Xmulti-platform \
       -Xcommon-sources="$common_sources" \
       -Xexpect-actual-classes \
-      -language-version 2.0 \
-      -api-version 2.0 \
+      -language-version 2.2 \
+      -api-version 2.2 \
       -Xmetadata-version=2.0.0 \
       -jvm-target 1.8 \
       -module-name atomicfu \
