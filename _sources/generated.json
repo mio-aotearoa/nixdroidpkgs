@@ -861,7 +861,7 @@
     },
     "lineage_launcher3": {
         "cargoLock": null,
-        "date": "2026-12-09",
+        "date": "2026-12-12",
         "extract": null,
         "name": "lineage_launcher3",
         "passthru": null,
@@ -871,13 +871,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "b738420da2098e9f8ff5cb0774cab2821920e356",
-            "sha256": "sha256-lfC9ASGbcplXsRi2ly5Uy/qoXZox5HeqGzPPoIGIxZ4=",
+            "rev": "cdbaf5ab58de2cd776730e69ce782831026eaf3d",
+            "sha256": "sha256-Q9m3RKrt9FP0OULKYcqvIcWkZJmNysOBVaIatvJ+G+4=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/LineageOS/android_packages_apps_Launcher3.git"
         },
-        "version": "b738420da2098e9f8ff5cb0774cab2821920e356"
+        "version": "cdbaf5ab58de2cd776730e69ce782831026eaf3d"
     },
     "lineage_prebuilts_bootmgr": {
         "cargoLock": null,

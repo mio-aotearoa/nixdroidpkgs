@@ -610,17 +610,17 @@
   };
   lineage_launcher3 = {
     pname = "lineage_launcher3";
-    version = "b738420da2098e9f8ff5cb0774cab2821920e356";
+    version = "cdbaf5ab58de2cd776730e69ce782831026eaf3d";
     src = fetchgit {
       url = "https://github.com/LineageOS/android_packages_apps_Launcher3.git";
-      rev = "b738420da2098e9f8ff5cb0774cab2821920e356";
+      rev = "cdbaf5ab58de2cd776730e69ce782831026eaf3d";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-lfC9ASGbcplXsRi2ly5Uy/qoXZox5HeqGzPPoIGIxZ4=";
+      sha256 = "sha256-Q9m3RKrt9FP0OULKYcqvIcWkZJmNysOBVaIatvJ+G+4=";
     };
-    date = "2026-12-09";
+    date = "2026-12-12";
   };
   lineage_prebuilts_bootmgr = {
     pname = "lineage_prebuilts_bootmgr";
