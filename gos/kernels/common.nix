@@ -35,8 +35,8 @@
   version ? src.tag,
   src ? fetchgit {
     url = "https://gitlab.com/grapheneos/kernel_pixel_6.1.git";
-    tag = "2026120600";
-    hash = "sha256-uQAyAP0pe4d21viXA9v1L2EoQfDkSrTakJBWYXXAcnU=";
+    tag = "2026121000";
+    hash = "sha256-DStF/IQ0Qgzrqq1ZV8FWU6Cu8/URRIEZ1Ogi00b1df8=";
     fetchSubmodules = true;
     deepClone = false;
     # NO # HASH UNSTABLE # leaveDotGit = true; # seems like something wants .git # needed with and after 20260307 # fatal: not a git repository (or any parent up to mount point /) in the log

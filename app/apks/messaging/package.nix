@@ -5,10 +5,9 @@
   sources,
   jdk17_headless,
   jdk21_headless,
-  gradle_9_8_2,
+  gradle_9_9_3,
   androidSdkBuilder,
   writableTmpDirAsHomeHook,
-  fetchpatch,
 }:
 let
   inherit (sources.grapheneos_messaging)
@@ -21,14 +20,14 @@ let
     s.platform-tools
     s.platforms-android-35
     s.platforms-android-36
-    s."platforms-android-37-0"
+    s.platforms-android-37-1
     s."build-tools-36-0-0"
     s."build-tools-37-0-0"
     s.ndk-28-2-13676358
     s.cmake-3-22-1
   ]);
 
-  gradle = gradle_9_8_2;
+  gradle = gradle_9_9_3;
 
   appPackage = stdenv.mkDerivation (finalAttrs: {
     pname = "messaging";
@@ -53,14 +52,6 @@ let
       ./webdav-sync.patch
       # Allow copying the text of multiple selected messages at once.
       ./multi-select-copy.patch
-      # Conversation + message text search (#458 + #467). Prefer .diff over .patch:
-      # the PR is two commits and mailbox .patch fails under patch(1)/fetchpatch.
-      # Prefer over #427 (dirty competing implementation). #457 already on main.
-      (fetchpatch {
-        name = "Search conversations and messages";
-        url = "https://github.com/GrapheneOS/Messaging/pull/467.diff";
-        hash = "sha256-8x/7D+rpOnDqnhbvdi7JNJQFRSPCh3AutK5dAFACLEE=";
-      })
       # TODO # ./copy-verification-code.patch
       /*
         (fetchpatch {
@@ -100,7 +91,7 @@ let
       ANDROID_SDK_ROOT = "${androidSdk}/share/android-sdk";
       ANDROID_NDK_ROOT = "${androidSdk}/share/android-sdk/ndk/28.2.13676358";
       NDK_ROOT = "${androidSdk}/share/android-sdk/ndk/28.2.13676358";
-      ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = "${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2";
+      ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = "${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2";
     };
 
     preBuild = ''
@@ -112,8 +103,8 @@ let
 
       echo "org.gradle.jvmargs=-Xmx4096m" >> gradle.properties
       cat >> gradle.properties <<EOF
-      android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2
-      org.gradle.project.android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2
+      android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2
+      org.gradle.project.android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2
       EOF
     '';
 
@@ -123,8 +114,8 @@ let
       "-Dorg.gradle.java.home=${jdk17_headless.passthru.home}"
       "-Dorg.gradle.java.installations.auto-download=false"
       "-Dorg.gradle.java.installations.paths=${jdk17_headless.passthru.home},${jdk21_headless.passthru.home}"
-      "-Dandroid.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2"
-      "-Dorg.gradle.project.android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2"
+      "-Dandroid.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2"
+      "-Dorg.gradle.project.android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2"
     ];
 
     installPhase = ''

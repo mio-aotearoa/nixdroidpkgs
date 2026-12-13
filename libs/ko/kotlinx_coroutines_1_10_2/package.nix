@@ -155,9 +155,9 @@ stdenv.mkDerivation (finalAttrs: {
       echo '-Xfragment-refines=concurrent:common,jvm:concurrent'
       echo '-Xexpect-actual-classes'
       echo '-language-version'
-      echo '2.0'
+      echo '2.2'
       echo '-api-version'
-      echo '2.0'
+      echo '2.2'
       echo '-Xmetadata-version=2.0.0'
       echo '-jvm-target'
       echo '1.8'
@@ -192,8 +192,8 @@ stdenv.mkDerivation (finalAttrs: {
     find "${finalAttrs.src}/ui/kotlinx-coroutines-android/src" -name '*.kt' | sort > "$tmp/android.txt"
     mkdir -p "$tmp/android-classes"
     ${kotlin}/bin/kotlinc \
-      -language-version 2.0 \
-      -api-version 2.0 \
+      -language-version 2.2 \
+      -api-version 2.2 \
       -Xmetadata-version=2.0.0 \
       -jvm-target 1.8 \
       -classpath "$tmp/kotlinx-coroutines-core-jvm-${finalAttrs.version}.jar:${coreClasspath}:$tmp/androidx-annotation-stub.jar" \

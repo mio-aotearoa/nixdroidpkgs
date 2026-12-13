@@ -37,8 +37,8 @@ let
       inherit version;
       inherit src;
 
-      gradleBuildFlags = ":lorie-app:assembleRelease";
-      gradleUpdateTask = "${finalAttrs.gradleBuildFlags} :shell-loader:stub:extractDebugAnnotations";
+      gradleBuildTask = ":lorie-app:assembleDefaultRelease";
+      gradleUpdateTask = "${finalAttrs.gradleBuildTask} :shell-loader:stub:extractDebugAnnotations";
 
       mitmCache = gradle.fetchDeps {
         inherit (finalAttrs) pname;
@@ -76,7 +76,7 @@ let
           --replace-fail "\"\\\"\" + (\"git rev-parse HEAD\\n\".execute().getText().trim() ?: (System.getenv('CURRENT_COMMIT') ?: \"NO_COMMIT\")) + \"\\\"\"" "\"\\\"\" + (System.getenv('CURRENT_COMMIT') ?: \"${rev}\") + \"\\\"\""
 
         substituteInPlace shell-loader/build.gradle \
-          --replace-fail "\"\\\"\" + (\"git rev-parse HEAD\\n\".execute().getText().trim() ?: (System.getenv('CURRENT_COMMIT') ?: \"NO_COMMIT\")) + \"\\\"\"" "\"\\\"\" + (System.getenv('CURRENT_COMMIT') ?: \"${rev}\") + \"\\\"\"" \
+          --replace-fail "def commit = \"git rev-parse HEAD\\n\".execute().getText().trim() ?: (System.getenv('CURRENT_COMMIT') ?: \"NO_COMMIT\")" "def commit = System.getenv('CURRENT_COMMIT') ?: \"${rev}\"" \
           --replace-fail "apply from: 'companion-package.gradle'" "// companion packages not needed for APK build"
 
         substituteInPlace lorie-app/build.gradle \
@@ -94,7 +94,7 @@ let
       '';
 
       gradleFlags = [
-        "-xlintVitalRelease"
+        "-x:lorie-app:lintVitalDefaultRelease"
         "-Dorg.gradle.java.installations.auto-download=false"
         "-Dorg.gradle.java.installations.paths=${finalAttrs.env.JAVA_HOME}"
         "-Dandroid.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2"
@@ -106,13 +106,7 @@ let
 
       installPhase = ''
         runHook preInstall
-        apk_path="$(find lorie-app -name "*.apk" | grep -v unaligned | head -n 1)"
-        if [ -z "$apk_path" ]; then
-          echo "Failed to find APK!"
-          find . -name "*.apk"
-          exit 1
-        fi
-        install -Dm644 "$apk_path" "$out/termux-x11.apk"
+        install -Dm644 lorie-app/build/outputs/apk/default/release/termux-x11-default-release.apk "$out/termux-x11.apk"
         runHook postInstall
       '';
 
@@ -148,9 +142,7 @@ mk-apk-package {
         This package is built from source from the upstream master
         branch at commit ${sources.termux_x11.version}.
 
-        F-Droid does not currently ship metadata for this application,
-        so this repo follows the upstream nightly debug universal APK
-        build layout instead.
+        This repository ships the default release flavor.
     '';
   };
 }

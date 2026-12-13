@@ -75,8 +75,9 @@ stdenv.mkDerivation (finalAttrs: {
       -Xmulti-platform \
       -Xcommon-sources="$bytestring_common_sources" \
       -jvm-target 1.8 \
-      -language-version 2.0 \
-      -api-version 2.0 \
+      -language-version 2.2 \
+      -api-version 2.2 \
+      -Xmetadata-version=2.0.0 \
       -opt-in=kotlin.ExperimentalStdlibApi \
       -opt-in=kotlin.io.encoding.ExperimentalEncodingApi \
       -module-name kotlinx-io-bytestring-jvm \
@@ -91,8 +92,9 @@ stdenv.mkDerivation (finalAttrs: {
       -Xmulti-platform \
       -Xcommon-sources="$core_common_sources" \
       -jvm-target 1.8 \
-      -language-version 2.0 \
-      -api-version 2.0 \
+      -language-version 2.2 \
+      -api-version 2.2 \
+      -Xmetadata-version=2.0.0 \
       -opt-in=kotlin.ExperimentalStdlibApi \
       -opt-in=kotlin.io.encoding.ExperimentalEncodingApi \
       -classpath "$tmp/kotlinx-io-bytestring-jvm-${finalAttrs.version}.jar" \

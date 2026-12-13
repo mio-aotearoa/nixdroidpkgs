@@ -82,8 +82,8 @@ stdenv.mkDerivation (finalAttrs: {
       -Xmulti-platform \
       -Xcommon-sources="$core_common" \
       -Xexpect-actual-classes \
-      -language-version 2.0 \
-      -api-version 2.0 \
+      -language-version 2.2 \
+      -api-version 2.2 \
       -Xmetadata-version=2.0.0 \
       -jvm-target 1.8 \
       -opt-in=kotlinx.serialization.InternalSerializationApi \
@@ -102,8 +102,8 @@ stdenv.mkDerivation (finalAttrs: {
       -Xmulti-platform \
       -Xcommon-sources="$json_common" \
       -Xexpect-actual-classes \
-      -language-version 2.0 \
-      -api-version 2.0 \
+      -language-version 2.2 \
+      -api-version 2.2 \
       -Xmetadata-version=2.0.0 \
       -jvm-target 1.8 \
       -opt-in=kotlinx.serialization.InternalSerializationApi \

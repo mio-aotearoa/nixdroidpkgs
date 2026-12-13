@@ -1,0 +1,226 @@
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index 4126009..06e12e6 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -11925,6 +11925,15 @@
+     <!-- The title used in USB Preferences which provides the user with the control over this
+          device's power role. -->
+     <string name="usb_power_title">Power options</string>
++    <!-- The title used in USB Preferences for the section that controls charging. -->
++    <string name="usb_charging_title">Charging</string>
++    <!-- The option in USB Preferences for disabling charging while keeping USB data working. -->
++    <string name="usb_limit_charging_title">Stop charging</string>
++    <!-- The summary text that appears under the 'Stop charging' option. [CHAR LIMIT=NONE] -->
++    <string name="usb_limit_charging_summary">Don\'t charge the battery while a USB cable is connected. Data transfer keeps working.</string>
++    <!-- The summary text that appears under the 'Stop charging' option when the device does not
++         support limiting power transfer over USB. -->
++    <string name="usb_limit_charging_not_supported">Not supported by this device</string>
+     <!-- The title used in USB Preferences which lets the user control the options for the file
+          transfer mode. -->
+     <string name="usb_file_transfer_title">File transfer options</string>
+diff --git a/res/xml/usb_details_fragment.xml b/res/xml/usb_details_fragment.xml
+index 2f58c39..509bf03 100644
+--- a/res/xml/usb_details_fragment.xml
++++ b/res/xml/usb_details_fragment.xml
+@@ -39,6 +39,10 @@
+         android:key="usb_transcode_mtp"
+         android:title="@string/usb_file_transfer_title"/>
+ 
++    <PreferenceCategory
++        android:key="usb_details_charging"
++        android:title="@string/usb_charging_title"/>
++
+     <PreferenceCategory
+         android:key="usb_details_power_role"
+         android:title="@string/usb_power_title"/>
+diff --git a/src/com/android/settings/connecteddevice/usb/UsbBackend.java b/src/com/android/settings/connecteddevice/usb/UsbBackend.java
+index f24e00f..709c9a8 100644
+--- a/src/com/android/settings/connecteddevice/usb/UsbBackend.java
++++ b/src/com/android/settings/connecteddevice/usb/UsbBackend.java
+@@ -132,6 +132,14 @@ public class UsbBackend {
+         return mPortStatus == null ? DATA_ROLE_NONE : mPortStatus.getCurrentDataRole();
+     }
+ 
++    public int setLimitPowerTransfer(boolean enable) {
++        updatePorts();
++        if (mPort == null) {
++            return UsbPort.ENABLE_LIMIT_POWER_TRANSFER_ERROR_OTHER;
++        }
++        return mPort.enableLimitPowerTransfer(enable);
++    }
++
+     public void setPowerRole(int role) {
+         int newDataRole = getDataRole();
+         if (!areAllRolesSupported()) {
+diff --git a/src/com/android/settings/connecteddevice/usb/UsbDetailsFragment.java b/src/com/android/settings/connecteddevice/usb/UsbDetailsFragment.java
+index ea7f5fa..0feac88 100644
+--- a/src/com/android/settings/connecteddevice/usb/UsbDetailsFragment.java
++++ b/src/com/android/settings/connecteddevice/usb/UsbDetailsFragment.java
+@@ -125,6 +125,7 @@ public class UsbDetailsFragment extends DashboardFragment {
+         ret.add(new UsbDetailsConnectedDevicesController(context, fragment, usbBackend));
+         ret.add(new UsbDetailsDataRoleController(context, fragment, usbBackend));
+         ret.add(new UsbDetailsFunctionsController(context, fragment, usbBackend));
++        ret.add(new UsbDetailsLimitChargingController(context, fragment, usbBackend));
+         ret.add(new UsbDetailsPowerRoleController(context, fragment, usbBackend));
+         ret.add(new UsbDetailsTranscodeMtpController(context, fragment, usbBackend));
+         ret.add(new UsbDetailsPciTunnelingController(context, fragment, usbBackend));
+diff --git a/src/com/android/settings/connecteddevice/usb/UsbDetailsLimitChargingController.java b/src/com/android/settings/connecteddevice/usb/UsbDetailsLimitChargingController.java
+new file mode 100644
+index 0000000..ef2b6ae
+--- /dev/null
++++ b/src/com/android/settings/connecteddevice/usb/UsbDetailsLimitChargingController.java
+@@ -0,0 +1,154 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.connecteddevice.usb;
++
++import android.content.Context;
++import android.content.SharedPreferences;
++import android.hardware.usb.UsbPort;
++
++import androidx.annotation.Nullable;
++import androidx.preference.Preference;
++import androidx.preference.Preference.OnPreferenceClickListener;
++import androidx.preference.PreferenceCategory;
++import androidx.preference.PreferenceScreen;
++import androidx.preference.SwitchPreferenceCompat;
++import androidx.preference.TwoStatePreference;
++
++import com.android.settings.R;
++import com.android.settings.Utils;
++
++/**
++ * Controls the switch that stops the device from charging over USB while still allowing data
++ * transfer.
++ *
++ * <p>{@link UsbPort#enableLimitPowerTransfer(boolean)} disables charging until the port is
++ * disconnected, so the user's choice is persisted and applied again on every connection.
++ */
++public class UsbDetailsLimitChargingController extends UsbDetailsController
++        implements OnPreferenceClickListener {
++    private static final String KEY_USB_LIMIT_CHARGING = "usb_limit_charging";
++    private static final String PREFS_NAME = "usb_details_prefs";
++    private static final String PREF_LIMIT_CHARGING = "limit_charging";
++
++    @Nullable
++    private PreferenceCategory mPreferenceCategory;
++    @Nullable
++    private TwoStatePreference mSwitchPreference;
++    private final SharedPreferences mPrefs;
++
++    /** Whether the limit was already (re)applied for the current connection. */
++    private boolean mAppliedForCurrentConnection;
++    private boolean mSupported = true;
++
++    public UsbDetailsLimitChargingController(
++            Context context, UsbDetailsFragment fragment, UsbBackend backend) {
++        super(context, fragment, backend);
++        mPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
++    }
++
++    @Override
++    public void displayPreference(PreferenceScreen screen) {
++        super.displayPreference(screen);
++        mPreferenceCategory = screen.findPreference(getPreferenceKey());
++        if (mPreferenceCategory == null) {
++            return;
++        }
++        mSwitchPreference = new SwitchPreferenceCompat(mPreferenceCategory.getContext());
++        mSwitchPreference.setTitle(R.string.usb_limit_charging_title);
++        mSwitchPreference.setSummary(R.string.usb_limit_charging_summary);
++        mSwitchPreference.setKey(KEY_USB_LIMIT_CHARGING);
++        mSwitchPreference.setOnPreferenceClickListener(this);
++        mPreferenceCategory.addPreference(mSwitchPreference);
++    }
++
++    @Override
++    protected void refresh(boolean connected, long functions, int powerRole, int dataRole) {
++        if (mPreferenceCategory == null || mSwitchPreference == null) {
++            return;
++        }
++        if (!connected) {
++            mAppliedForCurrentConnection = false;
++            mPreferenceCategory.setEnabled(false);
++            mSwitchPreference.setChecked(isLimitChargingRequested());
++            return;
++        }
++        if (!mAppliedForCurrentConnection) {
++            mAppliedForCurrentConnection = true;
++            if (isLimitChargingRequested()) {
++                setLimitCharging(true);
++            }
++        }
++        mSwitchPreference.setChecked(isLimitChargingRequested());
++        mPreferenceCategory.setEnabled(mSupported);
++    }
++
++    @Override
++    public boolean onPreferenceClick(Preference preference) {
++        if (mSwitchPreference == null) {
++            return true;
++        }
++        final boolean enable = mSwitchPreference.isChecked();
++        if (!Utils.isMonkeyRunning()) {
++            setLimitCharging(enable);
++        } else {
++            mSwitchPreference.setChecked(!enable);
++        }
++        return true;
++    }
++
++    private boolean isLimitChargingRequested() {
++        return mPrefs.getBoolean(PREF_LIMIT_CHARGING, false);
++    }
++
++    private boolean setLimitCharging(boolean enable) {
++        int result = mUsbBackend.setLimitPowerTransfer(enable);
++        switch (result) {
++            case UsbPort.ENABLE_LIMIT_POWER_TRANSFER_SUCCESS:
++                mSupported = true;
++                mPrefs.edit().putBoolean(PREF_LIMIT_CHARGING, enable).apply();
++                mSwitchPreference.setSummary(R.string.usb_limit_charging_summary);
++                mSwitchPreference.setChecked(enable);
++                if (mPreferenceCategory != null) {
++                    mPreferenceCategory.setEnabled(true);
++                }
++                return true;
++            case UsbPort.ENABLE_LIMIT_POWER_TRANSFER_ERROR_NOT_SUPPORTED:
++                mSupported = false;
++                mPrefs.edit().putBoolean(PREF_LIMIT_CHARGING, false).apply();
++                mSwitchPreference.setSummary(R.string.usb_limit_charging_not_supported);
++                mSwitchPreference.setChecked(false);
++                if (mPreferenceCategory != null) {
++                    mPreferenceCategory.setEnabled(false);
++                }
++                return false;
++            default:
++                mSwitchPreference.setSummary(R.string.usb_switching_failed);
++                mSwitchPreference.setChecked(!enable);
++                return false;
++        }
++    }
++
++    @Override
++    public boolean isAvailable() {
++        return !Utils.isMonkeyRunning();
++    }
++
++    @Override
++    public String getPreferenceKey() {
++        return "usb_details_charging";
++    }
++}

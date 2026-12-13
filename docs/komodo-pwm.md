@@ -20,7 +20,7 @@ Every reboot is guaranteed to start in stock behavior:
 2. **The selection is RAM-only.** Settings writes `sys.komodo_high_emission_frequency_mode`. It reads empty after a reboot and Settings treats the empty value as Off.
 3. **Init restores the module parameters at early boot.** Mode triggers require `sys.boot_completed=1`.
 
-## Next firmware mode mapping
+## Mode mapping in the deployed build (`cc21d553`)
 
 These modes supersede the `a68b7639` mapping used to interpret the earlier tests.
 
@@ -73,7 +73,83 @@ These trials recorded visible behavior. The active panel parameters, refresh rat
 
 The historical [mode table at `a68b7639`](https://github.com/mio-19/repo/blob/a68b763934cd2e56cb56aee384cf7bae9c2b6cdd/docs/komodo-pwm.md#what-each-mode-sets) records the full mapping for that patch revision.
 
-## Next test session
+## Komodo observations, 2026-12-13 (GrapheneOS `2026120600`)
+
+| Selected mode | On-device result |
+| --- | --- |
+| Off | Normal. |
+| Mode 1 | Lock and unlock, then high and low brightness: normal. |
+| Mode 2 | Screen off/on, then high and low brightness: normal. |
+| Mode 3 | Screen off/on: the display blacked out several times. A second screen off/on looked normal. |
+
+The Settings list has five entries (Off and Mode 0–3), so the deployed build carries the `cc21d553` four-trial mapping. Mode 1 sends the native byte on the stock sequence, Mode 2 adds the F0/F7/F0 wrapper, and Mode 3 sends `0x03`/`0x83` on the stock sequence.
+
+All modes were selected in one boot, without a reboot between them, so each mode was written over the previous state. No yellow tint or flashing was reported, including at high brightness. The first session did not measure the PWM rate. The wrapper alone (Mode 2) caused no failure, so the wrapper is not the source of the earlier wake failures.
+
+After a reboot, selecting Mode 3 directly gave a normal display. The blackouts therefore do not reproduce reliably, and they may belong to the live mode switching rather than to the `0x03`/`0x83` byte. A clean run from a fresh boot then showed the same PWM rate as Off under the phone camera, so the `0x03`/`0x83` byte does not change the rate.
+
+### What this closes
+
+The one-byte form on the stock sequence has no effect: the native byte matches Off, and the `0x03` byte looks normal but leaves the rate unchanged. The wrapper adds no visible change either. The only write that has ever raised the rate is the four-byte `0x21` payload, which also produced the yellow tint and the blackouts. The remaining useful question is which byte of that payload causes the rise, because another payload might raise the rate without the tint.
+
+## Next experiment design (build `2026121000`)
+
+### What reading the Pixel 8 Pro driver again changes
+
+`updateing`'s commit is titled *panel: hk3: change PWM frequency & pixel-on ratio*. Its payload is register `0xBD` on page `0x01`, index `0x21`, then four bytes. The first byte carries the early-exit bit. HK3 stock sends `01 83 03 03` (`81 83 03 03` outside early exit). The override sends `00 43 43 03` (`80 43 43 03`), so HK3 changes the low bit of the first byte and the last two bytes: `83 03` becomes `43 43`.
+
+The port did not copy the first-byte rule. It hard-coded `0x01` and always sent `01 43 43 03`, so on KM4 only the last two bytes ever differed from HK3 stock.
+
+KM4 stock writes the same page but sends one byte to `0xBD`, and it uses index `0x21` with a single byte for TE gating (`0x01` or `0x41`). Two things follow. First, we never tested the reference payload: every past run sent the override, never HK3's stock bytes. Second, the old port sent an extra command `BD 01 43 43 03` before `BD 21 …`, and HK3 never sends it; it writes three bytes to index `0x01`. Every four-byte failure so far came from a build that sent that extra command. `a68b7639` added a write-form mode that drops it, but no recorded trial used that mode.
+
+Three questions are open:
+
+1. Does KM4 accept four bytes at index `0x21`, or does the payload spill into the next indices?
+2. Does HK3's stock payload change the image or the rate on KM4?
+3. Did the extra `BD 01` command cause part of the tint and the blackouts?
+
+### Phase 0: make the measurement honest
+
+Every trial records the refresh rate, the slider position, the camera exposure and the band count. A 120 Hz to 60 Hz change alone alters the banding, and no past run recorded the rate. Without this, a "higher PWM" result can be a refresh-rate change. ADB `dumpsys SurfaceFlinger` shows the rate, and so does the developer option *Show refresh rate*.
+
+Two build changes support this:
+
+- Log the brightness path. `ea_panel_calc_backlight()` should print the requested brightness, the floor and the scale it requests, so `dmesg` shows whether the matrix is used.
+- Prove the matrix applies. One trial forces a fixed 50 percent matrix scale at floor `600`. If the screen does not become uniformly dimmer, the matrix override never reaches the display, and the whole compensation route is dead.
+
+### Phase 1: brightness floor sweep (no panel register writes)
+
+Use one fixed slider position near 30 percent and change only the floor.
+
+| Trial | `linear_matrix_application_threshold` | Question |
+| --- | --- | --- |
+| F1 | `600` | Today's floor. |
+| F2 | `1200` | Does a higher floor reduce the band count at the same visual brightness? |
+| F3 | `2047` | Mid floor. |
+| F4 | `3000` | High floor. |
+
+If the band count falls as the floor rises, digital dimming is a usable answer and needs no panel register writes. If the band count never changes, the panel's rate does not depend on brightness and this route is closed.
+
+### Phase 2: `0x21` payload family (one trial per boot)
+
+Keep the wrapper off and compensation off. Write only `BD 21 <four bytes>`; drop the extra `BD 01` command.
+
+| Trial | Payload | Question |
+| --- | --- | --- |
+| P1 | `21 01 83 03 03` | HK3 stock bytes. Does KM4 accept four bytes at index `0x21`, and does the image stay correct? Stop Phase 2 on any artifact. |
+| P2 | `21 01 43 43 03` | The override bytes behind the port's `0x01`. Positive control: the rate must rise again. If it does not, the earlier rise had another cause. |
+| P3 | `21 01 83 43 03` | Byte 2 only. |
+| P4 | `21 01 83 03 43` | Byte 3 only. |
+
+P1 and P2 both keep the first byte at `0x01`, so they differ only in bytes 2 and 3. That is exactly the change that raised the rate in the HK3 test.
+
+P1 is the gate. If P1 breaks the display, KM4 does not accept a four-byte payload and the whole family is closed; no further P trials. If P1 is clean and P2 raises the rate, then P3 and P4 show which byte does it. If P1 is clean and changes nothing, then P2's rise comes from the `43 43` bytes only, and the tint is part of that same change.
+
+### Order and safety
+
+Run Phase 1 first. It cannot black out the panel, it costs one reboot per floor only if needed, and its result decides whether Phase 2 is worth the risk. In Phase 2, one payload per boot, and reboot after any artifact. Every trial stays RAM-only and returns to stock on reboot.
+
+## Earlier plan (2026-12-08 session, superseded)
 
 ### Verify the installed build and collect a baseline
 

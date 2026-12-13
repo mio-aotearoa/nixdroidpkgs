@@ -68,9 +68,9 @@ stdenv.mkDerivation (finalAttrs: {
       echo '-Xexpect-actual-classes'
       # Match Maven Central metadata so Kotlin <2.4 app compilers can read the jar.
       echo '-language-version'
-      echo '2.0'
+      echo '2.2'
       echo '-api-version'
-      echo '2.0'
+      echo '2.2'
       echo '-Xmetadata-version=2.0.0'
       echo '-jvm-target'
       echo '1.8'
