@@ -3,21 +3,23 @@
   buildGradlePackage,
   cargo-ndk,
   fetchFromGitHub,
-  gradle_9_9_2,
+  gradle_9_9_3,
   jdk21_headless,
   lib,
   mk-apk-package,
   rust-bin,
   rustPlatform,
+  nix-update,
+  writeShellScriptBin,
   writableTmpDirAsHomeHook,
 }:
 let
-  version = "0.1.6";
+  version = "0.1.7";
   src = fetchFromGitHub {
     owner = "thtbee";
     repo = "nectarlink";
     tag = "v${version}";
-    hash = "sha256-l/b7qZDpR5wkKxbVCbGdbKed4CGbrKAdgsz6NIDdBoQ=";
+    hash = "sha256-BYSZc0yi/Y40btxmbasreTKGgRM6AV4aT4p0noFeyv4=";
   };
 
   androidSdk = androidSdkBuilder (s: [
@@ -26,7 +28,7 @@ let
     s.cmdline-tools-latest
     s.ndk-30-0-16248370
     s.platform-tools
-    s.platforms-android-37-0
+    s.platforms-android-37-1
   ]);
   sdkRoot = "${androidSdk}/share/android-sdk";
   aapt2 = "${sdkRoot}/build-tools/37.0.0/aapt2";
@@ -41,13 +43,13 @@ let
   cargoDeps = rustPlatform.fetchCargoVendor {
     pname = "nectarlink";
     inherit version src;
-    hash = "sha256-YKW+XhgpWT65uPuG/JpeRzBKn2bYwIrWtHZF4lNSe40=";
+    hash = "sha256-LqyHucoy3lgOoQTanr5000KuxWG0RXwZL3XSSijseoQ=";
   };
 
   appPackage = buildGradlePackage {
     pname = "nectarlink";
     inherit version src cargoDeps;
-    gradle = gradle_9_9_2;
+    gradle = gradle_9_9_3;
     buildJdk = jdk21_headless;
     lockFile = ./gradle.lock;
 
@@ -60,13 +62,6 @@ let
     ];
 
     dontCargoUseSystemLibs = true;
-
-    postPatch = ''
-      # The repository's signing script signs the release APK.
-      substituteInPlace android/app/build.gradle.kts \
-        --replace-fail 'signingConfig = if (keystore != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")' \
-          'signingConfig = null'
-    '';
 
     env = {
       JAVA_HOME = jdk21_headless.passthru.home;
@@ -85,16 +80,29 @@ let
       "-Dorg.gradle.project.android.aapt2FromMavenOverride=${aapt2}"
       "-Pnectarlink.abis=arm64-v8a,armeabi-v7a"
     ];
-    gradleBuildFlags = [ ":app:assembleRelease" ];
+    gradleBuildFlags = [ ":app:assembleFdroidRelease" ];
 
     installPhase = ''
       runHook preInstall
       mkdir -p "$out"
-      mv app/build/outputs/apk/release/app-release-unsigned.apk "$out/nectarlink.apk"
+      mv app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk "$out/nectarlink.apk"
       runHook postInstall
     '';
 
-    passthru = { inherit androidSdk cargoDeps rustToolchain; };
+    passthru = {
+      inherit androidSdk cargoDeps rustToolchain;
+      updateScript = writeShellScriptBin "update-nectarlink" ''
+        set -euo pipefail
+
+        package_file="app/apks/nectarlink/package.nix"
+        package_attr=".#apk_nectarlink"
+        fake_hash="${lib.fakeHash}"
+        . "${../_shared/update-script-helpers.sh}"
+        ${lib.getExe nix-update} --flake --src-only "$@" apk_nectarlink
+        refresh_update_deps cargoDeps.vendorStaging
+        refresh_gradle_lock ${gradle_9_9_3.version} app/apks/nectarlink/gradle.lock android
+      '';
+    };
 
     meta = {
       description = "Sync notifications, clipboard, files, and more between Android and desktop";

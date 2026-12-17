@@ -1,0 +1,20 @@
+diff --git a/package-lock.json b/package-lock.json
+index bcec1d2..c618dc5 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -61,7 +61,6 @@
+     },
+     "node_modules/@capacitor/core": {
+       "version": "8.5.0",
+-      "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "tslib": "^2.1.0"
+@@ -946,7 +945,6 @@
+     },
+     "node_modules/tslib": {
+       "version": "2.8.1",
+-      "dev": true,
+       "license": "0BSD"
+     },
+     "node_modules/typescript": {

@@ -2095,12 +2095,12 @@
   }
  },
  "https://repo.maven.apache.org/maven2": {
-  "com/auroraoss#gplayapi/4.0.0": {
-   "module": "sha256-opiD3LenIbDANFEfWHdJBO9Cau4bu6lEp9LMHkp9t6U=",
-   "pom": "sha256-is+qyeCsts+Rn6UvItQjmfo4nXx6iDLUu2aZdpVcG8U="
+  "com/auroraoss#gplayapi/4.0.1": {
+   "module": "sha256-W5xDnPCE2Ax+1LIpxe6vaF9jZxHJzmH06BF0BPXN8+Q=",
+   "pom": "sha256-VBBobq6RRQsqb7NLTqgtZqArhag85MC3Qyskq72Efk4="
   },
-  "com/auroraoss/gplayapi/4.0.0/gplayapi-4.0.0": {
-   "aar": "sha256-6sOd3J9czIXfQLFTegi+HzMWlNueQBuh+cBMjNY1exs="
+  "com/auroraoss/gplayapi/4.0.1/gplayapi-4.0.1": {
+   "aar": "sha256-p+Yo+23SEr2qjOy+mTZh8cjUT9NO9z4huZjtHr8uqek="
   },
   "com/google/accompanist#accompanist-drawablepainter/0.37.3": {
    "module": "sha256-M/O1/0mKSsp0U3Nccx7zo+X3FBkdEjKijeg/dtNC1VY=",
@@ -2389,6 +2389,13 @@
   },
   "io/coil-kt/coil3/coil-network-okhttp-android/3.6.3/coil-network-okhttp-android-3.6.3": {
    "aar": "sha256-+7mdybITog7xUyQ3kDRtcZqxxSOOvuBIBnWgLwDCmeo="
+  },
+  "io/github/iamr0s#Dhizuku-API/2.7.0": {
+   "module": "sha256-0T5lGgK2YsIJ4aP1aDCeQXLQYzf10ut5EM8aUA4iIH0=",
+   "pom": "sha256-B2yrjKMYgZMFz6kKCrhDKWmxNEb1BmTMKJkez1DFxII="
+  },
+  "io/github/iamr0s/Dhizuku-API/2.7.0/Dhizuku-API-2.7.0": {
+   "aar": "sha256-jRgi3Nj5irXAINL09OEI1nGmnYsVRP8L8l6Ub+X+K80="
   },
   "jakarta/inject#jakarta.inject-api/2.0.1": {
    "jar": "sha256-99yYBi/M8UEmq7dRtk+rEsMSVm6MvchINZi//OqTr3w=",
@@ -2779,6 +2786,13 @@
    "jar": "sha256-H61ua+dVd4Hk0zcp1Jrhzcj92m/kd7sMxozjUer9+6s=",
    "module": "sha256-0wfKd6VOGKwe8artTlu+AUvS9J8p4dL4E+R8J4KDGVs=",
    "pom": "sha256-zauSmjuVIR9D0gkMXi0N/oRllg43i8MrNYQdqzJEM6Y="
+  },
+  "org/lsposed/hiddenapibypass#hiddenapibypass/6.2": {
+   "module": "sha256-Z47dRXsnpjefi/TQi6RaOdThPsv7Yk8UMJi25xvA448=",
+   "pom": "sha256-36VHxK0opohQjLjuNZImXRk/7A6+qACgJIN9Me/leJo="
+  },
+  "org/lsposed/hiddenapibypass/hiddenapibypass/6.2/hiddenapibypass-6.2": {
+   "aar": "sha256-3NvW/I9w1yKwZwDL4wiI3tXTKbwwiNOtkt7dvciJXbM="
   },
   "org/ow2#ow2/1.5.1": {
    "pom": "sha256-Mh3bt+5v5PU96mtM1tt0FU1r+kI5HB92OzYbn0hazwU="

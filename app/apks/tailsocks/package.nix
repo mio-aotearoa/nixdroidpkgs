@@ -7,6 +7,7 @@
   lib,
   jdk25_headless,
   fetchFromGitHub,
+  fetchurl,
 
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
@@ -39,28 +40,38 @@ let
 
   gradle = gradle_9_2_1;
 
-  version = "6.8.5";
+  version = "6.9.0";
+
   src = fetchFromGitHub {
     owner = "bropines";
     repo = "tailsocks";
     name = "tailsocks-${version}-source";
     tag = "v${version}";
-    hash = "sha256-J2IOE8I15jZVQIguJVmj0qJpVOni71YoUYiLuyxjJw0=";
+    hash = "sha256-uLMJAJ/YBzwQvgutxdM6rUAwRjHdDZO5MrwcmlM8sG4=";
   };
+
+  go = go_1_27.overrideAttrs (_: rec {
+    version = "1.27.5";
+    src = fetchurl {
+      url = "https://go.dev/dl/go${version}.src.tar.gz";
+      hash = "sha256-cri6xmlmaxpycG8HA7q/iTbzFhg6/UzcR5rbKlmzR3k=";
+    };
+  });
 
   tailscaleVersion = "1.106.4";
   # Gitlink at appctr/tailscale_src in the app release.
-  tailscaleCommit = "4ac5eab98642f670321be5e9e46dfb0dcba6b18f";
-  # git rev-parse v6.8.5^{}
-  appCommit = "9cb50dbdaace47eb53bc29c9212b6690adfe7095";
-  # TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d_%H%M%S v6.8.5^{}
-  appCommitTime = "20261208_160548";
+  tailscaleCommit = "852fa2631af466889bd738db3f515496bf9f76d8";
+  # git rev-parse v6.9.0^{}
+  appCommit = "6e21b0fcd998125fc1d2bda61e16b240cc7ce698";
+  # TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d_%H%M%S v6.9.0^{}
+  appCommitTime = "20261214_235707";
 
   tailscaleSrc = fetchFromGitHub {
     owner = "bropines";
     repo = "tailsocks-core";
+    name = "tailsocks-tailscale-source";
     rev = tailscaleCommit;
-    hash = "sha256-A1FJDRintThYBuYZ84g7g1ckdk3IeCuexDkxp4l7MWA=";
+    hash = "sha256-zjpNMzkiCr7JLWHFScwXk5b+G6M2v6LoMtDTaqTF86I=";
   };
 
   hevSocks5Tunnel = fetchFromGitHub {
@@ -82,7 +93,7 @@ let
     inherit version src;
 
     nativeBuildInputs = [
-      go_1_27
+      go
       curl
       cacert
       patch
@@ -91,7 +102,7 @@ let
 
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
-    outputHash = "sha256-lftrrVhvDwSINBCQlVlikGB5SVwpKCwedUBWW62a/To=";
+    outputHash = "sha256-etNINYbeyryFuktgGbzaKS8cEBveJXHIYl6pz/Amb4Q=";
 
     dontConfigure = true;
     dontFixup = true;
@@ -153,7 +164,7 @@ let
     inherit version src;
 
     nativeBuildInputs = [
-      go_1_27
+      go
       jdk25_headless
       patch
       unzip
@@ -391,6 +402,7 @@ let
         rm -rf "$lock_tmp/app/src/main/jni/hev-socks5-tunnel"
         mkdir -p "$lock_tmp/app/src/main/jniLibs" "$lock_tmp/app/src/main/jni/hev-socks5-tunnel"
         cp -a "$bridge/jniLibs/." "$lock_tmp/app/src/main/jniLibs/"
+        chmod -R u+w "$lock_tmp/app/src/main/jniLibs"
         cp -R ${hevSocks5Tunnel}/. "$lock_tmp/app/src/main/jni/hev-socks5-tunnel/"
         chmod -R u+w "$lock_tmp/app/src/main/jni/hev-socks5-tunnel"
         short_commit="$(sed -n 's/^[[:space:]]*appCommit = "\([^"]*\)";/\1/p' "$package_file" | head -n 1 | cut -c1-6)"

@@ -1,0 +1,125 @@
+{
+  "common": [
+    {
+      "pname": "Microsoft.Android.Ref.36",
+      "version": "36.1.2",
+      "hash": "sha512-jpjn+/eVFEugBxno/KjNwG0+XIyJKNli27ZoO+6dSZzaQw5hdTq5wdyyJ3GE5x0IwG3ELbntTYSXFGZ8JWJQWQ=="
+    },
+    {
+      "pname": "Microsoft.Android.Runtime.36.android",
+      "version": "36.1.2",
+      "hash": "sha512-is9/J/B7ekXQs+JTCi/RhJWZA2THzncGi7NLtXRMWEzbZjKXnUB21qGk50Cze+5RayAXRIHb+fkgBC63gg6pCQ=="
+    },
+    {
+      "pname": "Microsoft.Android.Runtime.Mono.36.android-arm64",
+      "version": "36.1.2",
+      "hash": "sha512-E6OqVq8yp///NrGN/onqxkbnq4PIsSg8GOFiePWOyBSv7HvwSnfUhizdnO4NeI1Kc3onJ3zAO/KB8YYaf366xg=="
+    },
+    {
+      "pname": "Microsoft.Android.Runtime.Mono.36.android-x64",
+      "version": "36.1.2",
+      "hash": "sha512-KTVfWPP992nUeTQudWaJ+IL1n+EfAwKyaNzt/OQwZ663uUlI0qabbCzM1zfDaOWYeWzNfQjwhIa2NGiqKHEk+w=="
+    },
+    {
+      "pname": "Microsoft.NET.Runtime.MonoAOTCompiler.Task",
+      "version": "10.0.15",
+      "hash": "sha512-SuQrYFIF5UVYNWXu7MlPNoQkeRVPQck+MWTHdu3do9cby3uDW9P6LWNbWNXSi3Jaw8Az/+FFpjaRZ5D9azGoJw=="
+    },
+    {
+      "pname": "Microsoft.NET.Runtime.MonoTargets.Sdk",
+      "version": "10.0.15",
+      "hash": "sha512-bWQ1hoXPsWsZcdFgCH2uu0BObE/dee7vvmxwSsE5EpZaJlxk5f6XtNJ1fq/B8i3FtFf+8uOs+99qfxf6wWMeIw=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.Mono.android-arm64",
+      "version": "10.0.15",
+      "hash": "sha512-IZGY8iGvtVsn0ytaqvMwqvpSt01z2Xmh03KPNLQSMWEFs6eF+XkvwGiDk09wNhah36w1CYW2OKGYnc8XZYQBEw=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.Mono.android-x64",
+      "version": "10.0.15",
+      "hash": "sha512-73rCBzmIu1Z4eX1bVrUP4YdhH5IosYp0d/tY+XTC3n2fgTXmb0XU4zuaVEosElHogIkPjKfkWRjsldBjNqiDYg=="
+    }
+  ],
+  "x86_64-linux": [
+    {
+      "pname": "Microsoft.Android.Sdk.Linux",
+      "version": "36.1.2",
+      "hash": "sha512-91at+l7+z2XmrJbSp00mLTKDrA43e/pbTRnDCDwp9IBTRGCOmRQG3vkE3wBmA/J5k3KF4l6NibkqpHveplG23g=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-arm",
+      "version": "10.0.15",
+      "hash": "sha512-knAdP7RUvf6iD5fRunXROBjUHP73Low/J+DRiUjM9Ff4D87i7CIpEVXe2F7MTtcWq5yB4Q5Q7ElAlhFVRtzIgg=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-arm64",
+      "version": "10.0.15",
+      "hash": "sha512-x9gDJcT1SB0s4WI/4jTGOLo64Xl3OwNtCQfTKUCmt4eTvOWqVmTwPa1QtRhgLr7EZm/2rC9FUNxXoPyXeVTj9w=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-x86",
+      "version": "10.0.15",
+      "hash": "sha512-irCWNpa4MCvXljppD64BnfLT+FBmD/zPYyrp0eQsSczMdxYblpvGsKRovTgniJlyNEvziuRksXSJP8lHsJeKIg=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-x64",
+      "version": "10.0.15",
+      "hash": "sha512-H3Aqc91wYj4f0AnTZpFgwmdiCSMhQQ+xud/vnVfYTEpPl/g//lyP7HzWge0B1UiAQe/YNQ/6V36glu55bYZ2QQ=="
+    }
+  ],
+  "aarch64-linux": [
+    {
+      "pname": "Microsoft.Android.Sdk.Linux",
+      "version": "36.1.2",
+      "hash": "sha512-91at+l7+z2XmrJbSp00mLTKDrA43e/pbTRnDCDwp9IBTRGCOmRQG3vkE3wBmA/J5k3KF4l6NibkqpHveplG23g=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.AOT.linux-arm64.Cross.android-arm",
+      "version": "10.0.15",
+      "hash": "sha512-BNISj/b9ku/QZHpuSkSGvKs6f4CSzqqcAyi2gIampZVgWpmRZwS/yDS0j/R0xWdAxkYd1OIu8sokw6O7f9bzRQ=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.AOT.linux-arm64.Cross.android-arm64",
+      "version": "10.0.15",
+      "hash": "sha512-Yd3UnGjON2r3B4B4Q/oeGL0S1lp4TGxqbuVce6gkZUrI43pkWIXlAl7/9ZVlb8ec6vKp9JD2AuaToumLzHC3RA=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.AOT.linux-arm64.Cross.android-x86",
+      "version": "10.0.15",
+      "hash": "sha512-KfhX/qxa/NOZdfgD/QeNoI1adCH/kfACaMByosSoJOfQ5cKu+a7Xk4R4O2htbBSZrKISjXs7L05pKpzQd0ZKTw=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.AOT.linux-arm64.Cross.android-x64",
+      "version": "10.0.15",
+      "hash": "sha512-UK5CgjH1SrGn/ItD9SeBMb1jaUO6t8L6XOT6v5SkCSHWCmudB3yeeQaqUlpZPZ+pte1WyrUVQcsgT3gOexMY3A=="
+    }
+  ],
+  "aarch64-darwin": [
+    {
+      "pname": "Microsoft.Android.Sdk.Darwin",
+      "version": "36.1.2",
+      "hash": "sha512-qpxBDgp7XaMN64nRDij6bHR0mDB69oCh34DFSum3TudjNHhaUc+1YPuQlKL7LYDOZqd20O4e82MPXEYqS1kheA=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.AOT.osx-arm64.Cross.android-arm",
+      "version": "10.0.15",
+      "hash": "sha512-kwIIHJMNwAmV30y6JowxHzLHflshGDjp8PA1QCDrp2584/jEdwxTr2u1AiBANh++QkoqXLI17W4gip6jSkk1sQ=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.AOT.osx-arm64.Cross.android-arm64",
+      "version": "10.0.15",
+      "hash": "sha512-XZuu8t+M3VQatv+8Y4zUqJ3rYNPJk1jmTNlw9yPXGjH5sGNPuwHlAzQ3n2f9btQB8c0pGeoIINQO8nchGSbhYw=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.AOT.osx-arm64.Cross.android-x86",
+      "version": "10.0.15",
+      "hash": "sha512-0Db8TH+z8aIRlviyIOZ/r7tIwqzUuu1CxOozl3feCA1edX98ppKkayKGlCjducGMKd5Aqzm/P/9O31qIy9eKoA=="
+    },
+    {
+      "pname": "Microsoft.NETCore.App.Runtime.AOT.osx-arm64.Cross.android-x64",
+      "version": "10.0.15",
+      "hash": "sha512-iNz5WM5ym6qlYiluQEKg+cqaX1vOstKNa0xF2VmY4EG0zt28HmdZSI1oeZq+obobbNZP4D5L0VivRON3wkMwhA=="
+    }
+  ]
+}

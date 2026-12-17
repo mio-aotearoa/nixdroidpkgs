@@ -2,12 +2,9 @@
   mk-apk-package,
   lib,
   jdk17_headless,
-  gradle_7_5,
+  gradle_8_7,
   stdenv,
   fetchFromGitHub,
-  fetchpatch,
-  fetchurl,
-  runCommand,
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
   writeShellScriptBin,
@@ -20,38 +17,28 @@ let
       androidSdk = androidSdkBuilder (s: [
         s.cmdline-tools-latest
         s.platform-tools
-        s.platforms-android-33
         s.platforms-android-34
-        s.build-tools-30-0-3
-        s.build-tools-33-0-2
+        s.build-tools-34-0-0
       ]);
 
-      gradle = gradle_7_5;
+      gradle = gradle_8_7;
       androidSdkRoot = "${androidSdk}/share/android-sdk";
-      aapt2 = "${androidSdkRoot}/build-tools/33.0.2/aapt2";
+      aapt2 = "${androidSdkRoot}/build-tools/34.0.0/aapt2";
       jdkHome = jdk17_headless.passthru.home;
 
-      # JitPack no longer serves EasyWeather 1.3, so compile that library
-      # from its git tag instead of resolving the published artifact.
-      easyWeatherSrc = fetchFromGitHub {
-        owner = "MagneFire";
-        repo = "EasyWeather";
-        tag = "1.3";
-        hash = "sha256-VJBoTZ8Mq/QRA7z2vgg67hz65gXS71t3vfJd8D2Jax8=";
-      };
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "asteroidos-sync";
-      # Upstream app versionName is 0.29; nix version tracks the unstable rev + our patch train.
-      upstreamVersionName = "0.29";
+      upstreamVersionName = "0.30";
       patchVersion = "p3";
-      version = "0.29-unstable-2026-12-12+${finalAttrs.patchVersion}";
+      version = "0.30-unstable-2026-12-15+${finalAttrs.patchVersion}";
 
       src = fetchFromGitHub {
         owner = "AsteroidOS";
         repo = "AsteroidOSSync";
-        rev = "8ac2addb953e45d954bb684bc1f2d89858b5774d";
-        hash = "sha256-Jljvu7+8YFdI2C3xxZp9Frq0P+p16am9hMPTDRa1GZI=";
+        name = "asteroidos-sync-source";
+        rev = "784624003583d0329c77a978a568d4fe8f2575ed";
+        hash = "sha256-e/H9E2MLGLbMkCp5zqKTn3rhbelqtZ9gX7fY9Vs09cE=";
       };
 
       # Offset hunks can otherwise leave .orig files in Android resource directories.
@@ -60,23 +47,14 @@ let
         "--no-backup-if-mismatch"
       ];
       patches = [
-        ./easyweather-from-source.patch
-        (fetchpatch {
-          url = "https://github.com/AsteroidOS/AsteroidOSSync/pull/236.diff";
-          hash = "sha256-7eRCOWrJDgPxDoqDQv5kBKiC4Eze3AhFzuMcIq8repY=";
-        })
+        ./find-phone.patch
         ./asteroidos-app-bridge.patch
         ./sync-time-default.patch
       ];
 
       postPatch = ''
         install -Dm644 ${./AppBridgeService.java} app/src/main/java/org/asteroidos/sync/connectivity/AppBridgeService.java
-        cp -a ${easyWeatherSrc}/library/src/main/java/github app/src/main/java/
-        chmod -R u+w app/src/main/java/github
-        substituteInPlace app/src/main/java/github/vatsal/easyweather/retrofit/api/ApiClient.java \
-          --replace-fail 'import android.support.annotation.NonNull;' 'import androidx.annotation.NonNull;'
         substituteInPlace app/build.gradle.kts \
-          --replace-fail 'compileSdk = 33' 'compileSdk = 34' \
           --replace-fail 'versionName = "${finalAttrs.upstreamVersionName}"' \
           'versionName = "${finalAttrs.upstreamVersionName}+${finalAttrs.patchVersion}"'
       '';
@@ -84,46 +62,13 @@ let
       gradleBuildTask = ":app:assembleRelease";
       gradleUpdateTask = finalAttrs.gradleBuildTask;
 
-      mitmCacheOrig = gradle.fetchDeps {
+      mitmCache = gradle.fetchDeps {
         inherit (finalAttrs) pname;
         pkg = finalAttrs.finalPackage;
         data = ./asteroidos-sync_deps.json;
         silent = false;
         useBwrap = false;
       };
-
-      # AGP 7.4's D8 crashes on the from-source builds of these jars. Put the
-      # lockfile binaries back; every other overridden artifact stays as-is.
-      gsonBinaryJar = fetchurl {
-        url = "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar";
-        hash = "sha256-QkHBSncnw0/uplB+yAExij1KkPBw5FJWgQefuU7kxZM=";
-      };
-      errorProneBinaryJar = fetchurl {
-        url = "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.15.0/error_prone_annotations-2.15.0.jar";
-        hash = "sha256-BnBHcUNJ53iaW9v62dHAr586HrKMVaDuP2jmgvkFxOs=";
-      };
-      mitmCache =
-        runCommand "${finalAttrs.pname}-deps"
-          {
-            passthru = {
-              inherit (finalAttrs.mitmCacheOrig) updateScript;
-            };
-          }
-          ''
-            mkdir -p "$out"
-            cp -a ${finalAttrs.mitmCacheOrig}/. "$out/"
-            chmod -R u+w "$out"
-            replace_jar() {
-              rm -f "$1"
-              cp "$2" "$1"
-            }
-            replace_jar \
-              "$out/https/repo.maven.apache.org/maven2/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar" \
-              ${finalAttrs.gsonBinaryJar}
-            replace_jar \
-              "$out/https/repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.15.0/error_prone_annotations-2.15.0.jar" \
-              ${finalAttrs.errorProneBinaryJar}
-          '';
 
       nativeBuildInputs = [
         gradle

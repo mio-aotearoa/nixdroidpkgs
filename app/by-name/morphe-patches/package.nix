@@ -2,18 +2,16 @@
   lib,
   stdenv,
   fetchFromGitHub,
-  gradle_9_9_2,
+  gradle_9_9_4,
   jdk17_headless,
   jdk21_headless,
   androidSdkBuilder,
   writableTmpDirAsHomeHook,
-  morphe-patches-gradle-plugin_2_1_2,
   morphe-library-m2_1_4_0,
-  morphe-patches-library-m2_2_3_3,
-  quackjs-java-m2_0_1_4,
+  quackjs-java-m2_0_2_0,
   apktool-src,
   multidexlib2-src,
-  morphe-patcher-src_2_8_2,
+  morphe-patcher-src_2_9_0,
   writeShellScriptBin,
   nix-update,
 }:
@@ -31,7 +29,21 @@ let
     s.build-tools-36-0-0
   ]);
 
-  gradle = gradle_9_9_2;
+  gradle = gradle_9_9_4;
+
+  patchesLibrarySrc = fetchFromGitHub {
+    owner = "MorpheApp";
+    repo = "morphe-patches-library";
+    tag = "v2.5.0-dev.2";
+    hash = "sha256-y5CI94uqpNUVzCuzlVR9A0U0bEjvsHMhjZ84mxINd6I=";
+  };
+
+  patchesPluginSrc = fetchFromGitHub {
+    owner = "MorpheApp";
+    repo = "morphe-patches-gradle-plugin";
+    tag = "v2.3.1";
+    hash = "sha256-vsGUDltgfU+J6ezjRMwMc1UsRTSjZ9XHLcgfwlm1kzE=";
+  };
 
   arsclib-src = fetchFromGitHub {
     owner = "MorpheApp";
@@ -43,13 +55,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "morphe-patches";
-  version = "2.5.0";
+  version = "2.6.0";
 
   src = fetchFromGitHub {
     owner = "MorpheApp";
     repo = "morphe-patches";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-KkXgIDVfQ12lAqf0iET+jWBXjx1DnJR4R683kgoqXUo=";
+    hash = "sha256-xPdcgvietye9fahlIb/1jey9STG41yMyQDt/EM66Id4=";
   };
 
   gradleBuildTask = "generatePatchesList";
@@ -76,15 +88,20 @@ stdenv.mkDerivation (finalAttrs: {
     ANDROID_HOME = "${androidSdk}/share/android-sdk";
     ANDROID_SDK_ROOT = "${androidSdk}/share/android-sdk";
     ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = "${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2";
-    MORPHE_PLUGIN_M2 = "${morphe-patches-gradle-plugin_2_1_2}";
     MORPHE_LIBRARY_M2 = "${morphe-library-m2_1_4_0}";
-    MORPHE_PATCHES_LIBRARY_M2 = "${morphe-patches-library-m2_2_3_3}";
-    QUACKJS_M2 = "${quackjs-java-m2_0_1_4}";
+    QUACKJS_M2 = "${quackjs-java-m2_0_2_0}";
   };
 
   postUnpack = ''
     root="$PWD"
-    cp -a ${morphe-patcher-src_2_8_2} "$root/morphe-patcher"
+    cp -a ${patchesLibrarySrc} "$root/morphe-patches-library"
+    chmod -R u+w "$root/morphe-patches-library"
+    substituteInPlace "$root/morphe-patches-library/settings.gradle.kts" \
+      --replace-fail '    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"' ""
+    cp -a ${patchesPluginSrc} "$root/morphe-patches-gradle-plugin"
+    chmod -R u+w "$root/morphe-patches-gradle-plugin"
+    patch -d "$root/morphe-patches-gradle-plugin/src/main/kotlin/app/morphe/patches/gradle" -p0 < ${../morphe-patches-gradle-plugin_2_1_2/morphe-patches-gradle-plugin-extension.patch}
+    cp -a ${morphe-patcher-src_2_9_0} "$root/morphe-patcher"
     chmod -R u+w "$root/morphe-patcher"
     cp -a ${arsclib-src} "$root/ARSCLib"
     chmod -R u+w "$root/ARSCLib"
@@ -96,8 +113,8 @@ stdenv.mkDerivation (finalAttrs: {
     chmod -R u+w "$root/multidexlib2"
     patch -d "$root/multidexlib2" -p3 < ${../brosssh-patches/multidexlib2-gradle-9.patch}
 
-    patch -d "$sourceRoot" -p0 < ${./morphe-patches-settings.patch}
     substituteInPlace "$sourceRoot/settings.gradle.kts" \
+      --replace-fail 'pluginManagement {' $'pluginManagement {\n    includeBuild("../morphe-patches-gradle-plugin")' \
       --replace-fail '    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"' ""
     patch -d "$sourceRoot" -p1 < ${./morphe-patches-version-name-suffix-compatible.patch}
     patch -d "$sourceRoot" -p1 < ${./morphe-patches-flip-video.patch}
@@ -108,12 +125,17 @@ stdenv.mkDerivation (finalAttrs: {
         repositories {
             mavenLocal()
             maven { url = rootProject.layout.buildDirectory.dir("m2").get().asFile.toURI() }
+            exclusiveContent {
+                forRepository {
+                    maven { url = uri("file://" + System.getenv("QUACKJS_M2")) }
+                }
+                filter {
+                    includeModule("io.github.morpheapp", "quackjs-java")
+                }
+            }
+            maven { url = uri("file://" + System.getenv("MORPHE_LIBRARY_M2")) }
             mavenCentral()
             google()
-            maven { url = uri("file://" + System.getenv("MORPHE_PLUGIN_M2")) }
-            maven { url = uri("file://" + System.getenv("MORPHE_LIBRARY_M2")) }
-            maven { url = uri("file://" + System.getenv("MORPHE_PATCHES_LIBRARY_M2")) }
-            maven { url = uri("file://" + System.getenv("QUACKJS_M2")) }
             maven { url = uri("https://jitpack.io") }
         }
     }

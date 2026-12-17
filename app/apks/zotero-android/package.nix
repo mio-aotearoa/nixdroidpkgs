@@ -30,18 +30,17 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "zotero-android";
-      version = "1.0.0-303";
+      version = "2.0.0-304";
 
       src = fetchFromGitHub {
         owner = "zotero";
         repo = "zotero-android";
-        # 1.0.19-32_3 sorts newer than 1.0.0-237, but it is from an older
-        # upstream release series. Keep 1.0.0-* unless a newer same-series tag appears.
-        # Upstream has multiple tag naming schemes. Check the tags page for the
-        # latest 1.0.0-* tag by time, not raw version ordering:
+        name = "zotero-android-source";
+        # 1.0.19-32_3 is from an older upstream tag scheme with underscores.
+        # Follow the X.Y.Z-N release tags (e.g. 1.0.0-303, 2.0.0-304):
         # https://github.com/zotero/zotero-android/tags
         tag = finalAttrs.version;
-        hash = "sha256-W/2889gzOgrGGhOVbH1Vg5mMlAAqX2LoDTjuOKBs+5g=";
+        hash = "sha256-8frei/39cu0qA3hW1In6Kd45s2KkLf9Jt/LpjHC2EB4=";
       };
 
       patches = [
@@ -66,24 +65,17 @@ let
 
       passthru.updateScript = writeShellScriptBin "update-zotero-android" ''
         set -euo pipefail
-        tmp="$(mktemp -d)"
-        cleanup() {
-          rm -rf "$tmp"
-        }
-        trap cleanup EXIT
-
-        ${lib.getExe git} -C "$tmp" init --bare repo >/dev/null
-        ${lib.getExe git} -C "$tmp/repo" remote add origin https://github.com/zotero/zotero-android.git
-        ${lib.getExe git} -C "$tmp/repo" fetch --quiet --depth=1 origin '+refs/tags/1.0.0-*:refs/tags/1.0.0-*'
         latest="$(
-          ${lib.getExe git} -C "$tmp/repo" for-each-ref refs/tags \
-            --format='%(creatordate:unix)%09%(refname:short)' \
-            | sort -n \
-            | tail -n 1 \
-            | cut -f2
+          ${lib.getExe git} ls-remote --refs --tags https://github.com/zotero/zotero-android.git \
+            | awk '$2 ~ /^refs\/tags\/[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$/ {
+                sub("^refs/tags/", "", $2)
+                print $2
+              }' \
+            | sort -V \
+            | tail -n 1
         )"
         if [[ -z "$latest" ]]; then
-          echo "No matching Zotero Android 1.0.0-* release found" >&2
+          echo "No matching Zotero Android release tag found" >&2
           exit 1
         fi
 

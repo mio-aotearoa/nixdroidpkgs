@@ -1,7 +1,7 @@
 {
   lib,
   jdk21_headless,
-  gradle_9_9_2,
+  gradle_9_9_3,
   stdenv,
   fetchFromGitHub,
   makeWrapper,
@@ -12,7 +12,7 @@
   multidexlib2-src,
 
   morphe-library-m2_1_4_0,
-  morphe-patcher-src_2_8_2,
+  morphe-patcher-src_2_9_0,
   writeShellScriptBin,
   nix-update,
 }:
@@ -26,7 +26,7 @@ let
     s.build-tools-35-0-0
   ]);
 
-  gradle = gradle_9_9_2;
+  gradle = gradle_9_9_3;
 
   # Keep in step with morphe-cli gradle/libs.versions.toml (arsclib pin).
   arsclib-src = fetchFromGitHub {
@@ -39,13 +39,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "morphe-cli";
-  version = "2.6.3";
+  version = "2.7.0";
 
   src = fetchFromGitHub {
     owner = "MorpheApp";
     repo = "morphe-cli";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-DrPJI4Y8LNC6lpvHtwoafIGGhbU1xI9D6uqqDXewYF4=";
+    hash = "sha256-cETMT1IG3EVk6jlzRYZ30VIF3kAkKjaj6+aocemjS/A=";
   };
 
   gradleBuildTask = "shadowJar";
@@ -82,7 +82,7 @@ stdenv.mkDerivation (finalAttrs: {
     root="$PWD"
 
     # Copy dependency sources as writable sibling directories.
-    cp -a ${morphe-patcher-src_2_8_2} "$root/morphe-patcher"
+    cp -a ${morphe-patcher-src_2_9_0} "$root/morphe-patcher"
     chmod -R u+w "$root/morphe-patcher"
 
     cp -a ${arsclib-src} "$root/ARSCLib"
@@ -113,6 +113,11 @@ stdenv.mkDerivation (finalAttrs: {
     # Keep AboutLibraries from querying GitHub during dependency capture.
     substituteInPlace "$sourceRoot/build.gradle.kts" \
       --replace-fail 'aboutLibraries {' $'aboutLibraries {\n    offlineMode.set(true)'
+    # Keep all smali and android-tools classes (matching proguard-rules.pro) so
+    # dynamically loaded patches can use dexlib2 classes like ImmutableField.
+    substituteInPlace "$sourceRoot/build.gradle.kts" \
+      --replace-fail 'exclude(dependency("com.github.MorpheApp:ARSCLib"))' \
+                     $'exclude(dependency("com.github.MorpheApp:ARSCLib"))\n            exclude(dependency("com.github.MorpheApp.smali:.*"))\n            exclude(dependency("com.android.tools.build:.*"))'
 
     # ---- Remove morphe-library from composite builds (use pre-built m2 instead) ----
     # Older morphe-cli versions included morphe-library as a composite build, but the

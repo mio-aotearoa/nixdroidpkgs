@@ -27,10 +27,10 @@ index 0000000..053f0fd
 +    }
 +}
 diff --git a/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java b/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java
-index 4a320eb..09bd9b3 100644
+index cba9e10..e0f7c75 100644
 --- a/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java
 +++ b/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java
-@@ -764,6 +764,9 @@ public class Settings extends SharedYouTubeSettings {
+@@ -877,6 +877,9 @@ public class Settings extends SharedYouTubeSettings {
      public static final BooleanSetting NICONICO_COMMENTS_TIMED_COMMENTS_WITH_REPLAY = new BooleanSetting("morphe_niconico_comments_timed_comments_with_replay", FALSE, parentsAll(NICONICO_COMMENTS, NICONICO_COMMENTS_TIMED_COMMENTS));
  
      // Overlay buttons (Player)
@@ -42,10 +42,10 @@ index 4a320eb..09bd9b3 100644
      public static final BooleanSetting FULLSCREEN_VIDEO_ALIGNMENT_BUTTON = new BooleanSetting("morphe_fullscreen_video_alignment_button", FALSE, true);
 diff --git a/extensions/youtube/src/main/java/app/morphe/extension/youtube/videoplayer/FlipVideoButton.java b/extensions/youtube/src/main/java/app/morphe/extension/youtube/videoplayer/FlipVideoButton.java
 new file mode 100644
-index 0000000..0ed8859
+index 0000000..86d9a03
 --- /dev/null
 +++ b/extensions/youtube/src/main/java/app/morphe/extension/youtube/videoplayer/FlipVideoButton.java
-@@ -0,0 +1,527 @@
+@@ -0,0 +1,495 @@
 +/*
 + * Copyright 2026 Morphe.
 + *
@@ -77,15 +77,11 @@ index 0000000..0ed8859
 +
 +import app.morphe.extension.shared.Logger;
 +import app.morphe.extension.shared.Utils;
-+import app.morphe.extension.youtube.patches.LegacyPlayerControlsPatch;
 +import app.morphe.extension.youtube.settings.Settings;
 +import app.morphe.extension.youtube.shared.PlayerType;
 +
 +@SuppressWarnings("unused")
 +public class FlipVideoButton {
-+
-+    @Nullable
-+    private static LegacyPlayerControlButton legacy;
 +
 +    private static WeakReference<ImageView> overlayButtonRef = new WeakReference<>(null);
 +    private static WeakReference<View> playerViewRef = new WeakReference<>(null);
@@ -123,13 +119,13 @@ index 0000000..0ed8859
 +     */
 +    public static void initializeButton(View controlsView) {
 +        try {
-+            if (LegacyPlayerControlsPatch.RESTORE_OLD_PLAYER_BUTTONS
-+                    || !Settings.FLIP_VIDEO_BUTTON.get()) {
++            if (!Settings.FLIP_VIDEO_BUTTON.get()) {
 +                return;
 +            }
 +
 +            ImageView added = PlayerOverlayButton.addButton(
 +                    controlsView,
++                    PlayerButton.FLIP_VIDEO,
 +                    getIconName(),
 +                    FlipVideoButton::isOverlayButtonEnabled,
 +                    view -> toggleFlip(),
@@ -138,31 +134,6 @@ index 0000000..0ed8859
 +            overlayButtonRef = new WeakReference<>(added);
 +        } catch (Exception ex) {
 +            Logger.printException(() -> "FlipVideoButton.initializeButton failure", ex);
-+        }
-+    }
-+
-+    /**
-+     * Injection point.
-+     */
-+    public static void initializeLegacyButton(View controlsView) {
-+        try {
-+            if (!LegacyPlayerControlsPatch.RESTORE_OLD_PLAYER_BUTTONS) {
-+                return;
-+            }
-+
-+            legacy = new LegacyPlayerControlButton(
-+                    controlsView,
-+                    "morphe_flip_video_button",
-+                    null,
-+                    getIconBaseName(),
-+                    () -> isOverlayButtonEnabled()
-+                            ? LegacyPlayerControlButton.ButtonVisibility.ENABLED
-+                            : LegacyPlayerControlButton.ButtonVisibility.DISABLED,
-+                    view -> toggleFlip(),
-+                    null
-+            );
-+        } catch (Exception ex) {
-+            Logger.printException(() -> "FlipVideoButton.initializeLegacyButton failure", ex);
 +        }
 +    }
 +
@@ -352,9 +323,6 @@ index 0000000..0ed8859
 +            overlayButton.setImageResource(icon);
 +        }
 +
-+        if (legacy != null) {
-+            legacy.setIcon(icon);
-+        }
 +    }
 +
 +    private static String getIconName() {
@@ -573,12 +541,24 @@ index 0000000..0ed8859
 +        }
 +    }
 +}
+diff --git a/extensions/youtube/src/main/java/app/morphe/extension/youtube/videoplayer/PlayerButton.java b/extensions/youtube/src/main/java/app/morphe/extension/youtube/videoplayer/PlayerButton.java
+index 1b922d9..c0b973f 100644
+--- a/extensions/youtube/src/main/java/app/morphe/extension/youtube/videoplayer/PlayerButton.java
++++ b/extensions/youtube/src/main/java/app/morphe/extension/youtube/videoplayer/PlayerButton.java
+@@ -41,6 +41,7 @@ public enum PlayerButton {
+ 
+     AUTOPLAY(false, Settings.AUTOPLAY_CONTROL, null),
+     COPY_VIDEO_LINK(false, Settings.COPY_VIDEO_LINK_BUTTON, "morphe_yt_copy"),
++    FLIP_VIDEO(false, Settings.FLIP_VIDEO_BUTTON, "morphe_flip_video_button_off"),
+     FULLSCREEN_VIDEO_SCALE(false, Settings.FULLSCREEN_VIDEO_SCALE_BUTTON, "morphe_fullscreen_video_scale_fit"),
+     FULLSCREEN_VIDEO_ALIGNMENT(false, Settings.FULLSCREEN_VIDEO_ALIGNMENT_BUTTON,
+             "morphe_fullscreen_video_alignment_center"),
 diff --git a/patches/src/main/kotlin/app/morphe/patches/youtube/layout/player/buttons/FlipVideoButtonPatch.kt b/patches/src/main/kotlin/app/morphe/patches/youtube/layout/player/buttons/FlipVideoButtonPatch.kt
 new file mode 100644
-index 0000000..4d72ba6
+index 0000000..522ce15
 --- /dev/null
 +++ b/patches/src/main/kotlin/app/morphe/patches/youtube/layout/player/buttons/FlipVideoButtonPatch.kt
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,64 @@
 +/*
 + * Copyright 2026 Morphe.
 + *
@@ -587,19 +567,15 @@ index 0000000..4d72ba6
 +
 +package app.morphe.patches.youtube.layout.player.buttons
 +
-+import app.morphe.patcher.patch.bytecodePatch
-+import app.morphe.patcher.patch.resourcePatch
-+import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
++import app.morphe.patcher.patch.patch
 +import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
 +import app.morphe.patches.shared.misc.settings.preference.noTitleUnsortedPreferenceCategory
 +import app.morphe.patches.youtube.layout.buttons.overlay.addPlayerOverlayPreferences
 +import app.morphe.patches.youtube.layout.buttons.overlay.playerOverlayButtonsSettingsPatch
-+import app.morphe.patches.youtube.layout.player.fullscreen.YouTubePlayerViewOnLayoutFingerprint
++import app.morphe.patches.youtube.layout.player.fullscreen.hookWatchPlayerViewLayout
 +import app.morphe.patches.youtube.layout.player.icons.copyPlayerButtonIcons
 +import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
-+import app.morphe.patches.youtube.misc.playercontrols.addLegacyBottomControl
-+import app.morphe.patches.youtube.misc.playercontrols.initializeLegacyBottomControl
-+import app.morphe.patches.youtube.misc.playercontrols.legacyPlayerControlsPatch
++import app.morphe.patches.youtube.misc.playertype.playerTypeHookPatch
 +import app.morphe.patches.youtube.misc.settings.settingsPatch
 +import app.morphe.patches.youtube.shared.Constants.COMPATIBILITY_YOUTUBE
 +import app.morphe.patches.youtube.shared.hookVideoStarted
@@ -610,11 +586,21 @@ index 0000000..4d72ba6
 +private const val EXTENSION_PATCH =
 +    "Lapp/morphe/extension/youtube/patches/FlipVideoPatch;"
 +
-+private val flipVideoButtonResourcePatch = resourcePatch {
++@Suppress("unused")
++val flipVideoButtonPatch = patch(
++    name = "Flip video",
++    description = "Adds an option to show a player button that flips the video horizontally.",
++) {
 +    dependsOn(
++        sharedExtensionPatch,
 +        settingsPatch,
-+        legacyPlayerControlsPatch
++        playerTypeHookPatch,
++        startVideoInformerPatch,
++        playerOverlayButtonsSettingsPatch,
++        playerOverlayButtonsHookPatch,
 +    )
++
++    compatibleWith(COMPATIBILITY_YOUTUBE)
 +
 +    execute {
 +        copyPlayerButtonIcons(
@@ -623,28 +609,6 @@ index 0000000..4d72ba6
 +            "morphe_flip_video_button_on"
 +        )
 +
-+        addLegacyBottomControl("flipvideobutton")
-+    }
-+}
-+
-+@Suppress("unused")
-+val flipVideoButtonPatch = bytecodePatch(
-+    name = "Flip video",
-+    description = "Adds an option to show a player button that flips the video horizontally.",
-+) {
-+    dependsOn(
-+        sharedExtensionPatch,
-+        settingsPatch,
-+        startVideoInformerPatch,
-+        playerOverlayButtonsSettingsPatch,
-+        playerOverlayButtonsHookPatch,
-+        legacyPlayerControlsPatch,
-+        flipVideoButtonResourcePatch
-+    )
-+
-+    compatibleWith(COMPATIBILITY_YOUTUBE)
-+
-+    execute {
 +        addPlayerOverlayPreferences(
 +            noTitleUnsortedPreferenceCategory(
 +                SwitchPreference("morphe_flip_video_button", summary = true),
@@ -654,23 +618,16 @@ index 0000000..4d72ba6
 +        )
 +
 +        addPlayerBottomButton(EXTENSION_BUTTON)
-+        initializeLegacyBottomControl(EXTENSION_BUTTON)
 +
 +        hookVideoStarted("$EXTENSION_BUTTON->resetFlipButton()V")
-+
-+        YouTubePlayerViewOnLayoutFingerprint.let {
-+            it.method.addInstructionsAtControlFlowLabel(
-+                it.instructionMatches.first().index,
-+                "invoke-static { p0 }, $EXTENSION_PATCH->onPlayerViewLayout(Landroid/view/View;)V"
-+            )
-+        }
++        hookWatchPlayerViewLayout(EXTENSION_PATCH)
 +    }
 +}
 diff --git a/patches/src/main/resources/addresources/values/youtube/strings.xml b/patches/src/main/resources/addresources/values/youtube/strings.xml
-index fbdd8b4..6fa6165 100644
+index a3b2872..87a0f4a 100644
 --- a/patches/src/main/resources/addresources/values/youtube/strings.xml
 +++ b/patches/src/main/resources/addresources/values/youtube/strings.xml
-@@ -1548,6 +1548,16 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
+@@ -1935,6 +1935,16 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
      <!-- layout.player.buttons.muteVideoButtonPatch -->
      <string name="morphe_mute_video_button_title">Show Mute button</string>
  
@@ -689,7 +646,7 @@ index fbdd8b4..6fa6165 100644
      <string name="morphe_disable_fullscreen_gestures_title">Fullscreen gestures</string>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..ef3f869
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off.xml
 @@ -0,0 +1,66 @@
@@ -761,7 +718,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_bold.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_bold.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..f6ad463
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_bold.xml
 @@ -0,0 +1,66 @@
@@ -833,7 +790,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_fluent.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_fluent.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..d829bf4
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_fluent.xml
 @@ -0,0 +1,66 @@
@@ -905,7 +862,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_ionicons.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_ionicons.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..094aeb4
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_ionicons.xml
 @@ -0,0 +1,87 @@
@@ -998,7 +955,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_phosphor.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_phosphor.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..f6ad463
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_phosphor.xml
 @@ -0,0 +1,66 @@
@@ -1070,7 +1027,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_phosphor_duotone.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_phosphor_duotone.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..a84721e
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_phosphor_duotone.xml
 @@ -0,0 +1,70 @@
@@ -1146,7 +1103,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_phosphor_fill.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_phosphor_fill.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..48e3f6b
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_phosphor_fill.xml
 @@ -0,0 +1,66 @@
@@ -1218,7 +1175,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_phosphor_light.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_phosphor_light.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..bec8faf
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_phosphor_light.xml
 @@ -0,0 +1,66 @@
@@ -1290,7 +1247,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_sharp.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_sharp.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..7cfaf35
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_off_sharp.xml
 @@ -0,0 +1,58 @@
@@ -1354,7 +1311,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..48e3f6b
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on.xml
 @@ -0,0 +1,66 @@
@@ -1426,7 +1383,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_bold.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_bold.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..48e3f6b
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_bold.xml
 @@ -0,0 +1,66 @@
@@ -1498,7 +1455,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_fluent.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_fluent.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..c977465
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_fluent.xml
 @@ -0,0 +1,66 @@
@@ -1570,7 +1527,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_ionicons.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_ionicons.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..094aeb4
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_ionicons.xml
 @@ -0,0 +1,87 @@
@@ -1663,7 +1620,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_phosphor.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_phosphor.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..48e3f6b
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_phosphor.xml
 @@ -0,0 +1,66 @@
@@ -1735,7 +1692,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_phosphor_duotone.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_phosphor_duotone.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..48e3f6b
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_phosphor_duotone.xml
 @@ -0,0 +1,66 @@
@@ -1807,7 +1764,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_phosphor_fill.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_phosphor_fill.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..47760e4
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_phosphor_fill.xml
 @@ -0,0 +1,70 @@
@@ -1883,7 +1840,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_phosphor_light.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_phosphor_light.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..48e3f6b
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_phosphor_light.xml
 @@ -0,0 +1,66 @@
@@ -1955,7 +1912,7 @@ index 0000000..1111111
 +</animated-vector>
 diff --git a/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_sharp.xml b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_sharp.xml
 new file mode 100644
-index 0000000..1111111
+index 0000000..7cfaf35
 --- /dev/null
 +++ b/patches/src/main/resources/flipvideobutton/drawable/morphe_flip_video_button_on_sharp.xml
 @@ -0,0 +1,58 @@
@@ -2017,30 +1974,3 @@ index 0000000..1111111
 +        </aapt:attr>
 +    </target>
 +</animated-vector>
-diff --git a/patches/src/main/resources/flipvideobutton/host/layout/youtube_controls_bottom_ui_container.xml b/patches/src/main/resources/flipvideobutton/host/layout/youtube_controls_bottom_ui_container.xml
-new file mode 100644
-index 0000000..0b26427
---- /dev/null
-+++ b/patches/src/main/resources/flipvideobutton/host/layout/youtube_controls_bottom_ui_container.xml
-@@ -0,0 +1,21 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-+    xmlns:yt="http://schemas.android.com/apk/res-auto"
-+    android:id="@+id/youtube_controls_bottom_ui_container"
-+    android:layout_width="match_parent"
-+    android:layout_height="wrap_content"
-+    android:layoutDirection="ltr">
-+
-+    <com.google.android.libraries.youtube.common.ui.TouchImageView
-+        android:id="@+id/morphe_flip_video_button"
-+        style="@style/YouTubePlayerButton"
-+        android:layout_width="48.0dip"
-+        android:layout_height="60.0dip"
-+        android:paddingTop="6.0dp"
-+        android:paddingBottom="0dp"
-+        android:scaleType="center"
-+        android:src="@drawable/morphe_flip_video_button_off_bold"
-+        yt:layout_constraintBottom_toTopOf="@+id/quick_actions_container"
-+        yt:layout_constraintRight_toLeftOf="@+id/fullscreen_button" />
-+
-+</android.support.constraint.ConstraintLayout>

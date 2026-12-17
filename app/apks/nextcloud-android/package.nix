@@ -2,12 +2,13 @@
   mk-apk-package,
   lib,
   jdk25_headless,
-  gradle_9_7_1,
+  gradle_9_8_2,
   fetchFromGitHub,
   fetchurl,
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
-  nix-update-script,
+  nix-update,
+  writeShellScriptBin,
 }:
 let
   androidSdk = androidSdkBuilder (s: [
@@ -21,15 +22,15 @@ let
     s.cmake-4-1-2
   ]);
 
-  appPackage = gradle_9_7_1.stdenv.mkDerivation (finalAttrs: {
+  appPackage = gradle_9_8_2.stdenv.mkDerivation (finalAttrs: {
     pname = "nextcloud-android";
-    version = "35.0.2";
+    version = "35.1.1";
 
     src = fetchFromGitHub {
       owner = "nextcloud";
       repo = "android";
-      tag = "stable-${finalAttrs.version}";
-      hash = "sha256-3e3n8gp9mUwoRjNGjOoh8wciqwUJMOS6MO29NE68q4Y=";
+      tag = finalAttrs.version;
+      hash = "sha256-Y9AztY1LO0nPuiQeV2pwuo20nOCnf1lX3Rj7v9msRpI=";
     };
 
     patches = [
@@ -41,7 +42,16 @@ let
 
     passthru = {
       inherit (finalAttrs) mitmCache;
-      updateScript = nix-update-script { };
+      updateScript = writeShellScriptBin "update-nextcloud-android" ''
+        set -euo pipefail
+
+        package_file="app/apks/nextcloud-android/package.nix"
+        package_attr=".#apk_nextcloud-android"
+        fake_hash="${lib.fakeHash}"
+        . "${../_shared/update-script-helpers.sh}"
+        ${lib.getExe nix-update} --flake --src-only --version-regex='^([0-9]+\.[0-9]+\.[0-9]+)$' "$@" apk_nextcloud-android
+        refresh_mitm_cache
+      '';
       prefab_jar = fetchurl {
         url = "https://maven.google.com/com/google/prefab/cli/2.1.0/cli-2.1.0-all.jar";
         hash = "sha256-4hnIzWv9n/cVA6V8avNLm6Bg8DUlzD5YMw3uUyRaXtY=";
@@ -52,7 +62,7 @@ let
       };
     };
 
-    mitmCacheOrig = gradle_9_7_1.fetchDeps {
+    mitmCacheOrig = gradle_9_8_2.fetchDeps {
       inherit (finalAttrs) pname;
       pkg = finalAttrs.finalPackage;
       data = ./nextcloud-android_deps.json;
@@ -70,7 +80,7 @@ let
 
     nativeBuildInputs = [
       androidSdk
-      gradle_9_7_1
+      gradle_9_8_2
       jdk25_headless
       writableTmpDirAsHomeHook
       finalAttrs.mitmCache

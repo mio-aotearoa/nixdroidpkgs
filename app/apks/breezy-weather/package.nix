@@ -3,15 +3,17 @@
   lib,
   # https://github.com/breezy-weather/breezy-weather/blob/c342320fe7c1a9f5f80869e2bc25f299cffba1a4/.github/.java-version
   jdk21_headless,
-  gradle_9_7_1,
+  gradle_9_9_4,
   stdenv,
   fetchFromGitHub,
+  nix-update,
+  writeShellScriptBin,
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
 }:
 let
-  version = "6.2.2";
-  rev = "v${version}";
+  version = "6.2.3";
+  tag = "v${version}";
   gradleFlavor = "Basic";
   releaseFlavor = "standard";
 
@@ -20,14 +22,12 @@ let
       androidSdk = androidSdkBuilder (s: [
         s.cmdline-tools-latest
         s.platform-tools
-        s.platforms-android-36
-        s.platforms-android-37-0
-        # https://github.com/breezy-weather/breezy-weather/blob/c342320fe7c1a9f5f80869e2bc25f299cffba1a4/.github/workflows/push.yml#L47
-        s.build-tools-36-0-0
+        s.platforms-android-37-2
+        s.build-tools-37-0-0
       ]);
 
-      # https://github.com/breezy-weather/breezy-weather/blob/v6.2.2/gradle/wrapper/gradle-wrapper.properties
-      gradle = gradle_9_7_1;
+      # https://github.com/breezy-weather/breezy-weather/blob/v6.2.3/gradle/wrapper/gradle-wrapper.properties
+      gradle = gradle_9_9_4;
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "breezy-weather";
@@ -36,8 +36,8 @@ let
       src = fetchFromGitHub {
         owner = "breezy-weather";
         repo = "breezy-weather";
-        inherit rev;
-        hash = "sha256-aNL5ffKhVlMAJdB4/mKPQSdFGQnkaQR7knnjRYQFUBk=";
+        inherit tag;
+        hash = "sha256-CklYCSSBJGQcUY+AI/ZkdrjLpjLDKB14ybyld4RsAKw=";
       };
 
       patches = [
@@ -66,13 +66,13 @@ let
         JAVA_HOME = jdk21_headless.passthru.home;
         ANDROID_HOME = "${androidSdk}/share/android-sdk";
         ANDROID_SDK_ROOT = "${androidSdk}/share/android-sdk";
-        ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = "${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2";
+        ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = "${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2";
       };
 
       postPatch = ''
         substituteInPlace buildSrc/src/main/kotlin/breezy/buildlogic/Commands.kt \
           --replace-fail 'return runCommand("git rev-list --count HEAD")' 'return "60127"' \
-          --replace-fail 'return runCommand("git rev-parse --short=8 HEAD")' 'return "${lib.substring 0 8 rev}"'
+          --replace-fail 'return runCommand("git rev-parse --short=8 HEAD")' 'return "${lib.substring 0 8 tag}"'
 
         echo "breezy.openweather.key=$(echo ZDljOTEwM2E3NGE0MzhlYWMwOTUyYTM0ZDFiNTgwZTYK | base64 -d)" >> local.properties
         echo "breezy.mf.key=$(echo X19XajdkVlNUalY5WUd1MWd1dmVMeURxMGc3UzdUZlRqYUhCVFBUcE8wa2o4X18K | base64 -d)" >> local.properties
@@ -103,8 +103,8 @@ let
         "-Pbreezy"
         "-Dorg.gradle.java.installations.auto-download=false"
         "-Dorg.gradle.java.installations.paths=${jdk21_headless.passthru.home}"
-        "-Dandroid.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2"
-        "-Dorg.gradle.project.android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2"
+        "-Dandroid.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2"
+        "-Dorg.gradle.project.android.aapt2FromMavenOverride=${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2"
       ];
 
       installPhase = ''
@@ -114,6 +114,20 @@ let
           "$out/breezy-weather-${releaseFlavor}.apk"
         runHook postInstall
       '';
+
+      passthru = {
+        inherit (finalAttrs) mitmCache;
+        updateScript = writeShellScriptBin "update-breezy-weather" ''
+          set -euo pipefail
+
+          package_file="app/apks/breezy-weather/package.nix"
+          package_attr=".#apk_breezy-weather"
+          fake_hash="${lib.fakeHash}"
+          . "${../_shared/update-script-helpers.sh}"
+          ${lib.getExe nix-update} --flake --src-only --version-regex='^v([0-9]+\.[0-9]+\.[0-9]+)$' "$@" apk_breezy-weather
+          refresh_mitm_cache
+        '';
+      };
 
       meta = with lib; {
         sourceProvenance = with sourceTypes; [ fromSource ];
