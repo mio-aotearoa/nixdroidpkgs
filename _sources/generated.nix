@@ -974,17 +974,17 @@
   };
   termux_app = {
     pname = "termux_app";
-    version = "29e2f153cbc2434c7a448b16125cd800889ccf15";
+    version = "e2b18af452cd4a67e349e85a2de74b226613717b";
     src = fetchgit {
       url = "https://github.com/termux/termux-app.git";
-      rev = "29e2f153cbc2434c7a448b16125cd800889ccf15";
+      rev = "e2b18af452cd4a67e349e85a2de74b226613717b";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-HYLaZ3luXFIi8iPFhK1+1zQ1vAEo+cX5bbqB9vaZpfU=";
+      sha256 = "sha256-hUr7rBIBWl4k5e4lNyvPNLUebWt+B9g/4bHqb4EDeM4=";
     };
-    date = "2026-12-11";
+    date = "2026-12-17";
   };
   termux_x11 = {
     pname = "termux_x11";
