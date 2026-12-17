@@ -86,6 +86,10 @@
       url = "github:mio-19/nurpkgs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    tae = {
+      url = "github:mio-aotearoa/tae";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
