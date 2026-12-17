@@ -10,9 +10,9 @@ let
   appPackage =
     let
       youtubeMusicApk = fetchurl {
-        name = "YouTube+Music_9.44.52_APKPure.apk";
-        url = "https://files.catbox.moe/ot45k7.apk";
-        hash = "sha256-biSr0YqBETScMKue1WjyuXogRSG5Ply1i4PPJemBihU=";
+        name = "YouTube+Music_9.44.56_APKPure.xapk";
+        url = "https://web.archive.org/web/20261217040407if_/https://data.winudf.com/XAPK/Y29tLmdvb2dsZS5hbmRyb2lkLmFwcHMueW91dHViZS5tdXNpY185NDQ1NjI0MF82YWYyN2ZjNw?_p=Y29tLmdvb2dsZS5hbmRyb2lkLmFwcHMueW91dHViZS5tdXNpYw%3D%3D&download_id=1070102878519646&filename=YouTube+Music_9.44.56_APKPure.xapk&full_size=66676593&is_hot=true&k=0e353e6cd65701f07a67dc38c15b99de6b26020c&package_name=com.google.android.apps.youtube.music&source=web&token=1797480204-1f03ea4a82-0-40751c242348ee0fdf7c449a9e13a03f";
+        hash = "sha256-VPrcB8YAqlXJt+Htymk5y92xHy3vGjucBGOrEW4eRRU=";
       };
 
       morphePatches = "${morphe-patches}/patches-${morphe-patches.version}.mpp";
