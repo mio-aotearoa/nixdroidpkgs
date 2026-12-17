@@ -12,12 +12,12 @@
   androidSdkBuilder,
 }:
 let
-  version = "4.8.5";
+  version = "4.8.6";
 
   src = fetchgit {
     url = "https://gitlab.com/AuroraOSS/AuroraStore.git";
     tag = version;
-    hash = "sha256-MumDJiQwrt2ePKnPuPOqOagbixKoZZ+ODUbiooBLM20=";
+    hash = "sha256-8OXbpRnmQQL4Gn0EMY3cHTEVZ7TrOGr+tvJjIA0p2S4=";
   };
 
   androidSdk = androidSdkBuilder (s: [

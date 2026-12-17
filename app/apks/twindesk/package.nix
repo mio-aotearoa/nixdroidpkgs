@@ -6,15 +6,17 @@
   androidSdkBuilder,
   gradle_9_8_1,
   jdk21_headless,
+  nix-update,
+  writeShellScriptBin,
   writableTmpDirAsHomeHook,
 }:
 let
-  version = "3.3.4";
+  version = "3.3.5";
   src = fetchFromGitHub {
     owner = "InukaAsith";
     repo = "TwinDesk";
     tag = "v${version}";
-    hash = "sha256-EEbQkqSoCIi9R+LD+BlM4rSOqFZuHpIcTd4nCTlCU0I=";
+    hash = "sha256-QIIbE5FD3f99x8cHuozF5icXHSxeVLvLGdZ45G3ivsM=";
   };
 
   androidSdk = androidSdkBuilder (s: [
@@ -70,7 +72,19 @@ let
       runHook postInstall
     '';
 
-    passthru = { inherit androidSdk; };
+    passthru = {
+      inherit androidSdk;
+      updateScript = writeShellScriptBin "update-twindesk" ''
+        set -euo pipefail
+
+        package_file="app/apks/twindesk/package.nix"
+        package_attr=".#apk_twindesk"
+        fake_hash="${lib.fakeHash}"
+        . "${../_shared/update-script-helpers.sh}"
+        ${lib.getExe nix-update} --flake --src-only "$@" apk_twindesk
+        refresh_gradle_lock ${gradle_9_8_1.version} app/apks/twindesk/gradle.lock android
+      '';
+    };
 
     meta = {
       description = "Share screens, input, files, and notifications between devices";

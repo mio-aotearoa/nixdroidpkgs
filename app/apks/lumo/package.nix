@@ -6,11 +6,13 @@
   stdenv,
   fetchFromGitHub,
 
+  nix-update,
+  writeShellScriptBin,
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
 }:
 let
-  version = "2.2.0-nogms";
+  version = "2.2.1-nogms";
 
   src = fetchFromGitHub {
     owner = "ProtonLumo";
@@ -114,6 +116,20 @@ let
         install -Dm644 "$apk_path" "$out/lumo.apk"
         runHook postInstall
       '';
+
+      passthru = {
+        inherit (finalAttrs) mitmCache;
+        updateScript = writeShellScriptBin "update-lumo" ''
+          set -euo pipefail
+
+          package_file="app/apks/lumo/package.nix"
+          package_attr=".#apk_lumo"
+          fake_hash="${lib.fakeHash}"
+          . "${../_shared/update-script-helpers.sh}"
+          ${lib.getExe nix-update} --flake --src-only --version-regex='^([0-9]+\.[0-9]+\.[0-9]+-nogms)$' "$@" apk_lumo
+          refresh_mitm_cache
+        '';
+      };
 
       meta = with lib; {
         sourceProvenance = with sourceTypes; [ fromSource ];

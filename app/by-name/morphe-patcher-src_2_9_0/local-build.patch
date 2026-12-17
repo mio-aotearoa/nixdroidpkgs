@@ -1,0 +1,42 @@
+diff --git a/build.gradle.kts b/build.gradle.kts
+index b32f26c..2c6eaca 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -57,14 +57,7 @@ repositories {
+             includeGroup("com.github.MorpheApp")
+         }
+     }
+-    maven {
+-        // A repository must be specified for some reason. "registry" is a dummy.
+-        url = uri("https://maven.pkg.github.com/MorpheApp/registry")
+-        credentials {
+-            username = project.findProperty("gpr.user") as String? ?: System.getenv("GITHUB_ACTOR")
+-            password = project.findProperty("gpr.key") as String? ?: System.getenv("GITHUB_TOKEN")
+-        }
+-    }
++    maven { url = uri("file://" + System.getenv("MORPHE_LIBRARY_M2")) }
+ }
+ 
+ dependencies {
+diff --git a/src/main/kotlin/app/morphe/patcher/resource/coder/ArsclibResourceCoder.kt b/src/main/kotlin/app/morphe/patcher/resource/coder/ArsclibResourceCoder.kt
+index 5f2bffc..c1e82ad 100644
+--- a/src/main/kotlin/app/morphe/patcher/resource/coder/ArsclibResourceCoder.kt
++++ b/src/main/kotlin/app/morphe/patcher/resource/coder/ArsclibResourceCoder.kt
+@@ -966,7 +966,16 @@ internal class ArsclibResourceCoder(
+         compiling.finished(CompilingStage.PREPARING)
+ 
+         val newPackageName = timings.measure("packageName") {
+-            xmlStore.readManifest { manifest -> manifest.root.attribute("package").orEmpty() }
++            xmlStore.readManifest { manifest ->
++                val versionNameSuffix = System.getenv("MORPHE_VERSION_NAME_SUFFIX")
++                if (!versionNameSuffix.isNullOrBlank()) {
++                    val currentVersionName = manifest.root.attribute("android:versionName")
++                    if (!currentVersionName.isNullOrEmpty() && !currentVersionName.endsWith(versionNameSuffix)) {
++                        manifest.root.setAttribute("android:versionName", currentVersionName + versionNameSuffix)
++                    }
++                }
++                manifest.root.attribute("package").orEmpty()
++            }
+         }
+         val originalPackageName = packageInfo.packageName
+         val packageRenamed = originalPackageName != newPackageName

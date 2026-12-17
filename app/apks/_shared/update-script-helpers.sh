@@ -35,6 +35,7 @@ replace_literal() {
       print result rest
     }
   ' "$package_file" >"$tmp"
+  chmod --reference="$package_file" "$tmp"
   mv "$tmp" "$package_file"
 }
 
@@ -110,6 +111,7 @@ refresh_mitm_cache() {
 refresh_gradle_lock() (
   local gradle_version="$1"
   local lock_file="$2"
+  local project_dir="${3:-.}"
   local repo_root="$PWD"
   local tmp src
   tmp="$(mktemp -d)"
@@ -120,6 +122,6 @@ refresh_gradle_lock() (
   nix develop "$package_attr" -c bash -c '
     cd "$1"
     nix run "$2#gradle2nix" -- --gradle-wrapper="$3"
-  ' bash "$tmp" "$repo_root" "$gradle_version"
-  mv "$tmp/gradle.lock" "$lock_file"
+  ' bash "$tmp/$project_dir" "$repo_root" "$gradle_version"
+  mv "$tmp/$project_dir/gradle.lock" "$lock_file"
 )

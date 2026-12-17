@@ -15,13 +15,13 @@
   git,
 }:
 let
-  version = "6.5.8";
+  version = "6.6.6";
 
   src = fetchFromGitHub {
     owner = "electerm";
     repo = "electerm-android";
     tag = "v${version}";
-    hash = "sha256-Rx0ox7yGFNWv8PCPz/ntLpbgDKvnvmWRxRVLxIs7PXI=";
+    hash = "sha256-6BjzgkwEQ4P/QX8bcMvrwyzuD1jtP3DRdJ6tJGy31hY=";
   };
 
   androidSdk = androidSdkBuilder (s: [
@@ -52,8 +52,9 @@ let
   electermWebSrc = fetchFromGitHub {
     owner = "electerm";
     repo = "electerm-web";
-    rev = "ac354c77bb0397982c6d54d45c1bb1fdca5db9e9";
-    hash = "sha256-nm9A467ILnA75kt3TJqhAFDwwJ8GhWDMwPj25PH2fy4=";
+    name = "electerm-web-source";
+    rev = "5785b2cb3c3156946ed6e1010a134357d2cc069a";
+    hash = "sha256-e7X7unJSA2geC5QjqOstxRqtUFUlLYmHMjGu+dYIsL8=";
   };
 
   # `@capawesome/capacitor-nodejs` downloads these Node.js for Mobile Apps
@@ -64,13 +65,12 @@ let
     hash = "sha256-Gzx5ecga7Imn9Rsprx9IdaXWN3J61uLDks3y4SdxXak=";
   };
 
-  # Both lockfiles resolve fine with a plain `npm ci`; the prefetched-cache
-  # route does not, because it silently drops a few registry entries. Install
-  # the trees as fixed-output derivations instead.
+  # Install from the corrected upstream lockfiles. The prefetched-cache route
+  # drops some registry entries, so install the trees as fixed-output derivations.
   installNodeModules =
-    name: source: hash:
+    name: source: patches: hash:
     stdenv.mkDerivation {
-      inherit name;
+      inherit name patches;
       src = source;
       nativeBuildInputs = [
         nodejs_24
@@ -97,13 +97,14 @@ let
       '';
     };
 
-  nodeModules =
-    installNodeModules "electerm-${version}-node-modules" src
-      "sha256-F9MwD+CAnbL78zMBgSyGMsS3GYwIYYv46VqgCKczQpU=";
+  nodeModules = installNodeModules "electerm-${version}-node-modules" src [
+    ./electerm-npm-lock.patch
+  ] "sha256-6txOFbrkC1/DF5kG9iI5MCmcXUBVDALlwGyW1xwGB08=";
 
   # build/android carries its own lockfile, so it gets its own tree.
   androidNodeModules =
     installNodeModules "electerm-${version}-android-node-modules" "${src}/build/android"
+      [ ./android-npm-lock.patch ]
       "sha256-OQpfNtFdCsTQh0nZexe2T2o+woOyYHquZEqKTDJ46Yk=";
 
   appPackage = stdenv.mkDerivation (finalAttrs: {

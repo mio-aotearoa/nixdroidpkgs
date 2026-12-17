@@ -1,5 +1,5 @@
 diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
-index 026a17b..2bdc213 100644
+index 9a643be..7fca9da 100644
 --- a/app/src/main/AndroidManifest.xml
 +++ b/app/src/main/AndroidManifest.xml
 @@ -6,6 +6,17 @@
@@ -20,49 +20,35 @@ index 026a17b..2bdc213 100644
      <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
      <uses-permission android:name="android.permission.WAKE_LOCK" />
      <uses-permission android:name="android.permission.INTERNET" />
-diff --git a/app/src/main/java/org/asteroidos/sync/asteroid/AsteroidBleManager.java b/app/src/main/java/org/asteroidos/sync/asteroid/AsteroidBleManager.java
-index 5b49c03..f331930 100644
---- a/app/src/main/java/org/asteroidos/sync/asteroid/AsteroidBleManager.java
-+++ b/app/src/main/java/org/asteroidos/sync/asteroid/AsteroidBleManager.java
-@@ -173,7 +173,7 @@ public class AsteroidBleManager extends BleManager {
-         @Override
-         protected final void initialize() {
-             beginAtomicRequestQueue()
--                    .add(requestMtu(256) // Remember, GATT needs 3 bytes extra. This will allow packet size of 244 bytes.
-+                    .add(requestMtu(512) // Remember, GATT needs 3 bytes extra. This will allow packet size of 244 bytes.
-                             .with((device, mtu) -> log(Log.INFO, "MTU set to " + mtu))
-                             .fail((device, status) -> log(Log.WARN, "Requested MTU not supported: " + status)))
-                     .done(device -> log(Log.INFO, "Target initialized"))
 diff --git a/app/src/main/java/org/asteroidos/sync/services/SynchronizationService.java b/app/src/main/java/org/asteroidos/sync/services/SynchronizationService.java
-index ec81988..c75ea7a 100644
+index 8dd579b..feee38a 100644
 --- a/app/src/main/java/org/asteroidos/sync/services/SynchronizationService.java
 +++ b/app/src/main/java/org/asteroidos/sync/services/SynchronizationService.java
-@@ -52,6 +52,7 @@ import org.asteroidos.sync.connectivity.NotificationService;
+@@ -58,6 +58,7 @@ import org.asteroidos.sync.connectivity.MediaService;
+ import org.asteroidos.sync.connectivity.NotificationService;
  import org.asteroidos.sync.connectivity.ScreenshotService;
  import org.asteroidos.sync.connectivity.SilentModeService;
- import org.asteroidos.sync.connectivity.FindPhoneService;
 +import org.asteroidos.sync.connectivity.AppBridgeService;
+ import org.asteroidos.sync.connectivity.FindPhoneService;
  import org.asteroidos.sync.connectivity.TimeService;
  import org.asteroidos.sync.connectivity.WeatherService;
- 
-@@ -287,6 +288,7 @@ public class SynchronizationService extends Service implements IAsteroidDevice,
+@@ -380,6 +381,7 @@ public class SynchronizationService extends Service implements IAsteroidDevice,
              registerBleService(new ScreenshotService(getApplicationContext(), this));
              registerBleService(new TimeService(getApplicationContext(), this));
              registerBleService(new FindPhoneService(getApplicationContext(), this));
 +            registerBleService(new AppBridgeService(getApplicationContext(), this));
          }
  
-         handleConnect();
+         ContextCompat.registerReceiver(this, mBtStateReceiver,
 diff --git a/app/src/main/java/org/asteroidos/sync/utils/AsteroidUUIDS.java b/app/src/main/java/org/asteroidos/sync/utils/AsteroidUUIDS.java
-index a04a7c7..53313a4 100644
+index a04a7c7..ee6c9ba 100644
 --- a/app/src/main/java/org/asteroidos/sync/utils/AsteroidUUIDS.java
 +++ b/app/src/main/java/org/asteroidos/sync/utils/AsteroidUUIDS.java
-@@ -62,4 +62,9 @@ public class AsteroidUUIDS {
+@@ -62,4 +62,8 @@ public class AsteroidUUIDS {
      // Find Phone Service
      public static final UUID FINDPHONE_SERVICE_UUID     = UUID.fromString("0000F071-0000-0000-0000-00A57E401D05");
      public static final UUID FINDPHONE_RING_CHAR        = UUID.fromString("0000F001-0000-0000-0000-00A57E401D05");
 +
-+    // App Bridge Service (Generic two-way communication channel for AsteroidOS apps)
 +    public static final UUID APP_BRIDGE_SERVICE_UUID     = UUID.fromString("0000A071-0000-0000-0000-00A57E401D05");
 +    public static final UUID APP_BRIDGE_TX_CHAR          = UUID.fromString("0000A001-0000-0000-0000-00A57E401D05");
 +    public static final UUID APP_BRIDGE_RX_CHAR          = UUID.fromString("0000A002-0000-0000-0000-00A57E401D05");
