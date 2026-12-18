@@ -1,0 +1,187 @@
+# Rebased from GrapheneOS/Camera PR #539 (MIT License)
+# Source: https://github.com/GrapheneOS/Camera/pull/539
+
+diff --git a/app/src/main/java/app/grapheneos/camera/CamConfig.kt b/app/src/main/java/app/grapheneos/camera/CamConfig.kt
+index a9ebc3e..01a48af 100644
+--- a/app/src/main/java/app/grapheneos/camera/CamConfig.kt
++++ b/app/src/main/java/app/grapheneos/camera/CamConfig.kt
+@@ -136,6 +136,8 @@ class CamConfig(private val mActivity: MainActivity) {
+ 
+             const val ENABLE_ZSL = "enable_zsl"
+ 
++            const val LOW_LIGHT_BOOST = "low_light_boost"
++
+             const val SELECT_HIGHEST_RESOLUTION = "select_highest_resolution"
+ 
+             const val WAIT_FOR_FOCUS_LOCK = "wait_for_focus_lock"
+@@ -188,6 +190,8 @@ class CamConfig(private val mActivity: MainActivity) {
+ 
+             const val ENABLE_ZSL = false
+ 
++            const val LOW_LIGHT_BOOST = true
++
+             const val SELECT_HIGHEST_RESOLUTION = false
+ 
+             const val WAIT_FOR_FOCUS_LOCK = false
+@@ -623,6 +627,21 @@ class CamConfig(private val mActivity: MainActivity) {
+             editor.apply()
+         }
+ 
++    // Adapted from GrapheneOS/Camera PR #539 (MIT License):
++    // https://github.com/GrapheneOS/Camera/pull/539
++    var lowLightBoost: Boolean
++        get() {
++            return commonPref.getBoolean(
++                SettingValues.Key.LOW_LIGHT_BOOST,
++                SettingValues.Default.LOW_LIGHT_BOOST
++            )
++        }
++        set(value) {
++            val editor = commonPref.edit()
++            editor.putBoolean(SettingValues.Key.LOW_LIGHT_BOOST, value)
++            editor.apply()
++        }
++
+     var saveImageAsPreviewed: Boolean
+         get() {
+             return commonPref.getBoolean(
+@@ -2016,6 +2035,11 @@ class CamConfig(private val mActivity: MainActivity) {
+ 
+         loadTabs()
+ 
++        val cameraInfo = camera?.cameraInfo
++        if (cameraInfo != null && cameraInfo.isLowLightBoostSupported && lowLightBoost) {
++            camera?.cameraControl?.enableLowLightBoostAsync(lowLightBoost)
++        }
++
+         // Every bind hands out a fresh LiveData in extension modes, and the old observer would
+         // otherwise stay attached: after a handful of mode switches a single zoom step redrew the
+         // thumb once per bind that had ever happened.
+diff --git a/app/src/main/java/app/grapheneos/camera/ui/activities/MoreSettings.kt b/app/src/main/java/app/grapheneos/camera/ui/activities/MoreSettings.kt
+index cdd9c7e..ba13272 100644
+--- a/app/src/main/java/app/grapheneos/camera/ui/activities/MoreSettings.kt
++++ b/app/src/main/java/app/grapheneos/camera/ui/activities/MoreSettings.kt
+@@ -267,6 +267,24 @@ open class MoreSettings : AppCompatActivity(), TextView.OnEditorActionListener {
+             highResToggle.performClick()
+         }
+ 
++        // Setting only for Android 15 and above
++        // Adapted from GrapheneOS/Camera PR #539 (MIT License):
++        // https://github.com/GrapheneOS/Camera/pull/539
++        val lowLightBoostSetting = binding.lowLightBoostSetting
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
++            lowLightBoostSetting.visibility = View.VISIBLE
++
++            val lowLightToggle = binding.lowLightBoostToggle
++            lowLightToggle.isChecked = camConfig.lowLightBoost
++            lowLightToggle.setOnClickListener {
++                camConfig.lowLightBoost = !camConfig.lowLightBoost
++            }
++
++            lowLightBoostSetting.setOnClickListener {
++                lowLightToggle.performClick()
++            }
++        }
++
+         if (isSecureSession) {
+             binding.storageLocationSettings.visibility = View.GONE
+         }
+diff --git a/app/src/main/res/drawable/low_light_boost.xml b/app/src/main/res/drawable/low_light_boost.xml
+new file mode 100644
+index 0000000..bff232d
+--- /dev/null
++++ b/app/src/main/res/drawable/low_light_boost.xml
+@@ -0,0 +1,12 @@
++<vector
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    android:height="24dp"
++    android:viewportHeight="24"
++    android:viewportWidth="24"
++    android:width="24dp">
++
++    <path
++        android:fillColor="?attr/colorControlNormal"
++        android:pathData="M16.954,8.66l2.12,-2.12 1.415,1.414 -2.13,2.12zM17.9,14c-0.5,-2.85 -2.95,-5 -5.9,-5s-5.45,2.15 -5.9,5h11.8zM2,16h20v4L2,20zM11,4h2v3h-2zM3.54,7.925L4.954,6.51l2.122,2.122 -1.415,1.415z"/>
++
++</vector>
+diff --git a/app/src/main/res/layout/more_settings.xml b/app/src/main/res/layout/more_settings.xml
+index 1433fa3..29df8d0 100644
+--- a/app/src/main/res/layout/more_settings.xml
++++ b/app/src/main/res/layout/more_settings.xml
+@@ -284,6 +284,65 @@
+ 
+                 </LinearLayout>
+ 
++                <LinearLayout
++                    android:id="@+id/low_light_boost_setting"
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content"
++                    android:background="?android:attr/selectableItemBackground"
++                    android:clickable="true"
++                    android:focusable="true"
++                    android:orientation="horizontal"
++                    android:paddingTop="8dp"
++                    android:paddingHorizontal="16dp"
++                    android:paddingBottom="10dp"
++                    android:visibility="gone">
++
++                    <ImageView
++                        android:id="@+id/low_light_boost_icon"
++                        android:layout_width="48dp"
++                        android:layout_height="48dp"
++                        android:contentDescription="@string/low_light_boost"
++                        android:paddingStart="4dp"
++                        android:paddingEnd="8dp"
++                        android:src="@drawable/low_light_boost" />
++
++                    <LinearLayout
++                        android:layout_width="0dp"
++                        android:layout_height="wrap_content"
++                        android:layout_marginHorizontal="4dp"
++                        android:layout_weight="1"
++                        android:orientation="vertical">
++
++                        <TextView
++                            android:id="@+id/low_light_boost_setting_title"
++                            android:layout_width="wrap_content"
++                            android:layout_height="wrap_content"
++                            android:layout_marginStart="10dp"
++                            android:paddingBottom="2dp"
++                            android:text="@string/low_light_boost"
++                            android:textColor="?android:textColorPrimary"
++                            android:textSize="16sp" />
++
++                        <TextView
++                            android:id="@+id/low_light_boost_setting_description"
++                            android:layout_width="wrap_content"
++                            android:layout_height="wrap_content"
++                            android:paddingStart="10dp"
++                            android:text="@string/low_light_boost_description"
++                            android:textSize="14sp"
++                            tools:ignore="RtlSymmetry" />
++
++                    </LinearLayout>
++
++                    <com.google.android.material.materialswitch.MaterialSwitch
++                        android:id="@+id/low_light_boost_toggle"
++                        android:layout_width="wrap_content"
++                        android:layout_height="wrap_content"
++                        android:layout_gravity="end|center_vertical"
++                        android:layout_marginEnd="0dp" />
++
++                </LinearLayout>
++
+             </LinearLayout>
+ 
+             <LinearLayout
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index 9c7ea62..fbe605a 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -250,4 +250,6 @@
+ 
+     <string name="wait_for_focus_lock">Wait for Focus Lock</string>
+     <string name="invalid_photo_quality_value">Invalid value set for photo quality</string>
++    <string name="low_light_boost">Low Light Boost</string>
++    <string name="low_light_boost_description">Activates low light boost whenever available and required for better pictures in darker environment</string>
+ </resources>

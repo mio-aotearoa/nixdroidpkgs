@@ -8,7 +8,7 @@
   stdenv,
   jdk25_headless,
   jdk17_headless,
-  gradle_9_9_2,
+  gradle_9_9_4,
 
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
@@ -29,7 +29,7 @@ let
     s."build-tools-37-0-0"
   ]);
 
-  gradle = gradle_9_9_2;
+  gradle = gradle_9_9_4;
 
   appPackage = buildGradlePackage {
     pname = "grapheneos-camera";
@@ -64,10 +64,21 @@ let
       # Opt-in smartwatch remote shutter (first-launch prompt + More settings) via
       # permission-protected companion-app broadcasts (no network, no exported entry points)
       ./remote-shutter-bridge.patch
+
+      (fetchpatch {
+        name = "PR 839";
+        url = "https://github.com/GrapheneOS/Camera/pull/839.diff";
+        hash = "sha256-hpX3bb8KhYnUkGVSI9Rn9pncus9A0NLFwQy28OPo3R8=";
+      })
+
+      # Low Light Boost toggle (rebased for current Camera tree)
+      # https://github.com/GrapheneOS/Camera/pull/539
+      ./low-light-boost.patch
     ];
 
     postPatch = ''
       rm -f gradle/verification-metadata.xml
+      find app/src/main/res -name '*.orig' -delete
     '';
 
     nativeBuildInputs = [

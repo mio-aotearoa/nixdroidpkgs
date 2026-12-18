@@ -8,6 +8,7 @@
   gradle_9_9_3,
   androidSdkBuilder,
   writableTmpDirAsHomeHook,
+  fetchpatch,
 }:
 let
   inherit (sources.grapheneos_messaging)
@@ -52,6 +53,14 @@ let
       ./webdav-sync.patch
       # Allow copying the text of multiple selected messages at once.
       ./multi-select-copy.patch
+      # Conversation + message text search (#458 + #467). Prefer .diff over .patch:
+      # the PR is two commits and mailbox .patch fails under patch(1)/fetchpatch.
+      # Prefer over #427 (dirty competing implementation). #457 already on main.
+      (fetchpatch {
+        name = "Search conversations and messages";
+        url = "https://github.com/GrapheneOS/Messaging/pull/467.diff";
+        hash = "sha256-OV6BObz72s/FQ3mLx4BVVHUYWe51KV7tf9Zs+CBV3+Y=";
+      })
       # TODO # ./copy-verification-code.patch
       /*
         (fetchpatch {

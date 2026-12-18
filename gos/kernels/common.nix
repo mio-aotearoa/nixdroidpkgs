@@ -35,7 +35,7 @@
   version ? src.tag,
   src ? fetchgit {
     url = "https://gitlab.com/grapheneos/kernel_pixel_6.1.git";
-    tag = "2026121000";
+    tag = "2026121600";
     hash = "sha256-DStF/IQ0Qgzrqq1ZV8FWU6Cu8/URRIEZ1Ogi00b1df8=";
     fetchSubmodules = true;
     deepClone = false;

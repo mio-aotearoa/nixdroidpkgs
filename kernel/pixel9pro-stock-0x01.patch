@@ -79,7 +79,7 @@ diff -ruN a/private/google-modules/display/panels/caimito/BUILD.bazel b/private/
      ],
  )
 diff --git a/private/google-modules/display/panels/caimito/panel-gs-cm4.c b/private/google-modules/display/panels/caimito/panel-gs-cm4.c
-index a149d31..899fbc5 100644
+index a149d31..87226fa 100644
 --- a/private/google-modules/display/panels/caimito/panel-gs-cm4.c
 +++ b/private/google-modules/display/panels/caimito/panel-gs-cm4.c
 @@ -22,6 +22,7 @@
@@ -90,57 +90,69 @@ index a149d31..899fbc5 100644
  #include "gs_panel/gs_panel_funcs_defaults.h"
  
  /**
-@@ -728,14 +729,49 @@ static void cm4_set_panel_feat_hbm_irc(struct gs_panel *ctx)
+@@ -728,14 +729,58 @@ static void cm4_set_panel_feat_hbm_irc(struct gs_panel *ctx)
  }
  
  
 +/*
-+ * Trial 1 is a native-byte control. Trial 2 adds the previous wrapper
-+ * around the native byte. Trial 3 changes only the low bits of the byte.
++ * Phase 2 clean 4-byte 0xBD 0x21 payload trials (no extra BD 01 write,
++ * no F0/F7/F0 wrapper). Preserves the native early-exit bit (0x80) in byte 0.
 + */
 +enum pwm_trial {
-+	PWM_TRIAL_STOCK,
-+	PWM_TRIAL_NATIVE_BYTE,
-+	PWM_TRIAL_WRAPPED_NATIVE_BYTE,
-+	PWM_TRIAL_CANDIDATE_BYTE,
++	PWM_TRIAL_STOCK = 0,
++	PWM_TRIAL_P1_HK3_STOCK = 1,
++	PWM_TRIAL_P2_OVERRIDE = 2,
++	PWM_TRIAL_P3_BYTE2 = 3,
++	PWM_TRIAL_P4_BYTE3 = 4,
 +};
 +
 +static int pwm_trial;
 +module_param(pwm_trial, int, 0644);
-+MODULE_PARM_DESC(pwm_trial, "PWM trial: 0=stock, 1=native byte, 2=wrapped native byte, 3=candidate byte");
++MODULE_PARM_DESC(pwm_trial, "PWM trial: 0=stock, 1=P1(01 83 03 03), 2=P2(01 43 43 03), 3=P3(01 83 43 03), 4=P4(01 83 03 43)");
 +
  static void cm4_set_panel_feat_early_exit(struct gs_panel *ctx, unsigned long *feat, u32 vrefresh)
  {
  	struct device *dev = ctx->dev;
  	struct cm4_panel *spanel = to_spanel(ctx);
+-	u8 val = (test_bit(FEAT_EARLY_EXIT, feat) && vrefresh != 80) ? 0x01 : 0x81;
 +	const int trial = READ_ONCE(pwm_trial);
- 	u8 val = (test_bit(FEAT_EARLY_EXIT, feat) && vrefresh != 80) ? 0x01 : 0x81;
- 
-+	if (trial == PWM_TRIAL_CANDIDATE_BYTE)
-+		val = (val & 0x80) | 0x03;
++	const bool early_exit = test_bit(FEAT_EARLY_EXIT, feat) && vrefresh != 80;
++	u8 val = early_exit ? 0x01 : 0x81;
 +
-+	if (trial >= PWM_TRIAL_NATIVE_BYTE && trial <= PWM_TRIAL_CANDIDATE_BYTE)
-+		dev_dbg(dev, "PWM trial %d: operation set %#x\n", trial, val);
++	if (trial >= PWM_TRIAL_P1_HK3_STOCK && trial <= PWM_TRIAL_P4_BYTE3) {
++		static const u8 payloads[4][4] = {
++			{ 0x01, 0x83, 0x03, 0x03 }, /* P1: HK3 stock */
++			{ 0x01, 0x43, 0x43, 0x03 }, /* P2: override positive control */
++			{ 0x01, 0x83, 0x43, 0x03 }, /* P3: byte 2 only */
++			{ 0x01, 0x83, 0x03, 0x43 }, /* P4: byte 3 only */
++		};
++		static int last_trial = -1;
++		static u8 last_b0 = 0xff;
++		static u32 last_vrefresh;
++		u8 b0 = early_exit ? payloads[trial - 1][0] : (payloads[trial - 1][0] | 0x80);
++		u8 b1 = payloads[trial - 1][1];
++		u8 b2 = payloads[trial - 1][2];
++		u8 b3 = payloads[trial - 1][3];
 +
-+	/*
-+	 * Reproduce the previous wrapper for this control only. The caller
-+	 * already holds the panel unlocked through its frequency writes.
-+	 */
-+	if (trial == PWM_TRIAL_WRAPPED_NATIVE_BYTE)
-+		GS_DCS_BUF_ADD_CMDLIST(dev, unlock_cmd_f0);
-+
- 	GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
- 	GS_DCS_BUF_ADD_CMD(dev, 0xBD, val);
-+
-+	if (trial == PWM_TRIAL_WRAPPED_NATIVE_BYTE) {
-+		GS_DCS_BUF_ADD_CMDLIST(dev, freq_update);
-+		GS_DCS_BUF_ADD_CMDLIST(dev, lock_cmd_f0);
++		if (trial != last_trial || b0 != last_b0 || vrefresh != last_vrefresh) {
++			dev_info(dev, "PWM trial P%d: BD 21 %02x %02x %02x %02x (vrefresh=%u early_exit=%d)\n",
++				 trial, b0, b1, b2, b3, vrefresh, early_exit);
++			last_trial = trial;
++			last_b0 = b0;
++			last_vrefresh = vrefresh;
++		}
++		GS_DCS_BUF_ADD_CMD(dev, 0xBD, 0x21, b0, b1, b2, b3);
++	} else {
++		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
++		GS_DCS_BUF_ADD_CMD(dev, 0xBD, val);
 +	}
-+
+ 
+-	GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
+-	GS_DCS_BUF_ADD_CMD(dev, 0xBD, val);
  	if (spanel->is_mrr_v1) {
  		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x10, 0xBD);
  		val = test_bit(FEAT_EARLY_EXIT, feat) ? 0x22 : 0x00;
-@@ -1706,6 +1742,7 @@ static int cm4_set_brightness(struct gs_panel *ctx, u16 br)
+@@ -1706,6 +1751,7 @@ static int cm4_set_brightness(struct gs_panel *ctx, u16 br)
  		spanel->is_pixel_off = false;
  	}
  
@@ -149,7 +161,7 @@ index a149d31..899fbc5 100644
  	cm4_check_command_timing_for_te2(ctx);
  	ret = gs_dcs_set_brightness(ctx, brightness);
 diff --git a/private/google-modules/display/panels/caimito/panel-gs-km4.c b/private/google-modules/display/panels/caimito/panel-gs-km4.c
-index 98a2156..19ecaf9 100644
+index 98a2156..bf5f04f 100644
 --- a/private/google-modules/display/panels/caimito/panel-gs-km4.c
 +++ b/private/google-modules/display/panels/caimito/panel-gs-km4.c
 @@ -13,6 +13,7 @@
@@ -160,57 +172,69 @@ index 98a2156..19ecaf9 100644
  #include "gs_panel/gs_panel_funcs_defaults.h"
  
  /**
-@@ -721,14 +722,49 @@ static void km4_set_panel_feat_hbm_irc(struct gs_panel *ctx)
+@@ -721,14 +722,58 @@ static void km4_set_panel_feat_hbm_irc(struct gs_panel *ctx)
  }
  
  
 +/*
-+ * Trial 1 is a native-byte control. Trial 2 adds the previous wrapper
-+ * around the native byte. Trial 3 changes only the low bits of the byte.
++ * Phase 2 clean 4-byte 0xBD 0x21 payload trials (no extra BD 01 write,
++ * no F0/F7/F0 wrapper). Preserves the native early-exit bit (0x80) in byte 0.
 + */
 +enum pwm_trial {
-+	PWM_TRIAL_STOCK,
-+	PWM_TRIAL_NATIVE_BYTE,
-+	PWM_TRIAL_WRAPPED_NATIVE_BYTE,
-+	PWM_TRIAL_CANDIDATE_BYTE,
++	PWM_TRIAL_STOCK = 0,
++	PWM_TRIAL_P1_HK3_STOCK = 1,
++	PWM_TRIAL_P2_OVERRIDE = 2,
++	PWM_TRIAL_P3_BYTE2 = 3,
++	PWM_TRIAL_P4_BYTE3 = 4,
 +};
 +
 +static int pwm_trial;
 +module_param(pwm_trial, int, 0644);
-+MODULE_PARM_DESC(pwm_trial, "PWM trial: 0=stock, 1=native byte, 2=wrapped native byte, 3=candidate byte");
++MODULE_PARM_DESC(pwm_trial, "PWM trial: 0=stock, 1=P1(01 83 03 03), 2=P2(01 43 43 03), 3=P3(01 83 43 03), 4=P4(01 83 03 43)");
 +
  static void km4_set_panel_feat_early_exit(struct gs_panel *ctx, unsigned long *feat, u32 vrefresh)
  {
  	struct device *dev = ctx->dev;
  	struct km4_panel *spanel = to_spanel(ctx);
+-	u8 val = (test_bit(FEAT_EARLY_EXIT, feat) && vrefresh != 80) ? 0x01 : 0x81;
 +	const int trial = READ_ONCE(pwm_trial);
- 	u8 val = (test_bit(FEAT_EARLY_EXIT, feat) && vrefresh != 80) ? 0x01 : 0x81;
- 
-+	if (trial == PWM_TRIAL_CANDIDATE_BYTE)
-+		val = (val & 0x80) | 0x03;
++	const bool early_exit = test_bit(FEAT_EARLY_EXIT, feat) && vrefresh != 80;
++	u8 val = early_exit ? 0x01 : 0x81;
 +
-+	if (trial >= PWM_TRIAL_NATIVE_BYTE && trial <= PWM_TRIAL_CANDIDATE_BYTE)
-+		dev_dbg(dev, "PWM trial %d: operation set %#x\n", trial, val);
++	if (trial >= PWM_TRIAL_P1_HK3_STOCK && trial <= PWM_TRIAL_P4_BYTE3) {
++		static const u8 payloads[4][4] = {
++			{ 0x01, 0x83, 0x03, 0x03 }, /* P1: HK3 stock */
++			{ 0x01, 0x43, 0x43, 0x03 }, /* P2: override positive control */
++			{ 0x01, 0x83, 0x43, 0x03 }, /* P3: byte 2 only */
++			{ 0x01, 0x83, 0x03, 0x43 }, /* P4: byte 3 only */
++		};
++		static int last_trial = -1;
++		static u8 last_b0 = 0xff;
++		static u32 last_vrefresh;
++		u8 b0 = early_exit ? payloads[trial - 1][0] : (payloads[trial - 1][0] | 0x80);
++		u8 b1 = payloads[trial - 1][1];
++		u8 b2 = payloads[trial - 1][2];
++		u8 b3 = payloads[trial - 1][3];
 +
-+	/*
-+	 * Reproduce the previous wrapper for this control only. The caller
-+	 * already holds the panel unlocked through its frequency writes.
-+	 */
-+	if (trial == PWM_TRIAL_WRAPPED_NATIVE_BYTE)
-+		GS_DCS_BUF_ADD_CMDLIST(dev, unlock_cmd_f0);
-+
- 	GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
- 	GS_DCS_BUF_ADD_CMD(dev, 0xBD, val);
-+
-+	if (trial == PWM_TRIAL_WRAPPED_NATIVE_BYTE) {
-+		GS_DCS_BUF_ADD_CMDLIST(dev, freq_update);
-+		GS_DCS_BUF_ADD_CMDLIST(dev, lock_cmd_f0);
++		if (trial != last_trial || b0 != last_b0 || vrefresh != last_vrefresh) {
++			dev_info(dev, "PWM trial P%d: BD 21 %02x %02x %02x %02x (vrefresh=%u early_exit=%d)\n",
++				 trial, b0, b1, b2, b3, vrefresh, early_exit);
++			last_trial = trial;
++			last_b0 = b0;
++			last_vrefresh = vrefresh;
++		}
++		GS_DCS_BUF_ADD_CMD(dev, 0xBD, 0x21, b0, b1, b2, b3);
++	} else {
++		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
++		GS_DCS_BUF_ADD_CMD(dev, 0xBD, val);
 +	}
-+
+ 
+-	GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
+-	GS_DCS_BUF_ADD_CMD(dev, 0xBD, val);
  	if (spanel->is_mrr_v1) {
  		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x10, 0xBD);
  		val = test_bit(FEAT_EARLY_EXIT, feat) ? 0x22 : 0x00;
-@@ -1699,6 +1735,7 @@ static int km4_set_brightness(struct gs_panel *ctx, u16 br)
+@@ -1699,6 +1744,7 @@ static int km4_set_brightness(struct gs_panel *ctx, u16 br)
  		spanel->is_pixel_off = false;
  	}
  
@@ -286,9 +310,10 @@ diff -ruN a/private/google-modules/display/samsung/BUILD.bazel b/private/google-
          "//private/google-modules/soc/gs:__pkg__",
          "//private/google-modules/touch:__subpackages__",
      ],
-diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/google-modules/display/samsung/exynos_drm_crtc.c
---- a/private/google-modules/display/samsung/exynos_drm_crtc.c	2026-11-08 16:20:12.013555048 +1100
-+++ b/private/google-modules/display/samsung/exynos_drm_crtc.c	2026-11-08 16:25:27.388308114 +1100
+diff --git a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/google-modules/display/samsung/exynos_drm_crtc.c
+index aa75674..0aba31f 100644
+--- a/private/google-modules/display/samsung/exynos_drm_crtc.c
++++ b/private/google-modules/display/samsung/exynos_drm_crtc.c
 @@ -32,6 +32,7 @@
  #include "exynos_drm_decon.h"
  #include "exynos_drm_drv.h"
@@ -297,7 +322,7 @@ diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/g
  
  enum crtc_active_state {
  	CRTC_STATE_INACTIVE,
-@@ -39,6 +40,114 @@
+@@ -39,6 +40,172 @@ enum crtc_active_state {
  	CRTC_STATE_SELF_REFRESH,
  };
  
@@ -312,6 +337,14 @@ diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/g
 + */
 +static int linear_matrix_application_threshold = 1;
 +module_param(linear_matrix_application_threshold, int, 0644);
++MODULE_PARM_DESC(linear_matrix_application_threshold, "Hardware brightness floor for DPP linear matrix scaling (1=disabled)");
++
++/* Optional fixed percentage (1..100) to force DPP linear matrix scale for
++ * verifying that the matrix override reaches the display hardware (0=normal).
++ */
++static int linear_matrix_force_scale;
++module_param(linear_matrix_force_scale, int, 0644);
++MODULE_PARM_DESC(linear_matrix_force_scale, "Force fixed DPP linear matrix scale percent (0=off, 1-100=forced percent)");
 +
 +/**
 + * ea_panel_calc_backlight - intercept brightness to prevent low-freq PWM
@@ -322,17 +355,26 @@ diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/g
 + */
 +unsigned int ea_panel_calc_backlight(unsigned int bl_lvl)
 +{
++	static unsigned int last_bl = UINT_MAX;
++	static unsigned int last_threshold = UINT_MAX;
++	static int last_force_scale = -1;
++	static unsigned int last_out_bl = UINT_MAX;
 +	struct exynos_matrix matrix = {0};
-+	__u16 coef;
++	unsigned int threshold;
++	unsigned int out_bl = bl_lvl;
++	int force_scale = READ_ONCE(linear_matrix_force_scale);
++	__u16 coef = LINEAR_MATRIX_OVERRIDE_SCALE_FACTOR;
 +	int i;
 +
-+	if (linear_matrix_application_threshold == 0)
-+		linear_matrix_application_threshold = 1;
++	if (READ_ONCE(linear_matrix_application_threshold) <= 0)
++		WRITE_ONCE(linear_matrix_application_threshold, 1);
++	threshold = (unsigned int)READ_ONCE(linear_matrix_application_threshold);
 +
-+	if (bl_lvl != 0 && bl_lvl < (unsigned int)linear_matrix_application_threshold) {
-+		/* Scale down via DPP matrix; keep hardware PWM freq high. */
-+		coef = (__u16)((__u32)bl_lvl * LINEAR_MATRIX_OVERRIDE_SCALE_FACTOR /
-+			       (unsigned int)linear_matrix_application_threshold);
++	if (force_scale > 100)
++		force_scale = 100;
++
++	if (bl_lvl != 0 && force_scale > 0) {
++		coef = (__u16)((__u32)force_scale * LINEAR_MATRIX_OVERRIDE_SCALE_FACTOR / 100U);
 +		for (i = 0; i < (int)ARRAY_SIZE(matrix.coeffs); i++)
 +			matrix.coeffs[i] = coef;
 +		for (i = 0; i < (int)ARRAY_SIZE(matrix.offsets); i++)
@@ -340,12 +382,38 @@ diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/g
 +
 +		memcpy(&linear_matrix_override, &matrix, sizeof(matrix));
 +		linear_matrix_override_enabled = 1;
-+		return (unsigned int)linear_matrix_application_threshold;
++		out_bl = (bl_lvl < threshold) ? threshold : bl_lvl;
++	} else if (bl_lvl != 0 && bl_lvl < threshold) {
++		/* Scale down via DPP matrix; keep hardware PWM freq high. */
++		coef = (__u16)((__u32)bl_lvl * LINEAR_MATRIX_OVERRIDE_SCALE_FACTOR /
++			       threshold);
++		for (i = 0; i < (int)ARRAY_SIZE(matrix.coeffs); i++)
++			matrix.coeffs[i] = coef;
++		for (i = 0; i < (int)ARRAY_SIZE(matrix.offsets); i++)
++			matrix.offsets[i] = LINEAR_MATRIX_OVERRIDE_SCALE_FACTOR;
++
++		memcpy(&linear_matrix_override, &matrix, sizeof(matrix));
++		linear_matrix_override_enabled = 1;
++		out_bl = threshold;
++	} else {
++		/* Clear any previous override */
++		linear_matrix_override_enabled = 0;
++		out_bl = bl_lvl;
 +	}
 +
-+	/* Clear any previous override */
-+	linear_matrix_override_enabled = 0;
-+	return bl_lvl;
++	if (bl_lvl != last_bl || threshold != last_threshold ||
++	    force_scale != last_force_scale || out_bl != last_out_bl) {
++		pr_info("ea_panel: req_bl=%u floor=%u force_scale=%d out_bl=%u matrix=%s coef=%u/%u\n",
++			bl_lvl, threshold, force_scale, out_bl,
++			linear_matrix_override_enabled ? "on" : "off",
++			coef, LINEAR_MATRIX_OVERRIDE_SCALE_FACTOR);
++		last_bl = bl_lvl;
++		last_threshold = threshold;
++		last_force_scale = force_scale;
++		last_out_bl = out_bl;
++	}
++
++	return out_bl;
 +}
 +EXPORT_SYMBOL(ea_panel_calc_backlight);
 +
@@ -366,6 +434,8 @@ diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/g
 +
 +static struct exynos_matrix *exynos_drm_crtc_get_linear_matrix(struct drm_crtc_state *state)
 +{
++	static int last_enabled = -1;
++	static __u16 last_coef = 0xffff;
 +	struct exynos_drm_crtc_state *exynos_state;
 +	const struct exynos_matrix *original, *override;
 +	struct exynos_matrix *output;
@@ -391,6 +461,11 @@ diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/g
 +	}
 +
 +	if (!linear_matrix_override_enabled) {
++		if (last_enabled != 0) {
++			pr_info("ea_panel: crtc linear_matrix override off\n");
++			last_enabled = 0;
++			last_coef = 0xffff;
++		}
 +		output = (struct exynos_matrix *) original;
 +		goto exit;
 +	}
@@ -405,6 +480,14 @@ diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/g
 +
 +	exynos_drm_crtc_apply_linear_matrix_override(original, override, output);
 +
++	if (last_enabled != 1 || override->coeffs[0] != last_coef) {
++		pr_info("ea_panel: crtc linear_matrix override on coef=%u/%u out_c0=%u (base=%s)\n",
++			override->coeffs[0], LINEAR_MATRIX_OVERRIDE_SCALE_FACTOR,
++			output->coeffs[0], exynos_state->linear_matrix ? "userspace" : "default");
++		last_enabled = 1;
++		last_coef = override->coeffs[0];
++	}
++
 +exit:
 +	return output;
 +}
@@ -412,7 +495,7 @@ diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/g
  static void exynos_drm_crtc_atomic_enable(struct drm_crtc *crtc,
  					  struct drm_atomic_state *state)
  {
-@@ -126,10 +235,7 @@
+@@ -126,10 +293,7 @@ static void exynos_crtc_update_lut(struct drm_crtc *crtc,
  			dqe_state->hist_chan[i].config = NULL;
  	}
  
@@ -424,7 +507,7 @@ diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/g
  
  	if (exynos_state->gamma_matrix)
  		dqe_state->gamma_matrix = exynos_state->gamma_matrix->data;
-@@ -390,6 +496,7 @@
+@@ -390,6 +554,7 @@ static void exynos_drm_crtc_destroy_state(struct drm_crtc *crtc,
  	drm_property_blob_put(exynos_crtc_state->disp_dither);
  	drm_property_blob_put(exynos_crtc_state->cgc_dither);
  	drm_property_blob_put(exynos_crtc_state->linear_matrix);
@@ -432,7 +515,7 @@ diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/g
  	drm_property_blob_put(exynos_crtc_state->gamma_matrix);
  	drm_property_blob_put(exynos_crtc_state->histogram_roi);
  	drm_property_blob_put(exynos_crtc_state->histogram_weights);
-@@ -447,9 +554,17 @@
+@@ -447,9 +612,17 @@ exynos_drm_crtc_duplicate_state(struct drm_crtc *crtc)
  	if (copy->linear_matrix)
  		drm_property_blob_get(copy->linear_matrix);
  
@@ -450,7 +533,7 @@ diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/g
  	if (copy->histogram_roi)
  		drm_property_blob_get(copy->histogram_roi);
  
-@@ -690,6 +805,25 @@
+@@ -690,6 +863,25 @@ static int exynos_drm_crtc_set_property(struct drm_crtc *crtc,
  		ret = exynos_drm_replace_property_blob_from_id(state->crtc->dev,
  				&exynos_crtc_state->linear_matrix, val,
  				sizeof(struct exynos_matrix), -1, &replaced);
@@ -476,7 +559,7 @@ diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/g
  	} else if (property == exynos_crtc->props.gamma_matrix) {
  		ret = exynos_drm_replace_property_blob_from_id(state->crtc->dev,
  				&exynos_crtc_state->gamma_matrix, val,
-@@ -783,6 +917,9 @@
+@@ -783,6 +975,9 @@ static int exynos_drm_crtc_get_property(struct drm_crtc *crtc,
  	} else if (property == exynos_crtc->props.linear_matrix) {
  		*val = (exynos_crtc_state->linear_matrix) ?
  			exynos_crtc_state->linear_matrix->base.id : 0;
@@ -486,7 +569,7 @@ diff -ruN a/private/google-modules/display/samsung/exynos_drm_crtc.c b/private/g
  	} else if (property == exynos_crtc->props.gamma_matrix) {
  		*val = (exynos_crtc_state->gamma_matrix) ?
  			exynos_crtc_state->gamma_matrix->base.id : 0;
-@@ -1204,6 +1341,11 @@
+@@ -1204,6 +1399,11 @@ struct exynos_drm_crtc *exynos_drm_crtc_create(struct drm_device *drm_dev,
  		if (ret)
  			goto err_crtc;
  

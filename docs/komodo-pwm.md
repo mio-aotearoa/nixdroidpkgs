@@ -20,7 +20,26 @@ Every reboot is guaranteed to start in stock behavior:
 2. **The selection is RAM-only.** Settings writes `sys.komodo_high_emission_frequency_mode`. It reads empty after a reboot and Settings treats the empty value as Off.
 3. **Init restores the module parameters at early boot.** Mode triggers require `sys.boot_completed=1`.
 
-## Mode mapping in the deployed build (`cc21d553`)
+## Mode mapping in the current build (Phase 0–2)
+
+These modes supersede the `cc21d553` mapping used for the 2026-12-13 tests. All modes remain RAM-only and reset to Off (`pwm_trial=0`, `linear_matrix_application_threshold=1`, `linear_matrix_force_scale=0`) on every reboot.
+
+| UI selection | Property | `pwm_trial` | Panel write | Floor (`linear_matrix_application_threshold`) | Forced scale (`linear_matrix_force_scale`) |
+| --- | --- | --- | --- | --- | --- |
+| Off | `off` | 0 | Stock `0x01` / `0x81` | 1 | 0 |
+| M50 | `m50` | 0 | Stock `0x01` / `0x81` | 600 | 50 |
+| F1 | `f1` | 0 | Stock `0x01` / `0x81` | 600 | 0 |
+| F2 | `f2` | 0 | Stock `0x01` / `0x81` | 1200 | 0 |
+| F3 | `f3` | 0 | Stock `0x01` / `0x81` | 2047 | 0 |
+| F4 | `f4` | 0 | Stock `0x01` / `0x81` | 3000 | 0 |
+| P1 | `p1` | 1 | `BD 21 <01/81> 83 03 03` | 1 | 0 |
+| P2 | `p2` | 2 | `BD 21 <01/81> 43 43 03` | 1 | 0 |
+| P3 | `p3` | 3 | `BD 21 <01/81> 83 43 03` | 1 | 0 |
+| P4 | `p4` | 4 | `BD 21 <01/81> 83 03 43` | 1 | 0 |
+
+`ea_panel_calc_backlight()` and `exynos_drm_crtc_get_linear_matrix()` log state changes to `dmesg` (`ea_panel: ...`), and `km4_set_panel_feat_early_exit()` logs `PWM trial P<n>: BD 21 ...` on payload/refresh transitions.
+
+## Mode mapping in the previous build (`cc21d553`)
 
 These modes supersede the `a68b7639` mapping used to interpret the earlier tests.
 
