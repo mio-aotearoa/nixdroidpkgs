@@ -10,42 +10,78 @@ diff -ruN a/config/mk/google_devices/device/komodo/conf/Android.bp b/config/mk/g
 +}
 diff --git a/config/mk/google_devices/device/komodo/conf/init.komodo.pwm.rc b/config/mk/google_devices/device/komodo/conf/init.komodo.pwm.rc
 new file mode 100644
-index 0000000..f991e3a
+index 0000000..dc61756
 --- /dev/null
 +++ b/config/mk/google_devices/device/komodo/conf/init.komodo.pwm.rc
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,68 @@
 +# The RAM-only setting and module defaults restore stock on reboot.
-+# pwm_trial selects the whole command sequence with one write per panel.
++# Phase 0-2 experiment: matrix proof (M50), floor sweep (F1-F4), clean BD 21 (P1-P4).
 +
 +on early-boot
 +    write /sys/module/panel_gs_km4/parameters/pwm_trial 0
 +    write /sys/module/panel_gs_cm4/parameters/pwm_trial 0
 +    write /sys/module/exynos_drm/parameters/linear_matrix_application_threshold 1
++    write /sys/module/exynos_drm/parameters/linear_matrix_force_scale 0
 +
 +on property:sys.komodo_high_emission_frequency_mode=off && property:sys.boot_completed=1
 +    write /sys/module/panel_gs_km4/parameters/pwm_trial 0
 +    write /sys/module/panel_gs_cm4/parameters/pwm_trial 0
 +    write /sys/module/exynos_drm/parameters/linear_matrix_application_threshold 1
++    write /sys/module/exynos_drm/parameters/linear_matrix_force_scale 0
 +
-+on property:sys.komodo_high_emission_frequency_mode=zero && property:sys.boot_completed=1
++on property:sys.komodo_high_emission_frequency_mode=m50 && property:sys.boot_completed=1
 +    write /sys/module/panel_gs_km4/parameters/pwm_trial 0
 +    write /sys/module/panel_gs_cm4/parameters/pwm_trial 0
 +    write /sys/module/exynos_drm/parameters/linear_matrix_application_threshold 600
++    write /sys/module/exynos_drm/parameters/linear_matrix_force_scale 50
 +
-+on property:sys.komodo_high_emission_frequency_mode=one && property:sys.boot_completed=1
++on property:sys.komodo_high_emission_frequency_mode=f1 && property:sys.boot_completed=1
++    write /sys/module/panel_gs_km4/parameters/pwm_trial 0
++    write /sys/module/panel_gs_cm4/parameters/pwm_trial 0
++    write /sys/module/exynos_drm/parameters/linear_matrix_application_threshold 600
++    write /sys/module/exynos_drm/parameters/linear_matrix_force_scale 0
++
++on property:sys.komodo_high_emission_frequency_mode=f2 && property:sys.boot_completed=1
++    write /sys/module/panel_gs_km4/parameters/pwm_trial 0
++    write /sys/module/panel_gs_cm4/parameters/pwm_trial 0
++    write /sys/module/exynos_drm/parameters/linear_matrix_application_threshold 1200
++    write /sys/module/exynos_drm/parameters/linear_matrix_force_scale 0
++
++on property:sys.komodo_high_emission_frequency_mode=f3 && property:sys.boot_completed=1
++    write /sys/module/panel_gs_km4/parameters/pwm_trial 0
++    write /sys/module/panel_gs_cm4/parameters/pwm_trial 0
++    write /sys/module/exynos_drm/parameters/linear_matrix_application_threshold 2047
++    write /sys/module/exynos_drm/parameters/linear_matrix_force_scale 0
++
++on property:sys.komodo_high_emission_frequency_mode=f4 && property:sys.boot_completed=1
++    write /sys/module/panel_gs_km4/parameters/pwm_trial 0
++    write /sys/module/panel_gs_cm4/parameters/pwm_trial 0
++    write /sys/module/exynos_drm/parameters/linear_matrix_application_threshold 3000
++    write /sys/module/exynos_drm/parameters/linear_matrix_force_scale 0
++
++on property:sys.komodo_high_emission_frequency_mode=p1 && property:sys.boot_completed=1
 +    write /sys/module/panel_gs_km4/parameters/pwm_trial 1
 +    write /sys/module/panel_gs_cm4/parameters/pwm_trial 1
 +    write /sys/module/exynos_drm/parameters/linear_matrix_application_threshold 1
++    write /sys/module/exynos_drm/parameters/linear_matrix_force_scale 0
 +
-+on property:sys.komodo_high_emission_frequency_mode=two && property:sys.boot_completed=1
++on property:sys.komodo_high_emission_frequency_mode=p2 && property:sys.boot_completed=1
 +    write /sys/module/panel_gs_km4/parameters/pwm_trial 2
 +    write /sys/module/panel_gs_cm4/parameters/pwm_trial 2
 +    write /sys/module/exynos_drm/parameters/linear_matrix_application_threshold 1
++    write /sys/module/exynos_drm/parameters/linear_matrix_force_scale 0
 +
-+on property:sys.komodo_high_emission_frequency_mode=three && property:sys.boot_completed=1
++on property:sys.komodo_high_emission_frequency_mode=p3 && property:sys.boot_completed=1
 +    write /sys/module/panel_gs_km4/parameters/pwm_trial 3
 +    write /sys/module/panel_gs_cm4/parameters/pwm_trial 3
 +    write /sys/module/exynos_drm/parameters/linear_matrix_application_threshold 1
++    write /sys/module/exynos_drm/parameters/linear_matrix_force_scale 0
++
++on property:sys.komodo_high_emission_frequency_mode=p4 && property:sys.boot_completed=1
++    write /sys/module/panel_gs_km4/parameters/pwm_trial 4
++    write /sys/module/panel_gs_cm4/parameters/pwm_trial 4
++    write /sys/module/exynos_drm/parameters/linear_matrix_application_threshold 1
++    write /sys/module/exynos_drm/parameters/linear_matrix_force_scale 0
 diff -ruN a/config/mk/google_devices/device/komodo/device.mk b/config/mk/google_devices/device/komodo/device.mk
 --- a/config/mk/google_devices/device/komodo/device.mk	2026-11-08 22:33:21.424393189 +1100
 +++ b/config/mk/google_devices/device/komodo/device.mk	2026-11-08 22:33:21.426393169 +1100

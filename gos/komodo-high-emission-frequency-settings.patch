@@ -1,25 +1,35 @@
 diff --git a/res/values/arrays_gos_komodo_high_emission_frequency.xml b/res/values/arrays_gos_komodo_high_emission_frequency.xml
 new file mode 100644
-index 0000000..ccfff19
+index 0000000..a018649
 --- /dev/null
 +++ b/res/values/arrays_gos_komodo_high_emission_frequency.xml
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,28 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string-array name="komodo_high_emission_frequency_entries">
 +        <item>Off (stock; default each boot)</item>
-+        <item>Mode 0 (brightness compensation only)</item>
-+        <item>Mode 1 (native byte, stock sequence)</item>
-+        <item>Mode 2 (native byte, experimental wrapper)</item>
-+        <item>Mode 3 (0x03/0x83, stock sequence)</item>
++        <item>M50 (Phase 0: 50% matrix proof, floor 600)</item>
++        <item>F1 (Phase 1: floor 600, stock panel)</item>
++        <item>F2 (Phase 1: floor 1200, stock panel)</item>
++        <item>F3 (Phase 1: floor 2047, stock panel)</item>
++        <item>F4 (Phase 1: floor 3000, stock panel)</item>
++        <item>P1 (Phase 2: BD 21 01 83 03 03, HK3 stock)</item>
++        <item>P2 (Phase 2: BD 21 01 43 43 03, override)</item>
++        <item>P3 (Phase 2: BD 21 01 83 43 03, byte 2)</item>
++        <item>P4 (Phase 2: BD 21 01 83 03 43, byte 3)</item>
 +    </string-array>
 +
 +    <string-array name="komodo_high_emission_frequency_values">
 +        <item>off</item>
-+        <item>zero</item>
-+        <item>one</item>
-+        <item>two</item>
-+        <item>three</item>
++        <item>m50</item>
++        <item>f1</item>
++        <item>f2</item>
++        <item>f3</item>
++        <item>f4</item>
++        <item>p1</item>
++        <item>p2</item>
++        <item>p3</item>
++        <item>p4</item>
 +    </string-array>
 +</resources>
 diff -ruN a/res/values/strings_gos_komodo_high_emission_frequency.xml b/res/values/strings_gos_komodo_high_emission_frequency.xml
