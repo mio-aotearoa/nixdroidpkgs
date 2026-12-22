@@ -4,16 +4,26 @@
   buildDartApplication,
   runCommand,
   fetchFromGitHub,
-  flutter344,
-  jdk17_headless,
+  flutter350,
+  jdk25_headless,
   python3,
-  gradle_8_14_3,
+  gradle_9_8_2,
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
+  writeShellScriptBin,
+  nix-update,
 }:
 let
   flutterApkHelpers = ../_shared/flutter-apk-helpers.sh;
   mkFlutterSdkSourceBuilder = import ../_shared/mk-flutter-sdk-source-builder.nix;
+  flutter = flutter350.wrapFlutter (
+    flutter350.mkFlutter (
+      lib.importJSON ./flutter-3.50.3.json
+      // {
+        inherit (flutter350.unwrapped) patches;
+      }
+    )
+  );
 
   appPackage =
     let
@@ -26,29 +36,30 @@ let
         s.platforms-android-37-0
         s.build-tools-34-0-0
         s.build-tools-35-0-0
+        s.build-tools-36-0-0
         s.build-tools-36-1-0
         s.build-tools-37-0-0
         # App uses 30; jni/jni_flutter plugins still declare 28.2.
         # Do not set ndk.dir in local.properties — let AGP pick per-module.
         s.ndk-28-2-13676358
-        s.ndk-30-0-14904198
+        s.ndk-30-0-16248370
         s.cmake-3-31-6
       ]);
 
-      gradle = gradle_8_14_3;
+      gradle = gradle_9_8_2;
       androidSdkRoot = "${androidSdk}/share/android-sdk";
-      aapt2 = "${androidSdkRoot}/build-tools/35.0.0/aapt2";
+      aapt2 = "${androidSdkRoot}/build-tools/37.0.0/aapt2";
       pythonWithYaml = python3.withPackages (ps: [ ps.pyyaml ]);
     in
-    buildDartApplication.override { dart = flutter344; } (finalAttrs: {
+    buildDartApplication.override { dart = flutter; } (finalAttrs: {
       pname = "rain";
-      version = "1.3.19";
+      version = "1.4.0";
 
       src = fetchFromGitHub {
         owner = "darkmoonight";
         repo = "Rain";
         tag = "v${finalAttrs.version}";
-        hash = "sha256-/4GbzTfMW9Vh7oIYPRoCylJJ2em96xS4uxNzzHWOxtM=";
+        hash = "sha256-dvQ/qONu7f+VfIqWUX6El3RBO8D9h+jpN5mrB0lyUWs=";
       };
 
       patches = [
@@ -59,10 +70,33 @@ let
       pubspecLock = lib.importJSON ./pubspec.lock.json;
       gitHashes = lib.importJSON ./git-hashes.json;
 
+      passthru.updateScript = writeShellScriptBin "update-rain" ''
+        set -euo pipefail
+        package_file="app/apks/rain/package.nix"
+        package_attr=".#apk_rain"
+        fake_hash="${lib.fakeHash}"
+
+        . "${../_shared/update-script-helpers.sh}"
+
+        ${lib.getExe nix-update} --flake --src-only --version-regex='^v([0-9]+\.[0-9]+\.[0-9]+)$' apk_rain
+        src="$(nix build .#apk_rain.src --no-link --print-out-paths)"
+        ${pythonWithYaml}/bin/python - "$src/pubspec.lock" app/apks/rain/pubspec.lock.json <<'PY'
+        import json
+        import sys
+        import yaml
+
+        with open(sys.argv[1]) as source:
+            lock = yaml.safe_load(source)
+        with open(sys.argv[2], "w") as target:
+            json.dump(lock, target, indent=2)
+            target.write("\n")
+        PY
+        refresh_mitm_cache
+      '';
+
       sdkSourceBuilders = {
         flutter = mkFlutterSdkSourceBuilder {
-          inherit runCommand;
-          flutter = flutter344;
+          inherit runCommand flutter;
         };
       };
 
@@ -75,20 +109,20 @@ let
         useBwrap = false;
       };
 
-      gradleUpdateTask = ":app:checkFlossReleaseAarMetadata :app:assembleFlossRelease :connectivity_plus:extractReleaseAnnotations :dynamic_system_colors:checkReleaseAarMetadata :workmanager_android:checkReleaseAarMetadata";
+      gradleUpdateTask = ":app:checkFlossReleaseAarMetadata :app:assembleFlossRelease :connectivity_plus:extractReleaseAnnotations :dynamic_color:checkReleaseAarMetadata :workmanager_android:checkReleaseAarMetadata";
 
       dontDartBuild = true;
       dontDartInstall = true;
 
       nativeBuildInputs = [
         gradle
-        jdk17_headless
+        jdk25_headless
         python3
         writableTmpDirAsHomeHook
       ];
 
       env = {
-        JAVA_HOME = jdk17_headless.passthru.home;
+        JAVA_HOME = jdk25_headless.passthru.home;
         ANDROID_HOME = androidSdkRoot;
         ANDROID_SDK_ROOT = androidSdkRoot;
         ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = aapt2;
@@ -102,14 +136,16 @@ let
         "--project-dir"
         "android"
         "-Dorg.gradle.java.installations.auto-download=false"
-        "-Dorg.gradle.java.installations.paths=${jdk17_headless.passthru.home}"
+        "-Dorg.gradle.java.installations.paths=${jdk25_headless.passthru.home}"
         "-Dandroid.aapt2FromMavenOverride=${aapt2}"
         "-Dorg.gradle.project.android.aapt2FromMavenOverride=${aapt2}"
       ];
 
       postPatch = ''
+        export HOME="$PWD/.home"
+        mkdir -p "$HOME"
         . ${flutterApkHelpers}
-        setup_writable_flutter_sdk ${flutter344}
+        setup_writable_flutter_sdk ${flutter}
         setup_pinned_gradlew ${gradle}/bin/gradle
 
         # Offline: flutter_tools included build needs pluginManagement + file
@@ -155,7 +191,7 @@ let
 
         GRADLE_OPTS="''${GRADLE_OPTS:-}"
         GRADLE_OPTS="$GRADLE_OPTS -Dorg.gradle.java.installations.auto-download=false"
-        GRADLE_OPTS="$GRADLE_OPTS -Dorg.gradle.java.installations.paths=${jdk17_headless.passthru.home}"
+        GRADLE_OPTS="$GRADLE_OPTS -Dorg.gradle.java.installations.paths=${jdk25_headless.passthru.home}"
         GRADLE_OPTS="$GRADLE_OPTS -Dandroid.aapt2FromMavenOverride=${aapt2}"
         GRADLE_OPTS="$GRADLE_OPTS -Dorg.gradle.project.android.aapt2FromMavenOverride=${aapt2}"
         append_mitm_gradle_opts
@@ -195,6 +231,14 @@ let
           ensure_writable_dart_package "$pkg_dir" >/dev/null
         done
 
+        # Gradle 9 requires every included plugin project directory to be
+        # writable; clone all Android plugin packages out of the Nix store
+        # even during dependency updates.
+        while IFS= read -r pkg_dir; do
+          [ -d "$pkg_dir/android" ] || continue
+          ensure_writable_dart_package "$pkg_dir" >/dev/null
+        done < <(${python3}/bin/python3 ${./list-android-pkg-dirs.py})
+
         ${pythonWithYaml}/bin/python3 ${../_shared/generate-flutter-plugins.py}
 
         # Flutter plugins ship their own buildscript repos; rewrite them to
@@ -203,11 +247,6 @@ let
           export MITM_CACHE_ROOT="${finalAttrs.mitmCache}"
           # FlutterPlugin builds maven URLs as $FLUTTER_STORAGE_BASE_URL/download.flutter.io
           export FLUTTER_STORAGE_BASE_URL="file://${finalAttrs.mitmCache}/https/storage.googleapis.com"
-
-          while IFS= read -r pkg_dir; do
-            [ -d "$pkg_dir/android" ] || continue
-            ensure_writable_dart_package "$pkg_dir" >/dev/null
-          done < <(${python3}/bin/python3 ${./list-android-pkg-dirs.py})
 
           rewrite_mitm_gradle_repos_under android
           rewrite_mitm_gradle_repos_under .dart-patched

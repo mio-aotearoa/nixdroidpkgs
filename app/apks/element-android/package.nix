@@ -5,6 +5,8 @@
   gradle_8_14_3,
   stdenv,
   fetchFromGitHub,
+  nix-update,
+  writeShellScriptBin,
 
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
@@ -25,13 +27,13 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "element-android";
-      version = "1.6.66";
+      version = "1.6.68";
 
       src = fetchFromGitHub {
         owner = "element-hq";
         repo = "element-android";
         tag = "v${finalAttrs.version}";
-        hash = "sha256-xA2oJCx7mf7RXwO9ZXb/3PVPiznZ9MyeY9y9D6JFsdU=";
+        hash = "sha256-A60fny06bwJLEFSlkXxziHDLevPggjsiFf0Dmc9t+x4=";
       };
 
       patches = [
@@ -62,6 +64,19 @@ let
         data = ./element_android_deps.json;
         silent = false;
         useBwrap = false;
+      };
+
+      passthru = {
+        inherit (finalAttrs) mitmCache;
+        updateScript = writeShellScriptBin "update-element-android" ''
+          set -euo pipefail
+          package_file="app/apks/element-android/package.nix"
+          package_attr=".#apk_element-android"
+          fake_hash="${lib.fakeHash}"
+          . "${../_shared/update-script-helpers.sh}"
+          ${lib.getExe nix-update} --flake --src-only --version-regex='^v?([0-9]+\.[0-9]+\.[0-9]+)$' apk_element-android
+          refresh_mitm_cache
+        '';
       };
 
       nativeBuildInputs = [

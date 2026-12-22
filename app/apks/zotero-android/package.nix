@@ -30,7 +30,7 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "zotero-android";
-      version = "2.0.0-304";
+      version = "2.0.0-305";
 
       src = fetchFromGitHub {
         owner = "zotero";
@@ -40,7 +40,7 @@ let
         # Follow the X.Y.Z-N release tags (e.g. 1.0.0-303, 2.0.0-304):
         # https://github.com/zotero/zotero-android/tags
         tag = finalAttrs.version;
-        hash = "sha256-8frei/39cu0qA3hW1In6Kd45s2KkLf9Jt/LpjHC2EB4=";
+        hash = "sha256-85IqDtBqTlBcDh+we/LwZ+UPaftCM3Ibfn7f/EUdvVA=";
       };
 
       patches = [

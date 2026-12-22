@@ -1,20 +1,23 @@
-diff -urN rain-src/android/app/build.gradle rain-src-3/android/app/build.gradle
---- rain-src/android/app/build.gradle	2026-06-05 09:53:23.507783788 +1000
-+++ rain-src-3/android/app/build.gradle	2026-06-05 10:09:47.229996331 +1000
-@@ -66,7 +66,8 @@
+diff -urN orig/android/app/build.gradle new/android/app/build.gradle
+--- orig/android/app/build.gradle	2026-12-22 13:53:51.103509425 +1100
++++ new/android/app/build.gradle	2026-12-22 13:54:20.911438455 +1100
+@@ -65,7 +65,7 @@
  
      buildTypes {
          release {
 -           signingConfig = signingConfigs.release
 +           signingConfig = signingConfigs.debug
-+           proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
-         }
- 
-         debug {
-diff -urN rain-src/android/app/proguard-rules.pro rain-src-3/android/app/proguard-rules.pro
---- rain-src/android/app/proguard-rules.pro	1970-01-01 10:00:00.000000000 +1000
-+++ rain-src-3/android/app/proguard-rules.pro	2026-06-05 10:09:47.229996331 +1000
-@@ -0,0 +1,4 @@
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+diff -urN orig/android/app/proguard-rules.pro new/android/app/proguard-rules.pro
+--- orig/android/app/proguard-rules.pro	2026-12-22 13:53:51.106509418 +1100
++++ new/android/app/proguard-rules.pro	2026-12-22 13:54:20.911438455 +1100
+@@ -17,3 +17,8 @@
+ -keepclassmembers class * {
+   native <methods>;
+ }
++
 +-dontwarn com.google.android.gms.**
 +-dontwarn com.google.android.gms.location.**
 +-dontwarn com.google.android.gms.common.**

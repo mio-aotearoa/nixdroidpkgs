@@ -1,7 +1,7 @@
 {
   lib,
   jdk21_headless,
-  gradle_9_9_3,
+  gradle_9_9_4,
   stdenv,
   fetchFromGitHub,
   makeWrapper,
@@ -12,7 +12,7 @@
   multidexlib2-src,
 
   morphe-library-m2_1_4_0,
-  morphe-patcher-src_2_9_0,
+  morphe-patcher-src_2_9_1,
   writeShellScriptBin,
   nix-update,
 }:
@@ -26,26 +26,26 @@ let
     s.build-tools-35-0-0
   ]);
 
-  gradle = gradle_9_9_3;
+  gradle = gradle_9_9_4;
 
   # Keep in step with morphe-cli gradle/libs.versions.toml (arsclib pin).
   arsclib-src = fetchFromGitHub {
     owner = "MorpheApp";
     repo = "ARSCLib";
-    rev = "e016e76dcc";
-    hash = "sha256-QpE2xHU7OTapiyukmouymKQfe4W7KBExlnuZ5o1PP18=";
+    rev = "07bc67108b";
+    hash = "sha256-YMNVSBSAeEUD25KtutRuO5D1wzx6CBxpyGjNILCpVJk=";
   };
 
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "morphe-cli";
-  version = "2.7.0";
+  version = "2.8.0";
 
   src = fetchFromGitHub {
     owner = "MorpheApp";
     repo = "morphe-cli";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-cETMT1IG3EVk6jlzRYZ30VIF3kAkKjaj6+aocemjS/A=";
+    hash = "sha256-8XVj26vXa3GIAvQMeFimQwcdDwpqBmX/br+CduybqH0=";
   };
 
   gradleBuildTask = "shadowJar";
@@ -82,7 +82,7 @@ stdenv.mkDerivation (finalAttrs: {
     root="$PWD"
 
     # Copy dependency sources as writable sibling directories.
-    cp -a ${morphe-patcher-src_2_9_0} "$root/morphe-patcher"
+    cp -a ${morphe-patcher-src_2_9_1} "$root/morphe-patcher"
     chmod -R u+w "$root/morphe-patcher"
 
     cp -a ${arsclib-src} "$root/ARSCLib"

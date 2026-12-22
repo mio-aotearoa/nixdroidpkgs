@@ -16,7 +16,7 @@
   writeShellScriptBin,
 }:
 let
-  version = "1.3.3";
+  version = "1.4.0";
 
   src = fetchFromGitea {
     domain = "codeberg.org";
@@ -24,7 +24,7 @@ let
     repo = "android";
     name = "sunup-${version}-source";
     tag = version;
-    hash = "sha256-o7RCiMtQjui6xExJOb2F/yntUQlMTt0UpDV+3epz0LY=";
+    hash = "sha256-+CajMkPVW+WTZCWBBAnbUWRtubX06ozjZDCwRzX5HSs=";
   };
 
   androidSdk = androidSdkBuilder (s: [
@@ -32,6 +32,7 @@ let
     s.platform-tools
     s.platforms-android-36
     s.platforms-android-37-0
+    s.platforms-android-37-1
     s.build-tools-36-0-0
     s.build-tools-37-0-0
   ]);
