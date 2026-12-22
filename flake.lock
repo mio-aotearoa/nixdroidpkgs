@@ -33,11 +33,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797720499,
-        "narHash": "sha256-Phl+Wc95RQSmGkOD2MhJYGOSg3wj0RU+k3NsYuqStjE=",
+        "lastModified": 1797904873,
+        "narHash": "sha256-+ibu3+KzgNJP4gNKZs7XWRiaIG0JRdq5jJhfTfxIYlc=",
         "owner": "tadfisher",
         "repo": "android-nixpkgs",
-        "rev": "98cbc0153f2520ac12aa5486662d8e33dc09726c",
+        "rev": "d0d0a54239569b45c4bd0ef7318c554736e2615d",
         "type": "github"
       },
       "original": {
@@ -1053,11 +1053,11 @@
     },
     "nixpkgs-python27": {
       "locked": {
-        "lastModified": 1797616968,
-        "narHash": "sha256-QR8u5FJ4XVs3j0rjf4Rxvz5QCF3jckwu717IXJZtna8=",
-        "rev": "048a61b1bf7f1d58f3103da0f7f4b2da8e5c261c",
+        "lastModified": 1797783218,
+        "narHash": "sha256-1nw/5WETlxksvE+mS0nFXz0+0ehvfzJdO2rwKKTZ+3M=",
+        "rev": "9412c2842aee838d1bcee360844529da829c1c21",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.16147.048a61b1bf7f/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.16188.9412c2842aee/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
@@ -1168,11 +1168,11 @@
         "zen-browser-flake": "zen-browser-flake"
       },
       "locked": {
-        "lastModified": 1797729009,
-        "narHash": "sha256-QSkMpatdsgJt4yZNqVJpjCIF2Gkz2qq6LtL+lkYjahg=",
+        "lastModified": 1797905978,
+        "narHash": "sha256-wfPolUc0fwIleSbY5gduNp4/Qj48Jtc4E3x4ivEGMdA=",
         "owner": "mio-19",
         "repo": "nurpkgs",
-        "rev": "bb3d3365bb0e0f34c0d5faaa2bb2902298ca870e",
+        "rev": "1832cebd58274bbbeae6ddc9a8ad21e12112fd72",
         "type": "github"
       },
       "original": {
@@ -1429,11 +1429,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797666009,
-        "narHash": "sha256-gPhZtT84P9Pfr4iiGoQPn3jgxgXrdl/mejqc9wBjgiU=",
+        "lastModified": 1797842411,
+        "narHash": "sha256-8nGcDiriZBI7ROvf+UuLGXMeDtNvRxAADfAHt90TKMo=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "de366177c8e99842f0abb5cc74fcff8dadda5e9e",
+        "rev": "eb3ba250edb172dd250eb0665c8e46b39f6a7e8d",
         "type": "github"
       },
       "original": {
