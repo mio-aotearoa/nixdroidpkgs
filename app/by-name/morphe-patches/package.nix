@@ -34,8 +34,8 @@ let
   patchesLibrarySrc = fetchFromGitHub {
     owner = "MorpheApp";
     repo = "morphe-patches-library";
-    tag = "v2.5.0-dev.2";
-    hash = "sha256-y5CI94uqpNUVzCuzlVR9A0U0bEjvsHMhjZ84mxINd6I=";
+    tag = "v2.5.0-dev.3";
+    hash = "sha256-WY5V/5xNHjzH4gRCYbubS8Vb7mFbiTQuWTmEocDrZog=";
   };
 
   patchesPluginSrc = fetchFromGitHub {
@@ -55,13 +55,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "morphe-patches";
-  version = "2.6.0";
+  version = "2.7.0";
 
   src = fetchFromGitHub {
     owner = "MorpheApp";
     repo = "morphe-patches";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-xPdcgvietye9fahlIb/1jey9STG41yMyQDt/EM66Id4=";
+    hash = "sha256-usgVIZ4U8Kx0SIf6aO4YEGi8bMGvj17AbIDek7b0NBY=";
   };
 
   gradleBuildTask = "generatePatchesList";

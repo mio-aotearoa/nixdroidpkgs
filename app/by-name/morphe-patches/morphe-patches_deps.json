@@ -1359,15 +1359,8 @@
   "io/github/morpheapp#libass-jni/0.1.2": {
    "pom": "sha256-EuUBKrfdQWtfM6upcfuyGdUFnlL6AO3FkBV/TtGiX+c="
   },
-  "io/github/morpheapp#quackjs-java/0.2.0": {
-   "module": "sha256-Ynvmojqui4LmElsK3Mqa0tUYx4O8jtXKahJrZMMg2vk=",
-   "pom": "sha256-XwFqn5eLz8OxLjwvKvfhafRsRCh0HQzMTTWvIHdlrKk="
-  },
   "io/github/morpheapp/libass-jni/0.1.2/libass-jni-0.1.2": {
    "aar": "sha256-FvNfCkTu7j/i7B34rXAqmX6xGOBbN3Yh9BNBlnbtOuw="
-  },
-  "io/github/morpheapp/quackjs-java/0.2.0/quackjs-java-0.2.0": {
-   "aar": "sha256-TEFbhlltYV3XpvFMt1CqItsM7CTYmCK6/60KZoKYLhU="
   },
   "javax/inject#javax.inject/1": {
    "jar": "sha256-kcdwRKUMSBY2wy2Rb9ickRinIZU5BFLIEGUID5V95/8=",
