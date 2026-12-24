@@ -100,7 +100,7 @@ stdenv.mkDerivation (finalAttrs: {
       --replace-fail '    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"' ""
     cp -a ${patchesPluginSrc} "$root/morphe-patches-gradle-plugin"
     chmod -R u+w "$root/morphe-patches-gradle-plugin"
-    patch -d "$root/morphe-patches-gradle-plugin/src/main/kotlin/app/morphe/patches/gradle" -p0 < ${../morphe-patches-gradle-plugin_2_1_2/morphe-patches-gradle-plugin-extension.patch}
+    patch -d "$root/morphe-patches-gradle-plugin/src/main/kotlin/app/morphe/patches/gradle" -p0 < ${./morphe-patches-gradle-plugin-extension.patch}
     cp -a ${morphe-patcher-src_2_9_0} "$root/morphe-patcher"
     chmod -R u+w "$root/morphe-patcher"
     cp -a ${arsclib-src} "$root/ARSCLib"

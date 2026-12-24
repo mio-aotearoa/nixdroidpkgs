@@ -11,12 +11,12 @@
   writableTmpDirAsHomeHook,
 }:
 let
-  version = "3.3.5";
+  version = "3.4.1";
   src = fetchFromGitHub {
     owner = "InukaAsith";
     repo = "TwinDesk";
     tag = "v${version}";
-    hash = "sha256-QIIbE5FD3f99x8cHuozF5icXHSxeVLvLGdZ45G3ivsM=";
+    hash = "sha256-93CfMD4i61M+GYijba9WS161gksfdLdVKulZtk3Shek=";
   };
 
   androidSdk = androidSdkBuilder (s: [
