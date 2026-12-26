@@ -35,12 +35,12 @@ let
       aapt2Path = "${androidSdk}/share/android-sdk/build-tools/37.0.0/aapt2";
 
       # AndroidLibXrayLite submodule commit for this v2rayNG release.
-      xrayLiteVersion = "00cddceb64d03d36f872528a10138a11906456ff";
+      xrayLiteVersion = "00e805b705cbdb1bd935450e62bdf56558241e3c";
       androidLibXrayLiteSrc = fetchFromGitHub {
         owner = "2dust";
         repo = "AndroidLibXrayLite";
         rev = xrayLiteVersion;
-        hash = "sha256-hJB2vhAmVIo3ig5skAmlvv66CvNASuGaqMN11IZXNyQ=";
+        hash = "sha256-2oBBkMHJSLUWrufz4y+Tq2rBWjnEhaswo6tmbNL31ms=";
       };
 
       androidLibXrayLiteGoModCache = stdenvNoCC.mkDerivation {
@@ -55,7 +55,7 @@ let
 
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
-        outputHash = "sha256-ptzAwNbPViFbork2kiP/cOwARj2VRVjunjlydtYe7j0=";
+        outputHash = "sha256-eWxXOEZZm48oNLRrr9c1KeJi85/LCi3uModsygGC2no=";
 
         dontConfigure = true;
         dontFixup = true;
@@ -179,14 +179,14 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "v2rayng";
-      version = "2.4.5";
+      version = "2.4.8";
 
       src = fetchFromGitHub {
         owner = "2dust";
         repo = "v2rayNG";
         tag = finalAttrs.version;
         fetchSubmodules = true;
-        hash = "sha256-C9MYZamK2h72MOkoB2/fKoOp+A7LibTjArTQI2+1QZE=";
+        hash = "sha256-gLAQcroOZcb53sGsrhe74JqD/fkPgGVQWlR3VU/1wjM=";
       };
 
       sourceRoot = "${finalAttrs.src.name}/V2rayNG";

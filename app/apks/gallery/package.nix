@@ -17,13 +17,13 @@
   writeShellScriptBin,
 }:
 let
-  version = "1.0.24";
+  version = "1.0.25";
 
   src = fetchFromGitHub {
     owner = "google-ai-edge";
     repo = "gallery";
     tag = version;
-    hash = "sha256-Ef2d0K2EKTQL2eBJRNXOPcuLgOtkeReV8M2iNR0blfw=";
+    hash = "sha256-vTAZovVYnEhRzSRk/ru2xQJ5bnqIr9s6r5A21/cyx9E=";
   };
 
   androidSdk = androidSdkBuilder (s: [

@@ -35,7 +35,7 @@ let
     in
     buildGradlePackage (finalAttrs: {
       pname = "pipepipe";
-      version = "5.6.2";
+      version = "5.7.1";
 
       src = stdenv.mkDerivation {
         name = "pipepipe-src";
@@ -43,19 +43,19 @@ let
           owner = "InfinityLoop1308";
           repo = "PipePipe";
           tag = "v${finalAttrs.version}";
-          hash = "sha256-a08kq+LmE4HGTfbPmCKDEIDTJe4NdiF8EqNG13p1mo8=";
+          hash = "sha256-O26mLktSfR++pHSrfS9NygmqNCHWtKKxFP8KJBdNH5M=";
         };
         clientSrc = fetchFromGitHub {
           owner = "InfinityLoop1308";
           repo = "PipePipeClient";
-          rev = "bd446b967f91cc71d32bf66ddc1f436666144735";
-          hash = "sha256-TmDVG6t/vdv/OcfFeqVu/oCh4wMfrKWDiTLod7MJBIM=";
+          rev = "6a56da4d9437e78c22cbe0ca8f1850f889ecf6ed";
+          hash = "sha256-SA6zZy2X0/U7bfYeH8N8/KZVKHixo9rvnLyaQSose3E=";
         };
         extractorSrc = fetchFromGitHub {
           owner = "InfinityLoop1308";
           repo = "PipePipeExtractor";
-          rev = "60fbf00ea3e4bad4570b1788195008f73d46d0e6";
-          hash = "sha256-2TQ4KI+cSTCdTnzWgNbibxeeid2MWwYBKvo6LwlvFDU=";
+          rev = "58b8f9469401c3c0c3e11ce3510da6ab9f494d7d";
+          hash = "sha256-7jXFa4m8jRbYKS7hMzegfCNnlp4l/ZLVKu7WZxUTu24=";
         };
         installPhase = ''
           runHook preInstall
@@ -141,13 +141,17 @@ let
           # PipePipe tag tarball whose hash tracks the version.
           refresh_fod_hash src.src
 
-          tree="$(curl -fsSL "https://api.github.com/repos/InfinityLoop1308/PipePipe/git/trees/$tag")"
+          tag_checkout="$(mktemp -d)"
+          trap 'rm -rf "$tag_checkout"' EXIT
+          git -C "$tag_checkout" init -q
+          git -C "$tag_checkout" fetch -q --depth=1 \
+            https://github.com/InfinityLoop1308/PipePipe.git "refs/tags/$tag"
           replace_literal \
             "$(nix eval --raw "$package_attr.src.clientSrc.rev")" \
-            "$(jq -r '.tree[] | select(.path == "PipePipeClient") | .sha' <<<"$tree")"
+            "$(git -C "$tag_checkout" ls-tree 'FETCH_HEAD^{tree}' PipePipeClient | awk '$2 == "commit" { print $3 }')"
           replace_literal \
             "$(nix eval --raw "$package_attr.src.extractorSrc.rev")" \
-            "$(jq -r '.tree[] | select(.path == "PipePipeExtractor") | .sha' <<<"$tree")"
+            "$(git -C "$tag_checkout" ls-tree 'FETCH_HEAD^{tree}' PipePipeExtractor | awk '$2 == "commit" { print $3 }')"
           refresh_fod_hash src.clientSrc
           refresh_fod_hash src.extractorSrc
 

@@ -42,13 +42,13 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "joplin";
-      version = "3.8.3";
+      version = "3.8.4";
 
       src = fetchFromGitHub {
         owner = "laurent22";
         repo = "joplin";
         tag = "android-v${finalAttrs.version}";
-        hash = "sha256-Nt3MQp512bILw6Nxud7h+YlszfBh97CpEGsnt2PMXbM=";
+        hash = "sha256-hsRielaSSakGBLKMR+31pBAUei6lhLoethnEcoxah0I=";
       };
 
       sourceRoot = "${finalAttrs.src.name}";
@@ -66,7 +66,7 @@ let
           patches
           missingHashes
           ;
-        hash = "sha256-60iDEQIPeIJEoaerAfhvCXgh2hS86osLX4cllJSvxYk=";
+        hash = "sha256-xfIExqFZIAiI6+FcXosUqCs1RS8OLBdSmuDBRK7pFQE=";
       };
 
       gradleBuildTask = ":app:assembleRelease -x :app:lintVitalAnalyzeRelease -x :app:lintVitalReportRelease -x :app:lintVitalRelease";
@@ -154,6 +154,7 @@ let
         ${lib.getExe yarn-berry_4} workspace @joplin/fork-htmlparser2 build
         ${lib.getExe yarn-berry_4} tsc
         ${lib.getExe yarn-berry_4} workspace @joplin/app-mobile buildInjectedJs
+        ${lib.getExe yarn-berry_4} workspace @joplin/renderer buildAssets
         ${lib.getExe yarn-berry_4} workspace @joplin/app-mobile gulp encodeAssets
 
         if [[ -n "''${IN_GRADLE_UPDATE_DEPS:-}" ]]; then

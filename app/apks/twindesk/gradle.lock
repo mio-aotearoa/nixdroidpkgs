@@ -3727,6 +3727,16 @@
       "hash": "sha256-c09fdJII3QvvPZjKpZTPkiKv3w/uW2hDNHqP5k4kBCc="
     }
   },
+  "org.json:json:20240303": {
+    "json-20240303.jar": {
+      "url": "https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar",
+      "hash": "sha256-PPbNaJLjLitMHDng9S9SSKL1s3ZG/fu3mma0a2GEFO0="
+    },
+    "json-20240303.pom": {
+      "url": "https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.pom",
+      "hash": "sha256-mUuvXYm/TKpc6WjkxOqxNcj5eD7PTSt7Dp0cik3fHk8="
+    }
+  },
   "org.jspecify:jspecify:1.0.0": {
     "jspecify-1.0.0.jar": {
       "url": "https://repo.maven.apache.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",

@@ -3316,16 +3316,16 @@
    "jar": "sha256-CysRAsGNPH4Fp3IUubdQGm9gVhdK5WBODiVndu2nVT4=",
    "pom": "sha256-37/W/+KnhMqYF8RjZap/ileDILgFveOdb1WgsJ2KqMo="
   },
-  "org/apache/james#apache-mime4j-core/0.8.15": {
-   "jar": "sha256-IUDzz38xEETQ4FPiIYY6YtWgY10asc5a99eaTjBjfOk=",
-   "pom": "sha256-OOTRLbEs3I1xFrNxtd0VKrUzXZMSYRzX7X5QY2Ko7uQ="
+  "org/apache/james#apache-mime4j-core/0.8.16": {
+   "jar": "sha256-Y7aJNcE6AejkNBsIT93TqA7fawkqOxF44Bz5u1nXclo=",
+   "pom": "sha256-FU/tZ6fwn9eW6Gwwn65gXpNQvpuQEi/gBQ6Sy3o82KU="
   },
-  "org/apache/james#apache-mime4j-dom/0.8.15": {
-   "jar": "sha256-KnHX9Cu1twIq39hZen2zjOxG3Y+yX+iDneqNQqpu63s=",
-   "pom": "sha256-Sq7PtQ0tg4UCqRhvEp83ymdTluZCRpB3qDQGU+FJaQM="
+  "org/apache/james#apache-mime4j-dom/0.8.16": {
+   "jar": "sha256-qDQPHMVfHwXwBJqksiY6mjWw/Y9qJjiR5OnIAz+NL6g=",
+   "pom": "sha256-LupTZ9M69lbCj2rCNr+UkPOY0oh+3LkvLidcumXMBvk="
   },
-  "org/apache/james#apache-mime4j-project/0.8.15": {
-   "pom": "sha256-7mSzGf3lG31ZdRHtGdn3YGl/sdTEuf81T61XSAWt9ds="
+  "org/apache/james#apache-mime4j-project/0.8.16": {
+   "pom": "sha256-nYMWC/xSPO5/SeNYzb6emEkfOvBy7vQYb8HHCITplcQ="
   },
   "org/apache/logging#logging-parent/11.3.0": {
    "pom": "sha256-pcmFtW/hxYQzOTtQkabznlufeFGN2PySE0aQWZtk19A="
@@ -3506,15 +3506,15 @@
    "module": "sha256-3ewWNdI+1tpay34TcUDVqESxunCZ99gNbvcdJnF8xQE=",
    "pom": "sha256-yUAk10EO1qGJTj+OJt8WwtP2kx6JxrPxepAoq026CSs="
   },
-  "org/connectbot/sshlib#protocol/0.6.11": {
-   "jar": "sha256-29fVi7wE8tUPPe8eEAbiUqmHN6VdWTeIkqjIuQ+6vE4=",
-   "module": "sha256-diLmJP2IiIPDnQv8J507W3rnw2DwFYKQgWG0KO48oxY=",
-   "pom": "sha256-FXN01MLvk3fWNdB9OpAzuyPodsL/C4E2AsXhSCE4YQE="
+  "org/connectbot/sshlib#protocol/0.6.13": {
+   "jar": "sha256-sBXhqTzu+IhPIycSCYrfI3jTIgvBTruMC06Qa0uItmM=",
+   "module": "sha256-5M3AO3jBvnwfH6TREiySqJ+KON/VlOb3jp+WsUezasM=",
+   "pom": "sha256-7ru3e/IJqsHqEDb7afl+dL9N9rKNoAmJWMzOIyDWdsQ="
   },
-  "org/connectbot/sshlib#sshlib/0.6.11": {
-   "jar": "sha256-+3Fp9E4FKlD894IQI+LtTuAFs+A+SxZupMtj8b/sYuE=",
-   "module": "sha256-53ifnrPbloK0gb8yYbmzq6QOXDU8IIR5jeyTiafwvC0=",
-   "pom": "sha256-ebrbZCYxjJE4QaVC1BrX898oaEtguLl/LBTEx//et/c="
+  "org/connectbot/sshlib#sshlib/0.6.13": {
+   "jar": "sha256-QxrYiKUuzKeAXwgjKVo3ArDBATCmy30PYXVrwtk3Kg0=",
+   "module": "sha256-3fEKeRCVzS9+qb5GATPQpBN/UT1G4E+hpMIX+JxbV9U=",
+   "pom": "sha256-zeffqG32VQrBK7wVAypTE+O/d2VNos+RzbsLawuZAkI="
   },
   "org/eclipse/ee4j#project/1.0.2": {
    "pom": "sha256-dJWgenl+iOQ8O8GodCG9ix/FXjIpH6GOTjLYAx3chz8="
