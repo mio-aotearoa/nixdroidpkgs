@@ -33,11 +33,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797904873,
-        "narHash": "sha256-+ibu3+KzgNJP4gNKZs7XWRiaIG0JRdq5jJhfTfxIYlc=",
+        "lastModified": 1798242286,
+        "narHash": "sha256-aBTfUeUNRio3WuyEs5yHVSjmSd0rYLk3/U6ABsRpRUc=",
         "owner": "tadfisher",
         "repo": "android-nixpkgs",
-        "rev": "d0d0a54239569b45c4bd0ef7318c554736e2615d",
+        "rev": "f4a49d53b23258a9f539d52d96b3888796d7c423",
         "type": "github"
       },
       "original": {
@@ -1025,11 +1025,11 @@
     },
     "nixpkgs-darwin-amd64": {
       "locked": {
-        "lastModified": 1797545706,
-        "narHash": "sha256-i0AMaL4mhyjJdTNwh2jx6YUpTYNQDppDFN25C8r5OEY=",
-        "rev": "88f20e74cf7ce13451f414bbda995a3a220435e0",
+        "lastModified": 1798102286,
+        "narHash": "sha256-Vmc/3JD3yOttI/04c/v3kaTEhmYA5zj4jUJGN6EGiVQ=",
+        "rev": "53dc3c6c90f672d470dcf377499d136ab8fa2a8d",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixpkgs/26.05-darwin/nixpkgs-darwin-26.05pre1020397.88f20e74cf7c/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixpkgs/26.05-darwin/nixpkgs-darwin-26.05pre1020569.53dc3c6c90f6/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
@@ -1053,11 +1053,11 @@
     },
     "nixpkgs-python27": {
       "locked": {
-        "lastModified": 1797783218,
-        "narHash": "sha256-1nw/5WETlxksvE+mS0nFXz0+0ehvfzJdO2rwKKTZ+3M=",
-        "rev": "9412c2842aee838d1bcee360844529da829c1c21",
+        "lastModified": 1798067562,
+        "narHash": "sha256-rRXkkNxJAzRqZvPSsjykoALx6VuNF60s+G+7QrN21po=",
+        "rev": "90465a9eff07498f9617c2a97f2a048a421ea0e7",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.16188.9412c2842aee/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.16276.90465a9eff07/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
@@ -1066,11 +1066,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1797493581,
-        "narHash": "sha256-TqYGLvvevR9E1EF4SG3Juq2yTNZ3bhzbSDR5BchNoX4=",
-        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+        "lastModified": 1798117420,
+        "narHash": "sha256-Pp3EfeqvOS99ah6ToPRxaZVO2Nim5IKTtqP9lajY4mE=",
+        "rev": "c6886d43ba48ee635b6fdd0959ce725b4d72efd2",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1144026.1e69be93f906/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1151133.c6886d43ba48/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
@@ -1112,11 +1112,11 @@
     "nova-nix-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797639480,
-        "narHash": "sha256-NzGAUCQYVa5cqiJB8iNPk/rFlbW5sGx119943CxDOQA=",
+        "lastModified": 1798232473,
+        "narHash": "sha256-+LQMkFz1BYYCm5pzbBNwJAUpPcMuriV/Osgp7mLbaMQ=",
         "owner": "Novavero-AI",
         "repo": "nova-nix",
-        "rev": "28e45a889aeba12d3a756e8fe76420cd8d34ce9c",
+        "rev": "828170620cf62d5f99525345287160647ed2d591",
         "type": "github"
       },
       "original": {
@@ -1168,11 +1168,11 @@
         "zen-browser-flake": "zen-browser-flake"
       },
       "locked": {
-        "lastModified": 1797905978,
-        "narHash": "sha256-wfPolUc0fwIleSbY5gduNp4/Qj48Jtc4E3x4ivEGMdA=",
+        "lastModified": 1798246740,
+        "narHash": "sha256-CjdejahCcaQ9bj/bgTrJEXFqWRSQ+ktHUhJgm6CowLM=",
         "owner": "mio-19",
         "repo": "nurpkgs",
-        "rev": "1832cebd58274bbbeae6ddc9a8ad21e12112fd72",
+        "rev": "494fcf58d12a9c921167e673b1deef347d56c99f",
         "type": "github"
       },
       "original": {
@@ -1429,11 +1429,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797842411,
-        "narHash": "sha256-8nGcDiriZBI7ROvf+UuLGXMeDtNvRxAADfAHt90TKMo=",
+        "lastModified": 1798188568,
+        "narHash": "sha256-zR9G53h4TAvsmN52sMBS+rL/vtlmomckxqg9Fj0D1aY=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "eb3ba250edb172dd250eb0665c8e46b39f6a7e8d",
+        "rev": "cd348bd66904e06aa4b086710f02488146d47b65",
         "type": "github"
       },
       "original": {
@@ -1968,11 +1968,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797605202,
-        "narHash": "sha256-N9EsT9fDfc4i9XtcPgtedXXsgvvCHXayUJEZDqlxlEQ=",
+        "lastModified": 1798224762,
+        "narHash": "sha256-Lwo1QngGoScfLQkmcUl9FvT8jxcRMZJuJV9/oeZAXzY=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "2e27449e3ca1550adde849956ac91284d6c13a1b",
+        "rev": "381367fc438b09f7b01c13d70a459e46ccdf4de5",
         "type": "github"
       },
       "original": {
