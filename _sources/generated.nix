@@ -232,31 +232,31 @@
   };
   grapheneos_appstore = {
     pname = "grapheneos_appstore";
-    version = "d4277971a46331a950488a9c4f087c043ace068f";
+    version = "afd5ea746be3311dbb6fca940cb87ccf532dd279";
     src = fetchgit {
       url = "https://github.com/GrapheneOS/AppStore.git";
-      rev = "d4277971a46331a950488a9c4f087c043ace068f";
+      rev = "afd5ea746be3311dbb6fca940cb87ccf532dd279";
       fetchSubmodules = true;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-uVed2wNnQP4+zivEG2lfY8OONItpcDSbzMRmyv/SZqE=";
+      sha256 = "sha256-50CJMWfd32kx7e8MlaADrBQTu4M0vDwkBnk2pMNvbk8=";
     };
-    date = "2026-12-14";
+    date = "2026-12-23";
   };
   grapheneos_camera = {
     pname = "grapheneos_camera";
-    version = "626f6a449a301248037882d51656780fd3c38d36";
+    version = "f4802d603d179e1298707bd8003269a659c9fa4e";
     src = fetchgit {
       url = "https://github.com/GrapheneOS/Camera.git";
-      rev = "626f6a449a301248037882d51656780fd3c38d36";
+      rev = "f4802d603d179e1298707bd8003269a659c9fa4e";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-f0TkRFLnUW7JrEGhzJL/MNDcter8nPMNudUlCJRENwI=";
+      sha256 = "sha256-f+fAIrGQWtko8KaH52LqxASqcuxXyzzjSdI0g+HIswM=";
     };
-    date = "2026-12-16";
+    date = "2026-12-19";
   };
   grapheneos_info = {
     pname = "grapheneos_info";
@@ -274,45 +274,45 @@
   };
   grapheneos_messaging = {
     pname = "grapheneos_messaging";
-    version = "0f3fb9ff8b53da4ba411c3e1f46f62f27fd34923";
+    version = "39abd0cdef443c2ec713d3fbb49d41f6573c1d66";
     src = fetchgit {
       url = "https://github.com/GrapheneOS/Messaging.git";
-      rev = "0f3fb9ff8b53da4ba411c3e1f46f62f27fd34923";
+      rev = "39abd0cdef443c2ec713d3fbb49d41f6573c1d66";
       fetchSubmodules = true;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-EjNrvXdhecABgA679sOhbtfXAq0YUYRYGYiHlXq1bMM=";
+      sha256 = "sha256-K7s9ihlIoySnlhVaYngJ6SFWhdxIrHkqFi+FXdoGTw0=";
     };
-    date = "2026-12-16";
+    date = "2026-12-26";
   };
   grapheneos_pdfviewer = {
     pname = "grapheneos_pdfviewer";
-    version = "5ba7e0d6d7dc20ed08452893ee6a46eb51572481";
+    version = "6f9fb8f8eb030f9e154a1f7065405da87da5c24a";
     src = fetchgit {
       url = "https://github.com/GrapheneOS/PdfViewer.git";
-      rev = "5ba7e0d6d7dc20ed08452893ee6a46eb51572481";
+      rev = "6f9fb8f8eb030f9e154a1f7065405da87da5c24a";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-yAqNRyNv0qHtRds+owcg3qhOe64xosBAylYFIoFgqRc=";
+      sha256 = "sha256-Qnu5KXMwShdWzjsEaEln7X6SiuFB6J9zybZA+MskPJY=";
     };
-    date = "2026-12-14";
+    date = "2026-12-24";
   };
   grapheneos_vanadium = {
     pname = "grapheneos_vanadium";
-    version = "2703546814d2d1e06dc7ad0ae9637963c060818d";
+    version = "0bf5c966efc7aed7fc37137ecf68f520ae8d640b";
     src = fetchgit {
       url = "https://gitlab.com/grapheneos/platform_external_vanadium.git";
-      rev = "2703546814d2d1e06dc7ad0ae9637963c060818d";
+      rev = "0bf5c966efc7aed7fc37137ecf68f520ae8d640b";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-hyTN98AageXZoFNJlN+eHu7CPqmjulctN03FPSSmDjg=";
+      sha256 = "sha256-I6xh9DYgFSr699LlmsnLC/qEqC8Cp5sD5JYhmcJk2PU=";
     };
-    date = "2026-12-15";
+    date = "2026-12-18";
   };
   gta4xlwifi-evobka-kernel = {
     pname = "gta4xlwifi-evobka-kernel";
@@ -540,17 +540,17 @@
   };
   lineage_glimpse = {
     pname = "lineage_glimpse";
-    version = "389b8758e58d0b259ef7da73367863815e3f5ce4";
+    version = "2ed4de959784a0844e088f84be2c940aad078ab7";
     src = fetchgit {
       url = "https://github.com/LineageOS/android_packages_apps_Glimpse.git";
-      rev = "389b8758e58d0b259ef7da73367863815e3f5ce4";
+      rev = "2ed4de959784a0844e088f84be2c940aad078ab7";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-V9gTg8c4VX1pT8n75AV0v6wHuv72M841qhl1i9K3glo=";
+      sha256 = "sha256-B/odUa2jLwrG813CesKewqqEBgKqb01p8x9oIIVw/II=";
     };
-    date = "2026-12-03";
+    date = "2026-12-23";
   };
   lineage_hardware_mainline_common = {
     pname = "lineage_hardware_mainline_common";
@@ -610,17 +610,17 @@
   };
   lineage_launcher3 = {
     pname = "lineage_launcher3";
-    version = "5b00781f9a36e2f4856e24a6ac83c4bc030b154c";
+    version = "09d6825267129355be19677e3caf513ba3e7b3ef";
     src = fetchgit {
       url = "https://github.com/LineageOS/android_packages_apps_Launcher3.git";
-      rev = "5b00781f9a36e2f4856e24a6ac83c4bc030b154c";
+      rev = "09d6825267129355be19677e3caf513ba3e7b3ef";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-qhwdoh+Hx4Gf6vXDmJLttg85y31iufMpS0dZOPN6N2o=";
+      sha256 = "sha256-BnWuE2fA6jZKGEkEEqGf6dZAVZ02W0h5jFaDswWpnoI=";
     };
-    date = "2026-12-16";
+    date = "2026-12-20";
   };
   lineage_prebuilts_bootmgr = {
     pname = "lineage_prebuilts_bootmgr";
@@ -974,31 +974,31 @@
   };
   termux_app = {
     pname = "termux_app";
-    version = "e2b18af452cd4a67e349e85a2de74b226613717b";
+    version = "e61a5bec9cb0a4b69476c35d08381a3ab94c6c4d";
     src = fetchgit {
       url = "https://github.com/termux/termux-app.git";
-      rev = "e2b18af452cd4a67e349e85a2de74b226613717b";
+      rev = "e61a5bec9cb0a4b69476c35d08381a3ab94c6c4d";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-hUr7rBIBWl4k5e4lNyvPNLUebWt+B9g/4bHqb4EDeM4=";
+      sha256 = "sha256-i9iypRHNQgXFrQR3j8Ji9xQlEcZ3PYFtmlpQlaGWd50=";
     };
-    date = "2026-12-17";
+    date = "2026-12-20";
   };
   termux_x11 = {
     pname = "termux_x11";
-    version = "707567901d8412f68eacef384b918fcb609d7dc8";
+    version = "8560da9dcff85a97b63238f162474c1e9ef31824";
     src = fetchgit {
       url = "https://github.com/termux/termux-x11.git";
-      rev = "707567901d8412f68eacef384b918fcb609d7dc8";
+      rev = "8560da9dcff85a97b63238f162474c1e9ef31824";
       fetchSubmodules = true;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-3K24IMtFjfZXRKeG4Yt7hdwwwjqnZD5uMvhOsHMcCGM=";
+      sha256 = "sha256-nc67Z4m+MaKnhCTRO3qxHKZ5ArgBcVDwoyI4IUSHdiM=";
     };
-    date = "2026-12-15";
+    date = "2026-12-27";
   };
   vendor_gapps15 = {
     pname = "vendor_gapps15";
