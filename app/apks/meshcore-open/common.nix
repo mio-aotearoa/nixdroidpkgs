@@ -18,5 +18,6 @@ in
   patches = [
     ./resend-channel-messages.patch
     ./manual-add-evict-oldest.patch
+    ./direct-chat-hide-duplicate.patch
   ];
 }
