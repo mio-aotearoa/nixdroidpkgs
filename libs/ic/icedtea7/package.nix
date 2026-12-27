@@ -156,6 +156,9 @@ let
 
     ## FIXME also need to patch some source files
     postPatch = ''
+      # autogen.sh only accepts automake up to 1.1x; accept 1.20 too.
+      substituteInPlace autogen.sh \
+        --replace-fail '1.9.[6-9] | 1.1[0-9]* )' '1.9.[6-9] | 1.1[0-9]* | 1.2[0-9]* )'
       substituteInPlace Makefile.am \
         --replace-fail 'LANG="C" \' 'LANG="C.UTF-8" \
         LC_ALL="C.UTF-8" \'
