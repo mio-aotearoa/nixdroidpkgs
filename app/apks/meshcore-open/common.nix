@@ -15,5 +15,8 @@ in
 
   # Shared with the iOS package so platform builds carry the same downstream
   # channel-resend behavior and source revision.
-  patches = [ ./resend-channel-messages.patch ];
+  patches = [
+    ./resend-channel-messages.patch
+    ./manual-add-evict-oldest.patch
+  ];
 }

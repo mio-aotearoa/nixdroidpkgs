@@ -1,0 +1,91 @@
+diff -ruN meshcore-orig/lib/connector/meshcore_connector.dart meshcore-patched/lib/connector/meshcore_connector.dart
+--- meshcore-orig/lib/connector/meshcore_connector.dart	2026-12-27 21:14:11.612346652 +1100
++++ meshcore-patched/lib/connector/meshcore_connector.dart	2026-12-27 21:18:39.702255835 +1100
+@@ -8616,6 +8616,15 @@
+   /// refreshes the contact list. Throws when the radio does not acknowledge.
+   Future<void> addContactFromCard(ScannedContact card) async {
+     final publicKey = card.publicKey;
++
++    if (publicKey != null &&
++        (_contacts.length >= _maxContacts || _contactsStorageFull) &&
++        !allContactsUnfiltered.any(
++          (c) => c.publicKeyHex == pubKeyToHex(publicKey),
++        )) {
++      await _evictOldestHeardAutoAddedContactForManualAdd();
++    }
++
+     // Saved contacts first (their flags matter), then discovery-only records,
+     // which still carry a known name worth preserving.
+     final existing = publicKey == null
+@@ -10035,9 +10044,41 @@
+     );
+   }
+ 
++  /// Removes the oldest-heard, non-favourite contact that was not manually
++  /// added by the user, to make room for a new manual add. Returns true when
++  /// a contact was removed.
++  Future<bool> _evictOldestHeardAutoAddedContactForManualAdd() async {
++    if (!isConnected) return false;
++
++    final candidates = _contacts
++        .where(
++          (c) => !c.isFavorite && !_contactAddedAt.containsKey(c.publicKeyHex),
++        )
++        .toList();
++    final pool = candidates.isNotEmpty
++        ? candidates
++        : _contacts.where((c) => !c.isFavorite).toList();
++    if (pool.isEmpty) return false;
++
++    pool.sort(
++      (a, b) => a.advertHeardAt.compareTo(b.advertHeardAt),
++    );
++    await removeContact(pool.first);
++    return true;
++  }
++
+   Future<bool> importDiscoveredContact(Contact contact) async {
+     if (!isConnected) return false;
+ 
++    if (_contacts.length >= _maxContacts || _contactsStorageFull) {
++      final evicted =
++          await _evictOldestHeardAutoAddedContactForManualAdd();
++      if (!evicted &&
++          (_contacts.length >= _maxContacts || _contactsStorageFull)) {
++        return false;
++      }
++    }
++
+     // Manual saves must bypass the firmware's auto-add discovery policy.
+     // CMD_IMPORT_CONTACT replays an advert and may remain discovery-only.
+     final encodedPathLen = _encodePathLenForWidth(
+@@ -10089,6 +10130,12 @@
+     );
+     notifyListeners();
+     _scheduleDiscoveredContactsPersist();
++
++    final keyHex = pubKeyToHex(contact.publicKey);
++    if (!_contactAddedAt.containsKey(keyHex)) {
++      _contactAddedAt[keyHex] = DateTime.now();
++      await _contactAddedAtStore.save(_contactAddedAt);
++    }
+     return true;
+   }
+ 
+diff -ruN meshcore-orig/lib/widgets/network_map_online_layer.dart meshcore-patched/lib/widgets/network_map_online_layer.dart
+--- meshcore-orig/lib/widgets/network_map_online_layer.dart	2026-12-27 21:14:08.830337217 +1100
++++ meshcore-patched/lib/widgets/network_map_online_layer.dart	2026-12-27 21:18:47.309281633 +1100
+@@ -365,11 +365,8 @@
+       _snack(l10n.settings_notConnectedError);
+       return null;
+     }
+-    if (connector.contactsStorageFull ||
+-        connector.contacts.length >= connector.maxContacts) {
+-      _snack(l10n.contacts_storageFull);
+-      return null;
+-    }
++    // Make room for a manually added contact by evicting the oldest heard
++    // automatically added one instead of refusing outright.
+     // Flood route, no location (the cell is only an approximation) and an
+     // unknown advert time so the firmware's replay guard accepts the next
+     // real advert.
