@@ -1,0 +1,29 @@
+diff -ruN meshcore-orig/lib/connector/meshcore_connector.dart meshcore-patched/lib/connector/meshcore_connector.dart
+--- meshcore-orig/lib/connector/meshcore_connector.dart	2026-12-27 21:33:25.530204127 +1100
++++ meshcore-patched/lib/connector/meshcore_connector.dart	2026-12-27 21:33:18.113190492 +1100
+@@ -12198,6 +12198,25 @@
+           }
+         }
+       }
++      // Hide repeated direct-chat messages, mirroring the channel message
++      // filter's duplicate detection, when the filter is enabled.
++      if (!message.isOutgoing && _messageFilterService != null) {
++        final filterSettings = _messageFilterService!.settings;
++        if (filterSettings.enabled && filterSettings.duplicates) {
++          final verdict = _messageFilterService!.evaluate(
++            channelId: 'dm:${message.senderKeyHex}',
++            sender: contact?.name ?? message.senderKeyHex,
++            text: message.text,
++            sentAt: message.timestamp,
++          );
++          if (verdict != null &&
++              (verdict.reason == FilterReason.duplicate ||
++                  verdict.reason == FilterReason.crossSenderDuplicate)) {
++            return;
++          }
++        }
++      }
++
+       // A correction to a message we have: applied in place, no new bubble,
+       // unread count or notification.
+       if (_applyIncomingContactEdit(message)) return;
