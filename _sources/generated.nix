@@ -344,31 +344,31 @@
   };
   lindroid_drm_loopback = {
     pname = "lindroid_drm_loopback";
-    version = "f091d8ad85373d588ea03b70b602f8337b386455";
+    version = "2b292e7d955ad069e1d4c4d235d8d5f56a82e35b";
     src = fetchgit {
       url = "https://github.com/Linux-on-droid/lindroid-drm-loopback.git";
-      rev = "f091d8ad85373d588ea03b70b602f8337b386455";
+      rev = "2b292e7d955ad069e1d4c4d235d8d5f56a82e35b";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-0ybNxwO1Cy6XbJba3ZgLfkfoBbnjLGqX1DQLVIiQ78U=";
+      sha256 = "sha256-TKgiGwZHULk71f5GysGrPUAQXWoQ/b0m8ud43oZz9W0=";
     };
-    date = "2026-11-04";
+    date = "2026-12-27";
   };
   lineage_deskclock = {
     pname = "lineage_deskclock";
-    version = "f2a918d77ff90be2c18c4dfed8c09ab1b12781fb";
+    version = "3061ca2ac906e84a4bb53cf900efca96a2c2c09d";
     src = fetchgit {
       url = "https://github.com/LineageOS/android_packages_apps_DeskClock.git";
-      rev = "f2a918d77ff90be2c18c4dfed8c09ab1b12781fb";
+      rev = "3061ca2ac906e84a4bb53cf900efca96a2c2c09d";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-ZL3zlT4O1zgPmZes1/26qNsnM1gH8O7gCLiADsei7B4=";
+      sha256 = "sha256-C+YpwFRSxqVn35RIfsBd52gItOZlrS2W8w4TDAco5co=";
     };
-    date = "2026-12-14";
+    date = "2026-12-27";
   };
   lineage_device_mainline_common = {
     pname = "lineage_device_mainline_common";
@@ -988,24 +988,24 @@
   };
   termux_x11 = {
     pname = "termux_x11";
-    version = "8560da9dcff85a97b63238f162474c1e9ef31824";
+    version = "f99edf47294df6de78e7ae663c27aa76a35c590a";
     src = fetchgit {
       url = "https://github.com/termux/termux-x11.git";
-      rev = "8560da9dcff85a97b63238f162474c1e9ef31824";
+      rev = "f99edf47294df6de78e7ae663c27aa76a35c590a";
       fetchSubmodules = true;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-nc67Z4m+MaKnhCTRO3qxHKZ5ArgBcVDwoyI4IUSHdiM=";
+      sha256 = "sha256-1AkUaip1RztMPWDG4k4vEx01y6cIIvSMfMoB6QOLAIM=";
     };
-    date = "2026-12-27";
+    date = "2026-12-28";
   };
   vendor_gapps15 = {
     pname = "vendor_gapps15";
     version = "e14b22768c60978d0e1267dab5bcf62dfcc73d16";
     src = fetchurl {
       url = "https://gitlab.com/MindTheGapps/vendor_gapps/-/archive/e14b22768c60978d0e1267dab5bcf62dfcc73d16/vendor_gapps-e14b22768c60978d0e1267dab5bcf62dfcc73d16.tar.gz";
-      sha256 = "sha256-bo6Bzc6AZO7l+OzPnBVGrHS9rPg3UEbP6hYO7+rAuSw=";
+      sha256 = "sha256-ARpBJHLpd4yvfkq0bz77JDjJo7TbIOPU6GqGc3C6isg=";
     };
     date = "2026-09-13";
   };

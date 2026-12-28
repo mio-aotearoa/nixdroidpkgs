@@ -481,7 +481,7 @@
     },
     "lindroid_drm_loopback": {
         "cargoLock": null,
-        "date": "2026-11-04",
+        "date": "2026-12-27",
         "extract": null,
         "name": "lindroid_drm_loopback",
         "passthru": null,
@@ -491,17 +491,17 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "f091d8ad85373d588ea03b70b602f8337b386455",
-            "sha256": "sha256-0ybNxwO1Cy6XbJba3ZgLfkfoBbnjLGqX1DQLVIiQ78U=",
+            "rev": "2b292e7d955ad069e1d4c4d235d8d5f56a82e35b",
+            "sha256": "sha256-TKgiGwZHULk71f5GysGrPUAQXWoQ/b0m8ud43oZz9W0=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/Linux-on-droid/lindroid-drm-loopback.git"
         },
-        "version": "f091d8ad85373d588ea03b70b602f8337b386455"
+        "version": "2b292e7d955ad069e1d4c4d235d8d5f56a82e35b"
     },
     "lineage_deskclock": {
         "cargoLock": null,
-        "date": "2026-12-14",
+        "date": "2026-12-27",
         "extract": null,
         "name": "lineage_deskclock",
         "passthru": null,
@@ -511,13 +511,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "f2a918d77ff90be2c18c4dfed8c09ab1b12781fb",
-            "sha256": "sha256-ZL3zlT4O1zgPmZes1/26qNsnM1gH8O7gCLiADsei7B4=",
+            "rev": "3061ca2ac906e84a4bb53cf900efca96a2c2c09d",
+            "sha256": "sha256-C+YpwFRSxqVn35RIfsBd52gItOZlrS2W8w4TDAco5co=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/LineageOS/android_packages_apps_DeskClock.git"
         },
-        "version": "f2a918d77ff90be2c18c4dfed8c09ab1b12781fb"
+        "version": "3061ca2ac906e84a4bb53cf900efca96a2c2c09d"
     },
     "lineage_device_mainline_common": {
         "cargoLock": null,
@@ -1401,7 +1401,7 @@
     },
     "termux_x11": {
         "cargoLock": null,
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "extract": null,
         "name": "termux_x11",
         "passthru": null,
@@ -1411,13 +1411,13 @@
             "fetchSubmodules": true,
             "leaveDotGit": false,
             "name": null,
-            "rev": "8560da9dcff85a97b63238f162474c1e9ef31824",
-            "sha256": "sha256-nc67Z4m+MaKnhCTRO3qxHKZ5ArgBcVDwoyI4IUSHdiM=",
+            "rev": "f99edf47294df6de78e7ae663c27aa76a35c590a",
+            "sha256": "sha256-1AkUaip1RztMPWDG4k4vEx01y6cIIvSMfMoB6QOLAIM=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/termux/termux-x11.git"
         },
-        "version": "8560da9dcff85a97b63238f162474c1e9ef31824"
+        "version": "f99edf47294df6de78e7ae663c27aa76a35c590a"
     },
     "vendor_gapps15": {
         "cargoLock": null,
@@ -1428,7 +1428,7 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-bo6Bzc6AZO7l+OzPnBVGrHS9rPg3UEbP6hYO7+rAuSw=",
+            "sha256": "sha256-ARpBJHLpd4yvfkq0bz77JDjJo7TbIOPU6GqGc3C6isg=",
             "type": "url",
             "url": "https://gitlab.com/MindTheGapps/vendor_gapps/-/archive/e14b22768c60978d0e1267dab5bcf62dfcc73d16/vendor_gapps-e14b22768c60978d0e1267dab5bcf62dfcc73d16.tar.gz"
         },
