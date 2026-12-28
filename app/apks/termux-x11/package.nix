@@ -10,7 +10,6 @@
   writableTmpDirAsHomeHook,
   bison,
   python3,
-  gcc,
 }:
 let
   appPackage =
@@ -55,7 +54,6 @@ let
         writableTmpDirAsHomeHook
         bison
         python3
-        gcc
       ];
 
       env = {
@@ -67,8 +65,11 @@ let
         CURRENT_COMMIT = rev;
       };
 
+      # The build has no git and no .git, so skip the upstream release-tag check in
+      # version.gradle; the version comes from the commit below instead.
       postPatch = ''
         substituteInPlace lorie/version.gradle \
+          --replace-fail "if ('git log -1 --format=%s'.execute().text.startsWith('chore(release): '))" "if (false)" \
           --replace-fail "def commit = 'git rev-parse --verify --short HEAD'.execute().text.trim()" "def commit = System.getenv('TERMUX_X11_GIT_SHORT_COMMIT') ?: '${shortRev}'" \
           --replace-fail '-''${commit.length() == 1 ? "nongit" : commit}-''${(new Date()).format("dd.MM.yy")}' '+git.''${commit}'
 
@@ -82,8 +83,6 @@ let
         substituteInPlace lorie-app/build.gradle \
           --replace-fail "tasks.matching { it.name == 'assembleDebug' }.configureEach { dependsOn ':shell-loader:buildCompanionPackage' }" "// companion packages not needed for APK build"
 
-        substituteInPlace lorie/src/main/cpp/recipes/xkbcomp.cmake \
-          --replace-fail 'COMMAND "/usr/bin/gcc"' 'COMMAND "${gcc}/bin/gcc"'
       '';
 
       preConfigure = ''

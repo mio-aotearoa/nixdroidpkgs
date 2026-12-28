@@ -14,7 +14,7 @@
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
   nix-update,
-  protobuf,
+  protobuf_33,
   protoc-gen-grpc-java,
 }:
 let
@@ -148,9 +148,9 @@ let
         substituteInPlace tools/build_fake_sdk.sh \
           --replace-fail '#!/bin/sh' '#!${stdenv.shell}'
         substituteInPlace app/build.gradle.kts \
-          --replace-fail 'artifact = "com.google.protobuf:protoc:4.33.0"' 'path = "${protobuf}/bin/protoc"'
+          --replace-fail 'artifact = "com.google.protobuf:protoc:4.33.0"' 'path = "${protobuf_33}/bin/protoc"'
         substituteInPlace libs_debian_service/build.gradle.kts \
-          --replace-fail 'artifact = "com.google.protobuf:protoc:4.33.0"' 'path = "${protobuf}/bin/protoc"' \
+          --replace-fail 'artifact = "com.google.protobuf:protoc:4.33.0"' 'path = "${protobuf_33}/bin/protoc"' \
           --replace-fail 'artifact = "io.grpc:protoc-gen-grpc-java:1.84.0"' 'path = "${protoc-gen-grpc-java}/bin/protoc-gen-grpc-java"'
       '';
 
