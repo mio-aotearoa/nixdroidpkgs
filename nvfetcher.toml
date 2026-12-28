@@ -101,7 +101,7 @@ fetch.git = "https://github.com/LineageOS/android_packages_apps_DeskClock.git"
 
 [lineage_latinime]
 src.git = "https://github.com/LineageOS/android_packages_inputmethods_LatinIME.git"
-src.branch = "lineage-24.0"
+src.branch = "lineage-24.2"
 fetch.git = "https://github.com/LineageOS/android_packages_inputmethods_LatinIME.git"
 
 [lineage_device_mainline_common]
