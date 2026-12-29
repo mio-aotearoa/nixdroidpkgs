@@ -45,7 +45,7 @@ diff -ruN a/res/values/strings_gos_komodo_high_emission_frequency.xml b/res/valu
 diff -ruN a/res/xml/accessibility_settings.xml b/res/xml/accessibility_settings.xml
 --- a/res/xml/accessibility_settings.xml	2026-11-08 22:31:30.682485313 +1100
 +++ b/res/xml/accessibility_settings.xml	2026-11-08 22:33:21.452392913 +1100
-@@ -80,6 +80,17 @@
+@@ -85,6 +85,17 @@
              android:summary="@string/emission_frequency_summary"
              settings:controller="com.google.android.settings.display.HighEmissionFrequencyController"/>
  
@@ -80,7 +80,7 @@ diff -ruN a/src/com/google/android/settings/display/HighEmissionFrequencyControl
 diff -ruN a/src/com/google/android/settings/display/KomodoHighEmissionFrequencyPreferenceController.kt b/src/com/google/android/settings/display/KomodoHighEmissionFrequencyPreferenceController.kt
 --- a/src/com/google/android/settings/display/KomodoHighEmissionFrequencyPreferenceController.kt	1970-01-01 10:00:00.000000000 +1000
 +++ b/src/com/google/android/settings/display/KomodoHighEmissionFrequencyPreferenceController.kt	2026-11-08 22:33:21.457392864 +1100
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,84 @@
 +package com.google.android.settings.display
 +
 +import android.content.Context
@@ -123,7 +123,7 @@ diff -ruN a/src/com/google/android/settings/display/KomodoHighEmissionFrequencyP
 +        listPreference.value = value
 +        // ListPreference.getSummary() runs String.format() on the summary, so a literal
 +        // '%' in the entry text (e.g. "50% matrix proof") must be doubled.
-+        listPreference.summary = listPreference.entry?.replace("%", "%%")
++        listPreference.summary = escapeEntryPercent(listPreference)
 +    }
 +
 +    override fun onPreferenceChange(preference: Preference, newValue: Any): Boolean {
@@ -141,13 +141,17 @@ diff -ruN a/src/com/google/android/settings/display/KomodoHighEmissionFrequencyP
 +            Log.i(TAG, "Requested $PROPERTY is $appliedValue; panel application is deferred")
 +            if (appliedValue != value) return false
 +            listPreference.value = value
-+            listPreference.summary = listPreference.entry?.replace("%", "%%")
++            listPreference.summary = escapeEntryPercent(listPreference)
 +            true
 +        } catch (e: RuntimeException) {
 +            Log.e(TAG, "Failed to update komodo high emission frequency mode", e)
 +            false
 +        }
 +    }
++
++    // Preference.getEntry() returns CharSequence, so convert before the String replace.
++    private fun escapeEntryPercent(preference: ListPreference): CharSequence? =
++        preference.entry?.toString()?.replace("%", "%%")
 +
 +    private fun getCurrentValue(): String {
 +        return try {
