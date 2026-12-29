@@ -3,12 +3,13 @@ new file mode 100644
 index 0000000..a018649
 --- /dev/null
 +++ b/res/values/arrays_gos_komodo_high_emission_frequency.xml
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,30 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string-array name="komodo_high_emission_frequency_entries">
 +        <item>Off (stock; default each boot)</item>
-+        <item>M50 (Phase 0: 50% matrix proof, floor 600)</item>
++        <item>M100 (Phase 0: forced full scale, floor 3000)</item>
++        <item>M5 (Phase 0: forced 5 percent scale, floor 3000)</item>
 +        <item>F1 (Phase 1: floor 600, stock panel)</item>
 +        <item>F2 (Phase 1: floor 1200, stock panel)</item>
 +        <item>F3 (Phase 1: floor 2047, stock panel)</item>
@@ -21,7 +22,8 @@ index 0000000..a018649
 +
 +    <string-array name="komodo_high_emission_frequency_values">
 +        <item>off</item>
-+        <item>m50</item>
++        <item>m100</item>
++        <item>m5</item>
 +        <item>f1</item>
 +        <item>f2</item>
 +        <item>f3</item>
@@ -78,7 +80,7 @@ diff -ruN a/src/com/google/android/settings/display/HighEmissionFrequencyControl
 diff -ruN a/src/com/google/android/settings/display/KomodoHighEmissionFrequencyPreferenceController.kt b/src/com/google/android/settings/display/KomodoHighEmissionFrequencyPreferenceController.kt
 --- a/src/com/google/android/settings/display/KomodoHighEmissionFrequencyPreferenceController.kt	1970-01-01 10:00:00.000000000 +1000
 +++ b/src/com/google/android/settings/display/KomodoHighEmissionFrequencyPreferenceController.kt	2026-11-08 22:33:21.457392864 +1100
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,80 @@
 +package com.google.android.settings.display
 +
 +import android.content.Context
@@ -119,7 +121,9 @@ diff -ruN a/src/com/google/android/settings/display/KomodoHighEmissionFrequencyP
 +        val listPreference = preference as ListPreference
 +        val value = getCurrentValue()
 +        listPreference.value = value
-+        listPreference.summary = listPreference.entry
++        // ListPreference.getSummary() runs String.format() on the summary, so a literal
++        // '%' in the entry text (e.g. "50% matrix proof") must be doubled.
++        listPreference.summary = listPreference.entry?.replace("%", "%%")
 +    }
 +
 +    override fun onPreferenceChange(preference: Preference, newValue: Any): Boolean {
@@ -137,7 +141,7 @@ diff -ruN a/src/com/google/android/settings/display/KomodoHighEmissionFrequencyP
 +            Log.i(TAG, "Requested $PROPERTY is $appliedValue; panel application is deferred")
 +            if (appliedValue != value) return false
 +            listPreference.value = value
-+            listPreference.summary = listPreference.entry
++            listPreference.summary = listPreference.entry?.replace("%", "%%")
 +            true
 +        } catch (e: RuntimeException) {
 +            Log.e(TAG, "Failed to update komodo high emission frequency mode", e)
