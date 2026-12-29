@@ -90,7 +90,7 @@ index a149d31..87226fa 100644
  #include "gs_panel/gs_panel_funcs_defaults.h"
  
  /**
-@@ -728,14 +729,58 @@ static void cm4_set_panel_feat_hbm_irc(struct gs_panel *ctx)
+@@ -728,14 +729,62 @@ static void cm4_set_panel_feat_hbm_irc(struct gs_panel *ctx)
  }
  
  
@@ -141,6 +141,10 @@ index a149d31..87226fa 100644
 +			last_b0 = b0;
 +			last_vrefresh = vrefresh;
 +		}
++		/* Stock always selects the page first; without this the payload
++		 * lands on whatever page the previous command left.
++		 */
++		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
 +		GS_DCS_BUF_ADD_CMD(dev, 0xBD, 0x21, b0, b1, b2, b3);
 +	} else {
 +		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
@@ -152,7 +156,7 @@ index a149d31..87226fa 100644
  	if (spanel->is_mrr_v1) {
  		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x10, 0xBD);
  		val = test_bit(FEAT_EARLY_EXIT, feat) ? 0x22 : 0x00;
-@@ -1706,6 +1751,7 @@ static int cm4_set_brightness(struct gs_panel *ctx, u16 br)
+@@ -1706,6 +1755,7 @@ static int cm4_set_brightness(struct gs_panel *ctx, u16 br)
  		spanel->is_pixel_off = false;
  	}
  
@@ -172,7 +176,7 @@ index 98a2156..bf5f04f 100644
  #include "gs_panel/gs_panel_funcs_defaults.h"
  
  /**
-@@ -721,14 +722,58 @@ static void km4_set_panel_feat_hbm_irc(struct gs_panel *ctx)
+@@ -721,14 +722,62 @@ static void km4_set_panel_feat_hbm_irc(struct gs_panel *ctx)
  }
  
  
@@ -223,6 +227,10 @@ index 98a2156..bf5f04f 100644
 +			last_b0 = b0;
 +			last_vrefresh = vrefresh;
 +		}
++		/* Stock always selects the page first; without this the payload
++		 * lands on whatever page the previous command left.
++		 */
++		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
 +		GS_DCS_BUF_ADD_CMD(dev, 0xBD, 0x21, b0, b1, b2, b3);
 +	} else {
 +		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x01, 0xBD);
@@ -234,7 +242,7 @@ index 98a2156..bf5f04f 100644
  	if (spanel->is_mrr_v1) {
  		GS_DCS_BUF_ADD_CMD(dev, 0xB0, 0x00, 0x10, 0xBD);
  		val = test_bit(FEAT_EARLY_EXIT, feat) ? 0x22 : 0x00;
-@@ -1699,6 +1744,7 @@ static int km4_set_brightness(struct gs_panel *ctx, u16 br)
+@@ -1699,6 +1748,7 @@ static int km4_set_brightness(struct gs_panel *ctx, u16 br)
  		spanel->is_pixel_off = false;
  	}
  

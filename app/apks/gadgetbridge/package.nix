@@ -16,7 +16,7 @@
   python3,
   buildGradlePackage,
   overrides-fromsrc,
-  protobuf,
+  protobuf_36,
   mergeLock,
   nix-update,
   writeShellScriptBin,
@@ -106,7 +106,7 @@ let
         substituteInPlace app/build.gradle \
           --replace-fail 'versionName "${upstreamVersion}"' 'versionName "${version}"'
         substituteInPlace GBProtobufGenerator/build.gradle.kts \
-          --replace-fail 'artifact = libs.protoc.get().toString()' 'path = "${protobuf}/bin/protoc"'
+          --replace-fail 'artifact = libs.protoc.get().toString()' 'path = "${protobuf_36}/bin/protoc"'
         rm -f external/jerryscript/tools/babel/package.json
       '';
 

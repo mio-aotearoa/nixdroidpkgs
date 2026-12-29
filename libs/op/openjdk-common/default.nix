@@ -133,9 +133,13 @@ let
       src = openjdk11Source;
       configureFlags =
         lib.filter (
-          flag: !(lib.hasPrefix "--with-version-build=" flag) && !(lib.hasPrefix "--with-version-date=" flag)
+          flag:
+          !(lib.hasPrefix "--with-version-build=" flag)
+          && !(lib.hasPrefix "--with-version-date=" flag)
+          && !(lib.hasPrefix "--with-version-string=" flag)
         ) (oldAttrs.configureFlags or [ ])
         ++ [
+          "--with-version-string=11.0.31+11"
           "--with-version-build=11"
           "--with-version-date=2026-04-21"
         ];

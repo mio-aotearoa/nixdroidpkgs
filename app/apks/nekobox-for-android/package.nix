@@ -351,6 +351,7 @@ let
         installPhase = ''
           runHook preInstall
           rm -rf "$TMPDIR/go-mod-cache/cache/download/sumdb"
+          chmod -R u+w "$TMPDIR/go-mod-cache"
           mv "$TMPDIR/go-mod-cache" "$out"
           runHook postInstall
         '';
