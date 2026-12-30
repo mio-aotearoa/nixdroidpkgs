@@ -38,6 +38,7 @@ let
           --patches=${morphePatches} \
           --enable="Hide 'Get Music Premium'" \
           --enable="Clone app" \
+          --disable="Downloads" \
           --unsigned \
           --temporary-files-path "$workdir/tmp" \
           --out "$workdir/youtube-music-morphe.apk" \
