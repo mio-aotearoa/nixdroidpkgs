@@ -57,7 +57,7 @@ let
 
   androidWorkload = stdenv.mkDerivation {
     pname = "dotnet-android-workload";
-    version = "36.1.2-net10.0.15";
+    version = "36.1.2-net10.0.16";
     dontUnpack = true;
     dontStrip = true;
     dontPatchELF = true;

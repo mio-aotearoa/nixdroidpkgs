@@ -27,7 +27,8 @@ These modes supersede the `cc21d553` mapping used for the 2026-12-13 tests. All 
 | UI selection | Property | `pwm_trial` | Panel write | Floor (`linear_matrix_application_threshold`) | Forced scale (`linear_matrix_force_scale`) |
 | --- | --- | --- | --- | --- | --- |
 | Off | `off` | 0 | Stock `0x01` / `0x81` | 1 | 0 |
-| M50 | `m50` | 0 | Stock `0x01` / `0x81` | 600 | 50 |
+| M100 | `m100` | 0 | Stock `0x01` / `0x81` | 3000 | 100 |
+| M5 | `m5` | 0 | Stock `0x01` / `0x81` | 3000 | 5 |
 | F1 | `f1` | 0 | Stock `0x01` / `0x81` | 600 | 0 |
 | F2 | `f2` | 0 | Stock `0x01` / `0x81` | 1200 | 0 |
 | F3 | `f3` | 0 | Stock `0x01` / `0x81` | 2047 | 0 |
@@ -74,6 +75,15 @@ Both modes use threshold `600`. The symptoms appeared with Mode 1 in this run, w
 
 These observations refer to the pre-`a68b7639` mapping. Modes 0 and 1 shared the same compensation setting, and the artifacts appeared with the experimental panel commands in Mode 1. Mode 2 used the same four-byte commands as Mode 1 with compensation disabled and still went yellow. Motion-triggered refresh changes could explain why the panel commands were resent during animation. The trial did not record refresh transitions.
 
+## Komodo observations, 2026-12-29 (GrapheneOS `2026122600`)
+
+- **Off:** no visible change after a power cycle.
+- **M50:** the Settings screen crashed on selection (the `%` bug now fixed in the patch but not flashed), and the screen did **not** become uniformly dimmer. The property stayed `m50` until reboot. Most likely cause: the new floor and scale are only used the next time the panel brightness is set, and no brightness update happened after the selection. F4 was retested after a screen off/on and did take effect. The protocol now requires a screen off/on after every selection, and M50 is replaced by M100 and M5.
+- **F1 (selected by mistake):** no change; expected, because floor 600 is below the 30 % slider value (`req_bl≈826`).
+- **F4:** no visible brightness change at any slider position. `adb bugreport` (the only way to read the kernel log on a user build) shows the mode did reach the driver at boot: `ea_panel: req_bl=826 floor=3000 force_scale=0 out_bl=3000 matrix=on coef=2255/8191`, followed by `ea_panel: crtc linear_matrix override on coef=2255/8191 out_c0=2255 (base=default)`. The floor and the matrix are therefore live, and the matrix scale follows the slider.
+
+The F4 result is the expected one when the compensation works: the panel runs at `out_bl=3000` and the DPP scales the image to ~27 %, so brightness looks unchanged and only the PWM banding should change. The M50 run likely failed because the panel brightness was not set again after the selection; the protocol now forces a screen off/on, and M100 and M5 replace M50.
+
 ### Why the next build uses one-byte writes
 
 `panel-gs-km4.c` uses `0xB0 0x00 <page> 0xBD` to select a page and then writes parameters to `0xBD`. Every stock use of the `0x21` sub-command takes exactly one payload byte (`GS_DCS_BUF_ADD_CMD(dev, 0xBD, 0x21, (te_freq == 240) ? 0x41 : 0x01)` for gating TE), and `0xBD 0x21` with no payload is the trigger the driver sends before writing `0x60` and `0xF7 0x0F`. The Pixel 8 Pro form sends four payload bytes behind `0x21`. The stock KM4 driver gives no example of that longer payload, and the display artifacts make it a poor control for the next experiment. The driver also already provides `unlock_cmd_f0`, `freq_update` and `lock_cmd_f0`, so the wrapping sequence the Pixel 8 Pro port relies on exists here natively.
@@ -111,7 +121,9 @@ After a reboot, selecting Mode 3 directly gave a normal display. The blackouts t
 
 The one-byte form on the stock sequence has no effect: the native byte matches Off, and the `0x03` byte looks normal but leaves the rate unchanged. The wrapper adds no visible change either. The only write that has ever raised the rate is the four-byte `0x21` payload, which also produced the yellow tint and the blackouts. The remaining useful question is which byte of that payload causes the rise, because another payload might raise the rate without the tint.
 
-## Next experiment design (build `2026121000`)
+## Current experiment design (next build, not built yet)
+
+The mode set, the Settings fix and the page select below are in the working tree only. No build contains them yet. The phone still runs the 2026-12-29 build, which has `M50` and no page select.
 
 ### What reading the Pixel 8 Pro driver again changes
 
@@ -127,6 +139,16 @@ Three questions are open:
 2. Does HK3's stock payload change the image or the rate on KM4?
 3. Did the extra `BD 01` command cause part of the tint and the blackouts?
 
+### Correction from the 2026-12-29 source check
+
+Two statements above are wrong when checked against `panel-gs-km4.c` in kernel `2026122600`
+(`private/google-modules/display/panels/caimito/panel-gs-km4.c`, line 736):
+
+- KM4 does write four payload bytes to `0xBD`. The stock code sends `GS_DCS_BUF_ADD_CMD(dev, 0xBD, val, val, val, val)` on page `0x82` for MRR v1 panels. The claim that KM4 only ever writes one byte is false, and the panel accepts the multi-byte form.
+- Stock always selects the page (`B0 00 <page> BD`) before writing `0xBD`. The 2026-12-29 P branch skipped that write, so its payload could land on the page left by the previous command (`0x42` after HBM IRC, `0x03` or `0x01` after TE). The working tree now sends `B0 00 01 BD` first, in both the km4 and the cm4 path, so Phase 2 can test P2 as a positive control.
+
+Trial steps and the recording sheet are in [komodo-pwm-trials.md](komodo-pwm-trials.md).
+
 ### Phase 0: make the measurement honest
 
 Every trial records the refresh rate, the slider position, the camera exposure and the band count. A 120 Hz to 60 Hz change alone alters the banding, and no past run recorded the rate. Without this, a "higher PWM" result can be a refresh-rate change. ADB `dumpsys SurfaceFlinger` shows the rate, and so does the developer option *Show refresh rate*.
@@ -134,7 +156,7 @@ Every trial records the refresh rate, the slider position, the camera exposure a
 Two build changes support this:
 
 - Log the brightness path. `ea_panel_calc_backlight()` should print the requested brightness, the floor and the scale it requests, so `dmesg` shows whether the matrix is used.
-- Prove the matrix applies. One trial forces a fixed 50 percent matrix scale at floor `600`. If the screen does not become uniformly dimmer, the matrix override never reaches the display, and the whole compensation route is dead.
+- Prove the panel and matrix paths. `M100` puts the panel at floor `3000` with no image scaling, so the screen must look much brighter than Off. `M5` puts the panel at the same floor with a 5 percent image scale, so the screen must look much dimmer than Off. Two eye checks, one boot, no Settings crash.
 
 ### Phase 1: brightness floor sweep (no panel register writes)
 
@@ -167,6 +189,39 @@ P1 is the gate. If P1 breaks the display, KM4 does not accept a four-byte payloa
 ### Order and safety
 
 Run Phase 1 first. It cannot black out the panel, it costs one reboot per floor only if needed, and its result decides whether Phase 2 is worth the risk. In Phase 2, one payload per boot, and reboot after any artifact. Every trial stays RAM-only and returns to stock on reboot.
+
+## Improved design after the 2026-12-29 data
+
+The bugreport from 2026-12-29 shows `req_bl=826 floor=3000 force_scale=0 out_bl=3000 matrix=on coef=2255/8191` and `crtc linear_matrix override on ... out_c0=2255 (base=default)`. The floor reaches the panel and the DPP matrix scales the image. Three changes follow from this data.
+
+**1. The brightness update must be forced.** The new floor and scale are read only when the panel brightness is set. A mode change alone does not set it. After every selection, turn the screen off and on, or move the slider by one step and back. This is the likely reason M50 showed no change while F4 (tested after a screen off/on) did.
+
+**2. The chain proof is now two eye checks, not one.** M50 is removed and replaced by two modes at the same floor:
+
+| Mode | Floor | Forced scale | Expected result | If it fails |
+| --- | --- | --- | --- | --- |
+| M100 | 3000 | 100 | Much brighter than Off at 30 % | The floor or the init trigger is dead |
+| M5 | 3000 | 5 | Much dimmer than Off at 30 % | The DPP scaling is dead |
+| F4 | 3000 | 0 | About the same as Off | The auto scale is wrong |
+
+**3. The page select is now sent.** The P branch writes `B0 00 01 BD` before `BD 21 <four bytes>`, as stock does. P2 can now work as a positive control.
+
+### Eye metric: flicker onset slider position
+
+The camera gave a band count. The eye can give a threshold: the lowest slider position where a fast hand wave in front of a white screen shows no ghost edge. Record that position for Off and for F1–F4. A higher floor should move the threshold down. This is one number per mode, needs no camera, and is less sensitive to room light than "I see flicker".
+
+### Confound control
+
+- Pin the refresh rate before the trials. Set *Show refresh rate* to ON and, if the rate moves between modes, force 120 Hz with `adb shell settings put system peak_refresh_rate 120` and `adb shell settings put system min_refresh_rate 120`, then confirm the overlay stays at 120.
+- Keep the slider, viewing distance, viewing angle and room light fixed within a comparison.
+- Compare modes in the same boot.
+- Turn the screen off and on after each selection, as described above.
+
+### Revised order
+
+1. Phase A, chain proof, one boot: Off, M100, M5, F4. Stop if M100 or M5 fails; the result tells which half is broken.
+2. Phase B, floor sweep, same boot: Off, F1, F2, F3, F4. Record the flicker onset slider position and the dot spacing on the hand wave.
+3. Phase C only if Phase B shows no change: P1–P4, one payload per boot, starting with P1 as the gate.
 
 ## Earlier plan (2026-12-08 session, superseded)
 

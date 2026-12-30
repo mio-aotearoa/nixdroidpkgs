@@ -35,8 +35,8 @@
   version ? src.tag,
   src ? fetchgit {
     url = "https://gitlab.com/grapheneos/kernel_pixel_6.1.git";
-    tag = "2026121600";
-    hash = "sha256-DStF/IQ0Qgzrqq1ZV8FWU6Cu8/URRIEZ1Ogi00b1df8=";
+    tag = "2026122600";
+    hash = "sha256-aZffPwzA31wZLckmpIs1VmFQA8BZqT4yQLAubEvafSg=";
     fetchSubmodules = true;
     deepClone = false;
     # NO # HASH UNSTABLE # leaveDotGit = true; # seems like something wants .git # needed with and after 20260307 # fatal: not a git repository (or any parent up to mount point /) in the log
@@ -147,10 +147,14 @@ stdenvNoCC.mkDerivation {
 
         rm -rf aosp/drivers/lindroid-drm
         cp -r ${lindroidDrm} aosp/drivers/lindroid-drm
+        chmod -R u+w aosp/drivers/lindroid-drm
         echo "obj-y += lindroid-drm/" >> aosp/drivers/Makefile
         sed -i "/endmenu/i\\source \"drivers/lindroid-drm/Kconfig\"" aosp/drivers/Kconfig
 
         cd aosp
+        # lindroid-drm evdi_vblank.c uses drm_crtc_vblank_crtc(), which is only
+        # available from 6.8; provide a local fallback for the 6.1 kernel.
+        apply_patch ${./lindroid-drm-vblank-compat.patch}
         #see bwlow#apply_patch ${../../kernel/0ac686b9e81ba331c2ad9b420fd21262a80daaa4.patch}
         apply_patch ${../../kernel/3dcc884c689681dda2d9ad24a9e219013f70cfe8.patch}
         #see bwlow#apply_patch ${../../kernel/a72032ecf33c63d8a4abb64b08c1a0b847c82a32.patch}
