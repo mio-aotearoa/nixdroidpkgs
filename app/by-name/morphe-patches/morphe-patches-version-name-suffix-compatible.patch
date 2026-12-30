@@ -45,29 +45,16 @@ index 9f5ef0b..540130e 100644
      }
  
      public static final boolean IS_20_22_OR_GREATER = isVersionOrGreater("20.22.00");
-diff --git a/patches/src/main/kotlin/app/morphe/patches/music/misc/playservice/VersionCheckPatch.kt b/patches/src/main/kotlin/app/morphe/patches/music/misc/playservice/VersionCheckPatch.kt
-index e1e96bd..7fd9934 100644
---- a/patches/src/main/kotlin/app/morphe/patches/music/misc/playservice/VersionCheckPatch.kt
-+++ b/patches/src/main/kotlin/app/morphe/patches/music/misc/playservice/VersionCheckPatch.kt
-@@ -26,7 +26,7 @@ var is_9_33_or_greater: Boolean by Delegates.notNull()
- 
- val versionCheckPatch = bytecodePatch {
-     execute {
--        val versionName = packageMetadata.versionName
-+        val versionName = packageMetadata.versionName.substringBefore("-patches-")
-         fun isEqualsOrGreaterThan(version: String): Boolean {
-             return versionName >= version
+diff --git a/patches/src/main/kotlin/app/morphe/patches/shared/misc/version/AppVersionCheck.kt b/patches/src/main/kotlin/app/morphe/patches/shared/misc/version/AppVersionCheck.kt
+index 15b8f01..3e5906a 100644
+--- a/patches/src/main/kotlin/app/morphe/patches/shared/misc/version/AppVersionCheck.kt
++++ b/patches/src/main/kotlin/app/morphe/patches/shared/misc/version/AppVersionCheck.kt
+@@ -28,7 +28,7 @@ internal class AppVersionCheck {
+      */
+     val versionPatch = patch {
+         execute {
+-            setAppVersion(packageMetadata.versionName)
++            setAppVersion(packageMetadata.versionName.substringBefore("-patches-"))
          }
-diff --git a/patches/src/main/kotlin/app/morphe/patches/youtube/misc/playservice/VersionCheckPatch.kt b/patches/src/main/kotlin/app/morphe/patches/youtube/misc/playservice/VersionCheckPatch.kt
-index 1b1e6c6..e71784b 100644
---- a/patches/src/main/kotlin/app/morphe/patches/youtube/misc/playservice/VersionCheckPatch.kt
-+++ b/patches/src/main/kotlin/app/morphe/patches/youtube/misc/playservice/VersionCheckPatch.kt
-@@ -100,7 +100,7 @@ var is_21_36_or_greater : Boolean by Delegates.notNull()
+     }
  
- val versionCheckPatch = bytecodePatch {
-     execute {
--        val versionName = packageMetadata.versionName
-+        val versionName = packageMetadata.versionName.substringBefore("-patches-")
-         fun isEqualsOrGreaterThan(version: String): Boolean {
-             return versionName >= version
-         }

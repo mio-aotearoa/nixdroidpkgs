@@ -55,13 +55,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "morphe-patches";
-  version = "2.7.0";
+  version = "2.8.0";
 
   src = fetchFromGitHub {
     owner = "MorpheApp";
     repo = "morphe-patches";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-usgVIZ4U8Kx0SIf6aO4YEGi8bMGvj17AbIDek7b0NBY=";
+    hash = "sha256-tV6mW2dkBhRaUtmP7rfqfx3cw/+V9kMgWu0EFCasDPA=";
   };
 
   gradleBuildTask = "generatePatchesList";
