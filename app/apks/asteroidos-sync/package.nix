@@ -31,14 +31,14 @@ let
       pname = "asteroidos-sync";
       upstreamVersionName = "0.30";
       patchVersion = "p3";
-      version = "0.30-unstable-2026-12-19+${finalAttrs.patchVersion}";
+      version = "0.30-unstable-2026-12-28+${finalAttrs.patchVersion}";
 
       src = fetchFromGitHub {
         owner = "AsteroidOS";
         repo = "AsteroidOSSync";
         name = "asteroidos-sync-source";
-        rev = "68067e369b5d1c6a8fef3f503818220b885a61ad";
-        hash = "sha256-MNnbxt1CAGVcvG4feRpVFJ3CQubG1kXmQeeDn9HCWxU=";
+        rev = "010875d4df2561d7eb3fc94bc347e48df411afd9";
+        hash = "sha256-EGrcdeqAJgUULbAtDmWEx0fnz56JG1T1y7Rm8YIZCZo=";
       };
 
       # Offset hunks can otherwise leave .orig files in Android resource directories.

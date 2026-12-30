@@ -5,23 +5,28 @@
   gradle_9_3_1,
   stdenv,
   fetchFromGitHub,
+  fetchgit,
   fetchurl,
   unzip,
+  runCommand,
+  meson,
+  ninja,
+  python3,
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
   writeShellScriptBin,
   nix-update,
 }:
 let
-  version = "0.1.9.3";
+  version = "0.2.2";
 
-  # Upstream ships QEMU engines, Turnip, and the Apple-setup helper VM outside git
-  # (pull-libs.sh / pull-libs26.sh / pull-setup.sh). Reuse the matching release APK
-  # as a fixed-output source for those binaries; Java/CMake still build from tag.
-  # updateScript refreshes this hash via passthru.updateDeps after nix-update.
+  # Upstream ships prebuilt iOS engine/helper libraries and the rooted runtime
+  # outside git. Reuse the matching release APK as a fixed-output source for
+  # those binaries; Java/CMake still build from tag. updateScript refreshes this
+  # hash via passthru.updateDeps after nix-update.
   prebuiltsApk = fetchurl {
     url = "https://github.com/alpersamur3/asoft-ios-android/releases/download/v${version}/ASoftware-iOS-Android-${version}.apk";
-    hash = "sha256-IWYYeV7rsagg5GaFK3dr2mM4PC4QNpSYjS5SWKZ2TmM=";
+    hash = "sha256-0AR6N2vvgKOHVOBdHP3ryAZRdYNG2WFVeNVHXkHdMk4=";
   };
 
   androidSdk = androidSdkBuilder (s: [
@@ -41,6 +46,48 @@ let
   aapt2 = "${androidSdkRoot}/build-tools/36.0.0/aapt2";
   jdkHome = jdk17_headless.passthru.home;
 
+  # dav1d static library for the AV1 boot video decoder (git-ignored upstream;
+  # tools/build-dav1d.sh builds it from the 1.5.1 tag with the Android NDK).
+  dav1dSrc = fetchgit {
+    url = "https://code.videolan.org/videolan/dav1d.git";
+    tag = "1.5.1";
+    hash = "sha256-qcs9QoZ/uWEQ8l1ChZ8nYctZnnWJ0VvCw1q2rEktC9g=";
+  };
+
+  dav1d =
+    runCommand "dav1d-android-arm64-1.5.1"
+      {
+        nativeBuildInputs = [
+          meson
+          ninja
+          python3
+        ];
+      }
+      ''
+        export BIN=$(echo ${androidSdkRoot}/ndk/${ndkVersion}/toolchains/llvm/prebuilt/*/bin)
+        cp -r ${dav1dSrc} source
+        chmod -R u+w source
+        cat > android-arm64.txt <<EOF
+        [binaries]
+        c = '$BIN/aarch64-linux-android29-clang'
+        ar = '$BIN/llvm-ar'
+        strip = '$BIN/llvm-strip'
+
+        [host_machine]
+        system = 'android'
+        cpu_family = 'aarch64'
+        cpu = 'armv8-a'
+        endian = 'little'
+        EOF
+        meson setup build source \
+          --cross-file android-arm64.txt \
+          -Dbitdepths=8 -Denable_tools=false -Denable_tests=false \
+          -Denable_examples=false -Ddefault_library=static \
+          -Dbuildtype=release -Dstrip=true -Denable_asm=false \
+          --prefix=$out --libdir=lib
+        ninja -C build install
+      '';
+
   appPackage = stdenv.mkDerivation (finalAttrs: {
     pname = "asoft-ios";
     inherit version;
@@ -49,7 +96,7 @@ let
       owner = "alpersamur3";
       repo = "asoft-ios-android";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-jLfULXz4G0Pyzyv5mcnTUt3XmRrDkqcEb3RofrSQ9cY=";
+      hash = "sha256-Tg5vFb83ACfZFtoZZV2pYc7o78vIy39+xUQH3MirZrM=";
     };
 
     gradleBuildTask = ":app:assembleRelease";
@@ -98,36 +145,38 @@ let
       echo "sdk.dir=${androidSdkRoot}" > local.properties
       echo "cmake.dir=${androidSdkRoot}/cmake/3.22.1" >> local.properties
 
-      # QEMU engines + Termux closure, iOS 26 Turnip stack, and Apple-setup assets
-      # are gitignored; unpack them from the same-version release APK.
+      # iOS 27 engine/helpers, the setup tool, and the rooted runtime are
+      # gitignored; extract them from the same-version release APK.
       extract="$(mktemp -d)"
       unzip -q ${prebuiltsApk} \
-        'lib/arm64-v8a/*' \
-        'assets/helper/*' \
-        'assets/xnu/*' \
-        'assets/setup/*' \
+        'lib/arm64-v8a/libxnuhost.so' \
+        'lib/arm64-v8a/liboneiosaudio.so' \
+        'lib/arm64-v8a/libasoftgpuhost.so' \
+        'lib/arm64-v8a/libioslog.so' \
+        'lib/arm64-v8a/libasoftsetup.so' \
+        'lib/arm64-v8a/liboneiosdisplay.so' \
+        'lib/arm64-v8a/liboneios-display.so' \
+        'lib/arm64-v8a/liboneioscamera.so' \
+        'assets/rooted-runtime/*' \
         -d "$extract"
 
-      jni="app/src/main/jniLibs/arm64-v8a"
-      jni26="app/src/main/jniLibs26/arm64-v8a"
-      mkdir -p "$jni" "$jni26" app/src/main/assets
-      for f in "$extract"/lib/arm64-v8a/*; do
-        name="$(basename "$f")"
-        case "$name" in
-          # Built here via CMake / Conscrypt AAR — do not keep release copies.
-          libgpucheck.so|librender.so|libunpack.so|libxhscreen.so|libconscrypt_jni.so) ;;
-          libqemu26.so|lib_libvulkan.so.so|lib_libvulkan_freedreno.so.so)
-            mv "$f" "$jni26/"
-            ;;
-          *)
-            mv "$f" "$jni/"
-            ;;
-        esac
-      done
-      rm -rf app/src/main/assets/helper app/src/main/assets/xnu app/src/main/assets/setup
-      mv "$extract"/assets/helper "$extract"/assets/xnu "$extract"/assets/setup \
-        app/src/main/assets/
-      chmod -R u+w app/src/main/jniLibs app/src/main/jniLibs26 app/src/main/assets
+      mkdir -p app/src/oneios/jniLibs/arm64-v8a app/src/oneios/assets/rooted-runtime
+      mv "$extract"/lib/arm64-v8a/*.so app/src/oneios/jniLibs/arm64-v8a/
+      mv "$extract"/assets/rooted-runtime/* app/src/oneios/assets/rooted-runtime/
+
+      # The setup plans and recipe scripts are copied from the tracked setup/ dir.
+      rm -rf app/src/main/assets/setup
+      mkdir -p app/src/main/assets/setup/phone/jobs app/src/main/assets/setup/phone/vision
+      cp setup/*.json app/src/main/assets/setup/
+      cp setup/phone/jobs/*.sh app/src/main/assets/setup/phone/jobs/
+      cp setup/phone/vision/apple-root-ca.pem app/src/main/assets/setup/phone/vision/
+      cp -r setup/phone/vision/seed-extra app/src/main/assets/setup/phone/vision/
+
+      # dav1d static library for the AV1 boot video decoder.
+      mkdir -p app/src/main/cpp/bootvideo/dav1d/arm64-v8a
+      cp -r ${dav1d}/include ${dav1d}/lib/libdav1d.a app/src/main/cpp/bootvideo/dav1d/arm64-v8a/
+
+      chmod -R u+w app/src/oneios app/src/main/assets app/src/main/cpp/bootvideo/dav1d
       rm -rf "$extract"
     '';
 
@@ -181,7 +230,7 @@ let
         fromSource
         binaryNativeCode
       ];
-      description = "Run iOS 16 (and preview iOS 26 / watchOS) in an Android app";
+      description = "Run iOS, macOS and watchOS in an Android app";
       homepage = "https://github.com/alpersamur3/asoft-ios-android";
       license = licenses.mit;
       platforms = platforms.unix;
@@ -205,13 +254,14 @@ mk-apk-package {
       IssueTracker: https://github.com/alpersamur3/asoft-ios-android/issues
       Changelog: https://github.com/alpersamur3/asoft-ios-android/releases
       AutoName: ASoftware iOS
-      Summary: iOS 16 (and preview iOS 26 / watchOS) on stock Android
+      Summary: iOS, macOS and watchOS on stock Android
       Description: |-
-        ASoftware iOS for Android runs iOS 16 in an Android app on a stock,
-        locked phone using QEMU plus a native EL0 engine. Preview support for
-        iOS 26 and watchOS is included on supported Adreno GPUs.
+        ASoftware iOS for Android runs iOS 27 and macOS on the phone itself.
+        It also runs watchOS and iOS 16, and experiments: iOS 7, iPhone Duo
+        and visionOS. The app runs as a program on Android's own Linux kernel
+        and contains no Apple files.
         The app Java and CMake natives are built from the v${version} tag;
-        QEMU engines, Turnip, and Apple-setup helper assets come from the
+        iOS engine/helper libraries and the rooted runtime come from the
         matching upstream release APK (those binaries are not in git).
     '';
   };

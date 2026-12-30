@@ -1,60 +1,26 @@
---- a/app/build.gradle
-+++ b/app/build.gradle
-@@ -16,13 +16,18 @@
- }
+diff --git a/build-logic/src/main/kotlin/tasks/GitMetadataValueSources.kt b/build-logic/src/main/kotlin/tasks/GitMetadataValueSources.kt
+index c7c2a03..fa091b4 100644
+--- a/build-logic/src/main/kotlin/tasks/GitMetadataValueSources.kt
++++ b/build-logic/src/main/kotlin/tasks/GitMetadataValueSources.kt
+@@ -22,6 +22,10 @@ abstract class GitCommitCountValueSource : ValueSource<Int, GitValueSourceParame
+     abstract val execOperations: ExecOperations
  
- final def getVersionCode = { ->
-+    final def versionCodeOverride = System.getenv('GADGETBRIDGE_VERSION_CODE')
-+    if (versionCodeOverride != null && !versionCodeOverride.isBlank()) {
-+        return Integer.valueOf(versionCodeOverride)
-+    }
-+
-     try {
-         final def commitCount = providers.exec {
-             commandLine('git', 'rev-list', 'HEAD', '--count')
-         }.standardOutput.asText.get().trim()
-         return Integer.valueOf(commitCount)
-     } catch (ignored) {
--        return null
-+        return "release"
-     }
- }
+     override fun obtain(): Int {
++        val overrideValue = System.getenv("GADGETBRIDGE_VERSION_CODE")
++        if (!overrideValue.isNullOrBlank()) {
++            return overrideValue.toInt()
++        }
+         val output = ByteArrayOutputStream()
+         execOperations.exec {
+             commandLine("git", "rev-list", "HEAD", "--count")
+@@ -38,6 +42,10 @@ abstract class GitHashValueSource : ValueSource<String, GitValueSourceParameters
+     abstract val execOperations: ExecOperations
  
-@@ -41,7 +46,9 @@
-         }
-     }
- 
--    inputs.file(gitHead)
-+    if (gitHead != null && gitHead.exists()) {
-+        inputs.file(gitHead)
-+    }
-     outputs.file(changelogFile)
- 
-     doLast {
-@@ -51,9 +58,12 @@
-                 commandLine('git', 'log', '--pretty=format:%h %s')
-             }.standardOutput.asText.get()
-         } catch (ignored) {
--            logger.warn("Skipping git changelog: git is not available")
-+            def commitVersionCode = getVersionCode()
-+            final def changelogNode = new Node(null, 'changelog')
-+            final def releaseNode = new Node(changelogNode, 'release', [version: 'release', versioncode: commitVersionCode ?: 0])
-+            def _ = new Node(releaseNode, 'change', [:], "Gadgetbridge ${android.defaultConfig.versionName}")
-             changelogFile.getParentFile().mkdirs()
--            changelogFile.write(groovy.xml.XmlUtil.serialize(new Node(null, 'changelog')))
-+            changelogFile.write(groovy.xml.XmlUtil.serialize(changelogNode))
-             return
-         }
- 
-@@ -88,6 +98,11 @@
- }
- 
- final def getGitHashShort = { ->
-+    final def gitHashOverride = System.getenv('GADGETBRIDGE_GIT_HASH_SHORT')
-+    if (gitHashOverride != null && !gitHashOverride.isBlank()) {
-+        return gitHashOverride
-+    }
-+
-     try {
-         return providers.exec {
-             commandLine('git', 'rev-parse', '--short', 'HEAD')
+     override fun obtain(): String {
++        val overrideValue = System.getenv("GADGETBRIDGE_GIT_HASH_SHORT")
++        if (!overrideValue.isNullOrBlank()) {
++            return overrideValue
++        }
+         return try {
+             val output = ByteArrayOutputStream()
+             execOperations.exec {

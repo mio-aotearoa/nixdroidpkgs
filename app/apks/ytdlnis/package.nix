@@ -8,15 +8,17 @@
 
   writableTmpDirAsHomeHook,
   androidSdkBuilder,
+  writeShellScriptBin,
+  nix-update,
 }:
 let
-  version = "1.9.1.1";
+  version = "1.9.2";
 
   src = fetchFromGitHub {
     owner = "deniscerri";
     repo = "ytdlnis";
     tag = "v${version}";
-    hash = "sha256-/FWpZEeembn22GO0q+dpvAy03/9YArxXjw8zch8tzoA=";
+    hash = "sha256-tsHGLuTYKJfUlf6VXPAV15jCr2LQpgwm5ul2pnATMU0=";
   };
 
   appPackage =
@@ -34,7 +36,7 @@ let
       pname = "ytdlnis";
       inherit version src;
 
-      gradleBuildTask = ":app:assembleFossRelease";
+      gradleBuildTask = ":app:assembleFdroidRelease";
       gradleUpdateTask = finalAttrs.gradleBuildTask;
 
       mitmCache = gradle.fetchDeps {
@@ -102,14 +104,25 @@ let
       installPhase = ''
         runHook preInstall
 
-        apk_dir="app/build/outputs/apk/foss/release"
-        apk_name="$(sed -n 's/.*"outputFile"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$apk_dir/output-metadata.json" | head -n 1)"
-        test -n "$apk_name"
-        apk_path="$apk_dir/$apk_name"
+        apk_dir="app/build/outputs/apk/fdroid/release"
+        apk_path="$(find "$apk_dir" -maxdepth 1 -name '*-universal-*.apk' | head -n 1)"
+        test -n "$apk_path"
         test -f "$apk_path"
         install -Dm644 "$apk_path" "$out/ytdlnis.apk"
 
         runHook postInstall
+      '';
+
+      passthru.updateScript = writeShellScriptBin "update-ytdlnis" ''
+        set -euo pipefail
+        package_file="app/apks/ytdlnis/package.nix"
+        package_attr=".#apk_ytdlnis"
+        fake_hash="${lib.fakeHash}"
+
+        . "${../_shared/update-script-helpers.sh}"
+
+        ${lib.getExe nix-update} --flake --src-only --version-regex='^v?([0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?)$' apk_ytdlnis
+        refresh_mitm_cache
       '';
 
       meta = with lib; {

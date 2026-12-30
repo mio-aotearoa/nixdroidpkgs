@@ -35,7 +35,6 @@ let
         s.platforms-android-36
         s.platforms-android-37-0
         s.build-tools-34-0-0
-        s.build-tools-35-0-0
         s.build-tools-36-0-0
         s.build-tools-36-1-0
         s.build-tools-37-0-0
@@ -53,13 +52,13 @@ let
     in
     buildDartApplication.override { dart = flutter; } (finalAttrs: {
       pname = "rain";
-      version = "1.4.0";
+      version = "1.4.1";
 
       src = fetchFromGitHub {
         owner = "darkmoonight";
         repo = "Rain";
         tag = "v${finalAttrs.version}";
-        hash = "sha256-dvQ/qONu7f+VfIqWUX6El3RBO8D9h+jpN5mrB0lyUWs=";
+        hash = "sha256-HzrlHd/RJpgk1njN70grUJ+65jtDhhBwPJGOY67BTBE=";
       };
 
       patches = [

@@ -27,13 +27,13 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "microg-re";
-      version = "7.6.2";
+      version = "8.0.1";
 
       src = fetchFromGitHub {
         owner = "MorpheApp";
         repo = "MicroG-RE";
         tag = finalAttrs.version;
-        hash = "sha256-eujrHZREWHT3i3QaffrCT01h2PvvxRsil9IH1xjRzS0=";
+        hash = "sha256-ZNZFoR6lcWTCpD+LjIxJAnBiiQPK3nS6JEF90xJm5DY=";
       };
 
       patches = [
@@ -60,7 +60,7 @@ let
         inherit (finalAttrs) mitmCache;
         updateScript = writeShellScriptBin "update-microg-re" ''
           set -euo pipefail
-          ${lib.getExe nix-update} --flake --src-only --version-regex='^v?([0-9]+\.[0-9]+\.[0-9]+)$' apk_microg-re
+          ${lib.getExe nix-update} --flake --src-only --use-github-releases --version-regex='^v?([0-9]+\.[0-9]+\.[0-9]+)$' apk_microg-re
           system="$(nix eval --impure --raw --expr builtins.currentSystem)"
           "$(nix build ".#packages.$system.apk_microg-re.mitmCache.updateScript" --no-link --print-out-paths)"
         '';

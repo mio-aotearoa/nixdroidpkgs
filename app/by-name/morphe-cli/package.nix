@@ -39,13 +39,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "morphe-cli";
-  version = "2.8.0";
+  version = "2.9.0";
 
   src = fetchFromGitHub {
     owner = "MorpheApp";
     repo = "morphe-cli";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-8XVj26vXa3GIAvQMeFimQwcdDwpqBmX/br+CduybqH0=";
+    hash = "sha256-PIroofSHD4Aig49tgYYiNY6HaCoouLqKbezTbNujquk=";
   };
 
   gradleBuildTask = "shadowJar";

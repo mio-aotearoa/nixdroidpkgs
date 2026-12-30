@@ -40,14 +40,14 @@ let
 
   gradle = gradle_9_2_1;
 
-  version = "6.10.0";
+  version = "7.0.1";
 
   src = fetchFromGitHub {
     owner = "bropines";
     repo = "tailsocks";
     name = "tailsocks-${version}-source";
     tag = "v${version}";
-    hash = "sha256-YbJYh99dIOeBigpzDxhHXv+Mtn87enxzjMLyLSocO30=";
+    hash = "sha256-/SyoCJDLBOPSFv+Y65ZvXPX17apcLQWZ13rCBahDOxU=";
   };
 
   go = go_1_27.overrideAttrs (_: rec {
@@ -60,18 +60,18 @@ let
 
   tailscaleVersion = "1.106.7";
   # Gitlink at appctr/tailscale_src in the app release.
-  tailscaleCommit = "1e3389e90be042c81eb3e79d64c27ad910856421";
-  # git rev-parse v6.10.0^{}
-  appCommit = "32fd06549ff089fe3c00bcf05c3aaef200b624df";
-  # TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d_%H%M%S v6.10.0^{}
-  appCommitTime = "20261221_023445";
+  tailscaleCommit = "18c252ac607cda91529d13ff041b64afe9ff4f9b";
+  # git rev-parse v7.0.1^{}
+  appCommit = "c2be9c5ce1526bcf8157f40ba3a0fafdd3d7df12";
+  # TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d_%H%M%S v7.0.1^{}
+  appCommitTime = "20261228_213355";
 
   tailscaleSrc = fetchFromGitHub {
     owner = "bropines";
     repo = "tailsocks-core";
     name = "tailsocks-tailscale-source";
     rev = tailscaleCommit;
-    hash = "sha256-4YazdZd8Q0tbHiZsQIkaU60vjTLFBtLy5vQylCPg8VY=";
+    hash = "sha256-fUFS4XRsPdsuyhTZfpyBHUNtlEQT1EwPo21703m/MHM=";
   };
 
   hevSocks5Tunnel = fetchFromGitHub {
@@ -102,7 +102,7 @@ let
 
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
-    outputHash = "sha256-cA/38godCAmf5oDYR/O0o6k9ExXiPD5OllXyLWZqvX0=";
+    outputHash = "sha256-JUo53YH/hGylkNPNHbDbws9sRsPpPcQeetlAqgD3QXg=";
 
     dontConfigure = true;
     dontFixup = true;

@@ -1,48 +1,39 @@
-diff -u -r gb_src/app/build.gradle gb_patched/gb_src/app/build.gradle
---- gb_src/app/build.gradle	2026-10-04 20:52:39.174755214 +1100
-+++ gb_patched/gb_src/app/build.gradle	2026-10-04 20:52:40.671750069 +1100
-@@ -125,11 +125,7 @@
-     }
- 
-     namespace = 'nodomain.freeyourgadget.gadgetbridge'
--    compileSdk {
--        version = release(37) {
--            it.minorApiLevel = 0
--        }
--    }
-+    compileSdk 37
- 
-     defaultConfig {
-         applicationId "nodomain.freeyourgadget.gadgetbridge"
-diff -u -r gb_src/settings.gradle.kts gb_patched/gb_src/settings.gradle.kts
---- gb_src/settings.gradle.kts	2026-10-04 20:52:40.648750148 +1100
-+++ gb_patched/gb_src/settings.gradle.kts	2026-10-04 20:52:40.673750062 +1100
-@@ -2,11 +2,6 @@
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index cba11f5..4808cfa 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -2,13 +2,7 @@ pluginManagement {
+     includeBuild("build-logic")
      repositories {
          mavenLocal()
-         google {
+-        google {
 -            content {
--                includeGroupByRegex("com\\.android.*")
--                includeGroupByRegex("com\\.google.*")
--                includeGroupByRegex("androidx\\..*")
+-                includeGroupAndSubgroups("com.android")
+-                includeGroupAndSubgroups("com.google")
+-                includeGroupAndSubgroups("androidx")
 -            }
-         }
+-        }
++        google()
          gradlePluginPortal()
          mavenCentral()
-@@ -16,17 +11,9 @@
+     }
+@@ -17,19 +11,10 @@ pluginManagement {
+ dependencyResolutionManagement {
      repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
      repositories {
-         google {
+-        google {
 -            content {
--                includeGroupByRegex("com\\.android.*")
--                includeGroupByRegex("com\\.google.*")
--                includeGroupByRegex("androidx\\..*")
+-                includeGroupAndSubgroups("com.android")
+-                includeGroupAndSubgroups("com.google")
+-                includeGroupAndSubgroups("androidx")
 -            }
-         }
+-        }
++        google()
          mavenCentral()
-         maven("https://jitpack.io") {
+         maven {
+             url = uri("https://jitpack.io")
 -            content {
--                includeGroupByRegex("com\\.github\\..*")
+-                includeGroupAndSubgroups("com.github")
 -            }
          }
      }

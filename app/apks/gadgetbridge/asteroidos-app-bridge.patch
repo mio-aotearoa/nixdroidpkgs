@@ -1,5 +1,5 @@
 diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
-index 3ab84c7..4a8c7da 100644
+index 2ef19cc..a9b54e4 100644
 --- a/app/src/main/AndroidManifest.xml
 +++ b/app/src/main/AndroidManifest.xml
 @@ -19,6 +19,17 @@
@@ -21,14 +21,13 @@ index 3ab84c7..4a8c7da 100644
  
      <!-- Since Android 10 -->
 diff --git a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/asteroidos/AsteroidOSConstants.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/asteroidos/AsteroidOSConstants.java
-index 9bf15ff..dc4fcd1 100644
+index 9bf15ff..9b953f8 100644
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/asteroidos/AsteroidOSConstants.java
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/asteroidos/AsteroidOSConstants.java
-@@ -143,4 +143,17 @@ public class AsteroidOSConstants {
-      * Find phone ring characteristic. One byte: 1 starts ringing the phone, 0 stops.
+@@ -135,6 +135,19 @@ public class AsteroidOSConstants {
       */
-     public static final UUID FINDPHONE_RING_CHAR        = UUID.fromString("0000F001-0000-0000-0000-00A57E401D05");
-+
+     public static final UUID NOTIFICATION_FEEDBACK_CHAR = UUID.fromString("00009002-0000-0000-0000-00A57E401D05");
+ 
 +    /**
 +     * App Bridge service (Generic communication channel for AsteroidOS apps)
 +     */
@@ -41,9 +40,12 @@ index 9bf15ff..dc4fcd1 100644
 +     * App Bridge RX characteristic (Phone -> Watch writes)
 +     */
 +    public static final UUID APP_BRIDGE_RX_CHAR          = UUID.fromString("0000A002-0000-0000-0000-00A57E401D05");
- }
++
+     /**
+      * Find phone service
+      */
 diff --git a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/asteroidos/AsteroidOSDeviceSupport.java b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/asteroidos/AsteroidOSDeviceSupport.java
-index d06d612..2e7584e 100644
+index d06d612..b6cf8d6 100644
 --- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/asteroidos/AsteroidOSDeviceSupport.java
 +++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/asteroidos/AsteroidOSDeviceSupport.java
 @@ -32,6 +32,35 @@ import java.util.GregorianCalendar;
@@ -82,14 +84,14 @@ index d06d612..2e7584e 100644
  import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventBatteryInfo;
  import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventFindPhone;
  import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventMusicControl;
-@@ -71,6 +100,7 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
+@@ -69,6 +98,7 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
+         addSupportedService(AsteroidOSConstants.WEATHER_SERVICE_UUID);
+         addSupportedService(AsteroidOSConstants.NOTIFICATION_SERVICE_UUID);
          addSupportedService(AsteroidOSConstants.MEDIA_SERVICE_UUID);
++        addSupportedService(AsteroidOSConstants.APP_BRIDGE_SERVICE_UUID);
          addSupportedService(AsteroidOSConstants.SCREENSHOT_SERVICE_UUID);
          addSupportedService(AsteroidOSConstants.FINDPHONE_SERVICE_UUID);
-+        addSupportedService(AsteroidOSConstants.APP_BRIDGE_SERVICE_UUID);
  
-         IntentListener mListener = intent -> {
-             String action = intent.getAction();
 @@ -82,6 +112,8 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
          batteryInfoProfile = new BatteryInfoProfile<>(this);
          batteryInfoProfile.addListener(mListener);
@@ -110,17 +112,17 @@ index d06d612..2e7584e 100644
  
          LOG.info("Characteristic changed UUID: {}", characteristicUUID);
          LOG.info("Characteristic changed value: {}", Arrays.toString(value));
-@@ -125,6 +161,8 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
-         builder.notify(AsteroidOSConstants.MEDIA_COMMANDS_CHAR, true);
+@@ -126,6 +162,8 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
          builder.notify(AsteroidOSConstants.SCREENSHOT_CONTENT_CHAR, true);
          builder.notify(AsteroidOSConstants.FINDPHONE_RING_CHAR, true);
+         builder.setDeviceState(GBDevice.State.INITIALIZED);
 +        builder.requestMtu(512);
 +        builder.notify(AsteroidOSConstants.APP_BRIDGE_TX_CHAR, true);
-         builder.setDeviceState(GBDevice.State.INITIALIZED);
  
          batteryInfoProfile.requestBatteryInfo(builder);
-@@ -323,6 +361,509 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
-         evaluateGBDeviceEvent(findPhoneEvent);
+         batteryInfoProfile.enableNotify(builder, true);
+@@ -335,6 +373,509 @@ public class AsteroidOSDeviceSupport extends AbstractBTLESingleDeviceSupport {
+             evaluateGBDeviceEvent(event);
      }
  
 +
@@ -627,7 +629,7 @@ index d06d612..2e7584e 100644
 +    }
 +
      /**
-      * Handles a media command sent from the AsteroidOS device
+      * Handles receiving screenshot content
       * @param characteristic The Characteristic information
 diff --git a/app/src/main/res/values/strings_app_bridge.xml b/app/src/main/res/values/strings_app_bridge.xml
 new file mode 100644

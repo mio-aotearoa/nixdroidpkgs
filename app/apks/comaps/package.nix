@@ -2,7 +2,7 @@
   mk-apk-package,
   lib,
   jdk21_headless,
-  gradle_8_14_4,
+  gradle_9_6_1,
   stdenv,
   fetchFromGitHub,
 
@@ -15,14 +15,28 @@
   ninja,
   pkg-config,
   optipng,
+  jq,
   icu,
+  freetype,
+  harfbuzz,
+  libx11,
+  libxext,
+  libxrender,
+  libxi,
+  libxinerama,
+  libxcursor,
+  libxrandr,
+  libxfixes,
+  libxxf86vm,
+  xorgproto,
+  libGL,
   boost,
   qt6,
   python3,
   nix-update-script,
 }:
 let
-  version = "2026.11.07-16";
+  version = "2026.12.27-9";
   versionParts = builtins.match "([0-9]{4}\\.[0-9]{2}\\.[0-9]{2})-([0-9]+).*" version;
   versionDate = builtins.elemAt versionParts 0;
   versionCount = builtins.elemAt versionParts 1;
@@ -34,13 +48,13 @@ let
         s.cmdline-tools-latest
         s.platform-tools
         s.platforms-android-36
-        s.build-tools-35-0-0
         s.build-tools-36-0-0
         s.ndk-28-2-13676358
+        s.ndk-30-0-16248370
         s.cmake-3-31-6
       ]);
 
-      gradle = gradle_8_14_4;
+      gradle = gradle_9_6_1;
 
       pythonWithProtobuf = python3.withPackages (ps: [ ps.protobuf4 ]);
     in
@@ -54,7 +68,7 @@ let
         name = "comaps-${finalAttrs.version}-source";
         tag = "v${finalAttrs.version}";
         fetchSubmodules = true;
-        hash = "sha256-wKpbcWdhu+GPrs+9yt62cnmCGRP5L3SxrbUed13gK7w=";
+        hash = "sha256-3ke4W3FPQCWAQ/vvHjjetUsRyg1HYG4KpZgDkTW6eVI=";
       };
 
       sourceRoot = "${finalAttrs.src.name}/android";
@@ -85,7 +99,21 @@ let
         ninja
         pkg-config
         optipng
+        jq
         icu
+        freetype
+        harfbuzz
+        libx11
+        libxext
+        libxrender
+        libxi
+        libxinerama
+        libxcursor
+        libxrandr
+        libxfixes
+        libxxf86vm
+        xorgproto
+        libGL
         qt6.qtbase
         qt6.qtsvg
         qt6.qtpositioning
@@ -99,8 +127,6 @@ let
         JAVA_HOME = jdk21_headless.passthru.home;
         ANDROID_HOME = "${androidSdk}/share/android-sdk";
         ANDROID_SDK_ROOT = "${androidSdk}/share/android-sdk";
-        ANDROID_NDK_HOME = "${androidSdk}/share/android-sdk/ndk/28.2.13676358";
-        ANDROID_NDK_ROOT = "${androidSdk}/share/android-sdk/ndk/28.2.13676358";
         ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = "${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2";
         PYTHON = "${pythonWithProtobuf}/bin/python3";
       };
@@ -109,6 +135,10 @@ let
       # Nixpkgs default protobuf is 7.x, so provide a compatible interpreter.
       prePatch = ''
                 export PATH="${pythonWithProtobuf}/bin:$PATH"
+                patchShebangs ../tools
+                # Submodules are already fetched by fetchFromGitHub; there is no .git dir.
+                substituteInPlace ../configure.sh \
+                  --replace-fail 'git submodule update --init --recursive --depth 1' 'true'
                 substituteInPlace ../tools/unix/version.sh \
                   --replace-fail '    local COUNT_AND_DATE=( 0 $(date +%Y.%m.%d) )' \
                     '    local COUNT_AND_DATE=( ${versionCount} ${versionDate} )'
@@ -139,7 +169,6 @@ let
         export ANDROID_USER_HOME="$HOME/.android"
         mkdir -p "$ANDROID_USER_HOME"
         echo "sdk.dir=${androidSdk}/share/android-sdk" > local.properties
-        echo "ndk.dir=${androidSdk}/share/android-sdk/ndk/28.2.13676358" >> local.properties
         echo "cmake.dir=${androidSdk}/share/android-sdk/cmake/3.31.6" >> local.properties
       '';
 

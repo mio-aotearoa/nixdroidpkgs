@@ -28,6 +28,7 @@ let
         s.cmdline-tools-latest
         s.platform-tools
         s.platforms-android-37-0
+        s.platforms-android-37-2
         s.platforms-android-36
         s.platforms-android-35
         s.platforms-android-34
@@ -40,7 +41,7 @@ let
       pythonWithCrc32c = python3.withPackages (ps: [ ps.crc32c ]);
 
       # Upstream tag; Android versionName / nix version append +<patchVersion>.
-      upstreamVersion = "2026.11.1";
+      upstreamVersion = "2026.12.0";
       patchVersion = "p4";
       version = "${upstreamVersion}+${patchVersion}";
     in
@@ -52,7 +53,7 @@ let
         url = "https://codeberg.org/Freeyourgadget/Gadgetbridge.git";
         rev = upstreamVersion;
         fetchSubmodules = true;
-        hash = "sha256-az1Q/XXX4BOpKsCm+X0kW3zMLO3bguJthOaxke3whKA=";
+        hash = "sha256-FknPeUOqDOS9Dqvc4cnPUUnzjaVMaqoK9ovVuIutkBY=";
       };
 
       patches = [
@@ -95,7 +96,7 @@ let
         ANDROID_HOME = "${androidSdk}/share/android-sdk";
         ANDROID_SDK_ROOT = "${androidSdk}/share/android-sdk";
         ANDROID_AAPT2_FROM_MAVEN_OVERRIDE = "${androidSdk}/share/android-sdk/build-tools/36.0.0/aapt2";
-        GADGETBRIDGE_VERSION_CODE = "252";
+        GADGETBRIDGE_VERSION_CODE = "258";
         GADGETBRIDGE_GIT_HASH_SHORT = "release";
       };
 
@@ -103,8 +104,8 @@ let
       __noChroot = stdenv.hostPlatform.isDarwin;
 
       postPatch = ''
-        substituteInPlace app/build.gradle \
-          --replace-fail 'versionName "${upstreamVersion}"' 'versionName "${version}"'
+        substituteInPlace app/build.gradle.kts \
+          --replace-fail 'versionName = "${upstreamVersion}"' 'versionName = "${version}"'
         substituteInPlace GBProtobufGenerator/build.gradle.kts \
           --replace-fail 'artifact = libs.protoc.get().toString()' 'path = "${protobuf_36}/bin/protoc"'
         rm -f external/jerryscript/tools/babel/package.json
@@ -144,13 +145,29 @@ let
       passthru.updateScript = writeShellScriptBin "update-gadgetbridge" ''
         set -euo pipefail
 
-        ${lib.getExe nix-update} --flake --src-only apk_gadgetbridge
+        package_file="app/apks/gadgetbridge/package.nix"
+        package_attr=".#apk_gadgetbridge"
+        fake_hash="${lib.fakeHash}"
+
+        . "${../_shared/update-script-helpers.sh}"
+
+        latest="$(${lib.getExe git} ls-remote --tags --refs --sort=-version:refname \
+          https://codeberg.org/Freeyourgadget/Gadgetbridge.git \
+          | awk -F/ '$NF ~ /^[0-9]{4}\.[0-9]+\.[0-9]+$/ && !seen++ { print $NF }')"
+        test -n "$latest"
+        old_version="$(sed -n 's/^[[:space:]]*upstreamVersion = "\([^"]*\)";/\1/p' "$package_file" | head -n 1)"
+        replace_literal "upstreamVersion = \"$old_version\";" "upstreamVersion = \"$latest\";"
+        refresh_fod_hash src
 
         tmp="$(mktemp -d)"
         trap 'rm -rf "$tmp"' EXIT
         src="$(nix eval --impure --raw .#apk_gadgetbridge.src)"
         cp -R "$src"/. "$tmp"/
         chmod -R u+w "$tmp"
+
+        ${lib.getExe git} init -q "$tmp"
+        ${lib.getExe git} -C "$tmp" add -A
+        ${lib.getExe git} -C "$tmp" -c user.name=nix -c user.email=nix@invalid commit -qm "nix-update"
 
         nix develop .#apk_gadgetbridge -c bash -c '
           cd "$1"

@@ -44,14 +44,14 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "meditrak";
-      version = "0.17.20";
+      version = "0.17.21";
 
       src = fetchFromGitHub {
         owner = "AdamGuidarini";
         repo = "MediTrak";
         name = "meditrak-${finalAttrs.version}-source";
         tag = "v${finalAttrs.version}";
-        hash = "sha256-KGC3liZFoWawbLTdPqoIyYyonE+j0IxVRnLAL7U5T6k=";
+        hash = "sha256-6stuuSeQ44nFEcB0sXIFIfswo6KStZYL2aUdb0v32vQ=";
       };
 
       patches = [

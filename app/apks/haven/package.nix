@@ -96,7 +96,7 @@ let
         pname = "haven-rdp-transport-jni-libs";
         inherit (finalAttrs0) version src;
         cargoRoot = "rdp-kotlin/rust";
-        hash = "sha256-8qewx/zU2D1ZSYvBPEudzjDSL13GS6zqpuvIueTl9p4=";
+        hash = "sha256-vHfFWhty0k+EPPlOGEWT8JKRbvY52lL/z1TOXniF37o=";
       };
 
       mkRdpTransportJniLib =
@@ -318,7 +318,7 @@ let
 
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
-        outputHash = "sha256-J7nW2RP5S1nW3cQmp9vrrlbbRh8CAGSOVuOR6Tc7SaI=";
+        outputHash = "sha256-vBSNgGgw4KG3pbIhUKnNNee7bTL2CJR6VC9OY3obkOo=";
         dontConfigure = true;
         dontFixup = true;
 
@@ -452,7 +452,7 @@ let
               -ldflags "-s -w -checklinkname=0" \
               -v \
               -o ../build/rcbridge.aar \
-              . ./wgbridge ./yggbridge ./tsbridge ./mailbridge ./nbbridge ./ovpnbridge ./ocbridge
+              . ./wgbridge ./yggbridge ./tsbridge ./nbbridge ./ovpnbridge ./ocbridge
 
 
           cd ..
@@ -530,7 +530,7 @@ let
     in
     {
       pname = "haven";
-      version = "6.0.43";
+      version = "6.1.2";
 
       __darwinAllowLocalNetworking = true;
       __noChroot = stdenv.hostPlatform.isDarwin;
@@ -541,7 +541,7 @@ let
         name = "haven-${finalAttrs0.version}-source";
         tag = "v${finalAttrs0.version}";
         fetchSubmodules = true;
-        hash = "sha256-63idtXL3++ZoNWQpeqBI5b/9HwQwhoYMfqziDjbb4So=";
+        hash = "sha256-vWWOZIhU29u9TbIkDe90TVVp6ljVb8PUoOtFA4Umkn0=";
       };
 
       patches = [

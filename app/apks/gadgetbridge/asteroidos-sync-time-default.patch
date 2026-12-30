@@ -1,16 +1,18 @@
---- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/GBApplication.java
-+++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/GBApplication.java
-@@ -258,6 +258,13 @@
+diff --git a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/GBApplication.kt b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/GBApplication.kt
+index 971e336..4ef5021 100644
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/GBApplication.kt
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/GBApplication.kt
+@@ -216,6 +216,13 @@ open class GBApplication : Application() {
          }
  
-         migratePrefsIfNeeded();
+         migratePrefsIfNeeded()
 +        // Matawaa / AsteroidOS watches have no writable RTC; phone→watch time sync is
 +        // the primary clock source. Persist the upstream default explicitly so the
 +        // preference is on before the first device connects (and the settings UI
 +        // matches GBPrefs.syncTime()).
-+        if (!sharedPrefs.contains("datetime_synconconnect")) {
-+            sharedPrefs.edit().putBoolean("datetime_synconconnect", true).apply();
++        if (!defaultSharedPreferences.contains("datetime_synconconnect")) {
++            defaultSharedPreferences.edit().putBoolean("datetime_synconconnect", true).apply()
 +        }
-         updateApplicationNightMode();
-         sharedPrefs.registerOnSharedPreferenceChangeListener(themePreferenceListener);
+         themeRepository.updateApplicationNightMode()
+         themeRepository.register()
  

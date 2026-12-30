@@ -188,6 +188,12 @@
    "jar": "sha256-1Cm5MS3/oFAzgdHuGxipmb2QHnRWYSsvtIxqXVosr4g=",
    "pom": "sha256-G2MrfvCeiIW1jJjTusQ+KmwQtX0coGbnsngcvE0hr/E="
   },
+  "com/google/ar#core/1.58.0": {
+   "pom": "sha256-i/J+saqjBgyDrtvVwMAFAUfb/f++Jv5x0YADiF9FW3c="
+  },
+  "com/google/ar/core/1.58.0/core-1.58.0": {
+   "aar": "sha256-JQUz+OijGQ23Fb23BK5sdX0/6drAlGkMNTUdmN3EpWc="
+  },
   "com/google/testing/platform#core-proto/0.0.9-alpha03": {
    "jar": "sha256-0AHrDMu/yMueqhk6NY5jcSl0Y5d1ZHvpSasjLCsptAc=",
    "pom": "sha256-O7RSgN8d0clrmgFySmFFZrfWDTNFP81SwsdB+ZmcOk4="

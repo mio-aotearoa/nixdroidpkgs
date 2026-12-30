@@ -253,6 +253,16 @@
       "hash": "sha256-EcQVhk00AvYdQm5nIQFY3OGwRoBBJSaplPGCPs08s4g="
     }
   },
+  "androidx.collection:collection-jvm:1.4.2": {
+    "collection-jvm-1.4.2.module": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/collection/collection-jvm/1.4.2/collection-jvm-1.4.2.module",
+      "hash": "sha256-qtazU2wPDlcKpzPVFB1w+mubOt03D3OjEcpMpd7iVEg="
+    },
+    "collection-jvm-1.4.2.pom": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/collection/collection-jvm/1.4.2/collection-jvm-1.4.2.pom",
+      "hash": "sha256-rbs3nisWDwjmPjQa0Eu8xwM/bYaOxRrBHkM0ZCpOOe8="
+    }
+  },
   "androidx.collection:collection-ktx:1.5.0": {
     "collection-ktx-1.5.0.jar": {
       "url": "https://dl.google.com/dl/android/maven2/androidx/collection/collection-ktx/1.5.0/collection-ktx-1.5.0.jar",
@@ -693,6 +703,16 @@
     "core-1.18.0.pom": {
       "url": "https://dl.google.com/dl/android/maven2/androidx/core/core/1.18.0/core-1.18.0.pom",
       "hash": "sha256-V9ZE67N9MJrZWddAFX2OhCTic7nGcoQuT0x1jtxtMOc="
+    }
+  },
+  "androidx.core:core:1.8.0": {
+    "core-1.8.0.module": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core/1.8.0/core-1.8.0.module",
+      "hash": "sha256-UF8YOIaWEVGdZex/62UOiIVuNoLjfkKioktz5lWpjXQ="
+    },
+    "core-1.8.0.pom": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core/1.8.0/core-1.8.0.pom",
+      "hash": "sha256-eezHl6XSAMS+P2dW0su2+kb+WCGSMEN36KZBD2Bm6z4="
     }
   },
   "androidx.core:core:1.2.0": {
@@ -3625,16 +3645,6 @@
       "hash": "sha256-iOjH7eTSm4AnotpuqePOVQxVakITYz+PbeKLufsgHJA="
     }
   },
-  "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4": {
-    "kotlinx-coroutines-android-1.6.4.module": {
-      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.6.4/kotlinx-coroutines-android-1.6.4.module",
-      "hash": "sha256-aFFlWeb4SmIbl4PNiSpkYwzNeHWENYjds/BQFCXjPxU="
-    },
-    "kotlinx-coroutines-android-1.6.4.pom": {
-      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.6.4/kotlinx-coroutines-android-1.6.4.pom",
-      "hash": "sha256-SffjJHTWQ5bs4sAU29wiBNZlz6j9c+aaahs/qxOBmLc="
-    }
-  },
   "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.9.0": {
     "kotlinx-coroutines-bom-1.9.0.pom": {
       "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.9.0/kotlinx-coroutines-bom-1.9.0.pom",
@@ -3653,12 +3663,6 @@
       "hash": "sha256-Ejnp2+E5fNWXE0KVayURvDrOe2QYQuQ3KgiNz6i5rVU="
     }
   },
-  "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.6.4": {
-    "kotlinx-coroutines-bom-1.6.4.pom": {
-      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.6.4/kotlinx-coroutines-bom-1.6.4.pom",
-      "hash": "sha256-qyYUhV+6ZqqKQlFNvj1aiEMV/+HtY/WTLnEKgAYkXOE="
-    }
-  },
   "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0": {
     "kotlinx-coroutines-core-1.9.0.module": {
       "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.9.0/kotlinx-coroutines-core-1.9.0.module",
@@ -3667,6 +3671,16 @@
     "kotlinx-coroutines-core-1.9.0.pom": {
       "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.9.0/kotlinx-coroutines-core-1.9.0.pom",
       "hash": "sha256-dw8nk9BeKwJ7nHmZOOwdLU7xQc5YGceAwyw5lcrbCkc="
+    }
+  },
+  "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1": {
+    "kotlinx-coroutines-core-1.8.1.module": {
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.8.1/kotlinx-coroutines-core-1.8.1.module",
+      "hash": "sha256-CMuvMyW1Tg+O+NqF5OtZb32Ub4Q+XRYAOFRj8yaKTvA="
+    },
+    "kotlinx-coroutines-core-1.8.1.pom": {
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.8.1/kotlinx-coroutines-core-1.8.1.pom",
+      "hash": "sha256-+IkY2/qHh8TRcasCVToUrR3viqmwxcLCDMmUVdMkHiI="
     }
   },
   "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0": {

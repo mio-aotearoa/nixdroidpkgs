@@ -15,13 +15,13 @@
   git,
 }:
 let
-  version = "6.8.6";
+  version = "7.0.6";
 
   src = fetchFromGitHub {
     owner = "electerm";
     repo = "electerm-android";
     tag = "v${version}";
-    hash = "sha256-YvR1H7RmK9IyMTQjb+Fky0VZv/BqdOpP4ZaA8evbdTA=";
+    hash = "sha256-R7t993NN6N3VCy7U0VkfGz6NvOLo5n2WI1dvdJG/DR0=";
   };
 
   androidSdk = androidSdkBuilder (s: [
@@ -53,8 +53,8 @@ let
     owner = "electerm";
     repo = "electerm-web";
     name = "electerm-web-source";
-    rev = "006a58b662011c45e80cf17dfdd17be6cf27d534";
-    hash = "sha256-iwTn/uIiI325xYdaVrTXaPW+/vGCs6+szalcbQWEbfA=";
+    rev = "76195ac55a5726412ab8ef962342c547071db63d";
+    hash = "sha256-aRB6B2b+5ACl2q4f2VLX4+gU4OkClNqJFdAa0PKPHCc=";
   };
 
   # `@capawesome/capacitor-nodejs` downloads these Node.js for Mobile Apps
@@ -100,7 +100,7 @@ let
   # Upstream's lockfile is consistent again as of 6.8.6, so no correction patch.
   nodeModules =
     installNodeModules "electerm-${version}-node-modules" src [ ]
-      "sha256-ahdxEAG4IPgMoHdZXFP+gn3cmNWpUjRtD5PEQKpjkaI=";
+      "sha256-nAY3rZpe/9OB+6zK1VLfnmOAYGbu05GCjb6eF2rbt34=";
 
   # build/android carries its own lockfile, so it gets its own tree.
   androidNodeModules =
