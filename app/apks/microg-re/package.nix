@@ -121,7 +121,7 @@ mk-apk-package {
   mainApk = "microg-re.apk";
   signScriptName = "sign-microg-re";
   fdroid = {
-    appId = "app.revanced.android.gms";
+    appId = "app.morphe.android.gms";
     metadataYml = ''
       Categories:
         - System
