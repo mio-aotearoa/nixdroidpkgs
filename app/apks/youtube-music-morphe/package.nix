@@ -36,6 +36,7 @@ let
 
         morphe-cli patch \
           --patches=${morphePatches} \
+          --continue-on-error \
           --enable="Hide 'Get Music Premium'" \
           --enable="Clone app" \
           --unsigned \
