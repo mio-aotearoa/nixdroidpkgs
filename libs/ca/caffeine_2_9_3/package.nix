@@ -1,34 +1,41 @@
 {
-  lib,
-  fetchgit,
+  maven_source_jar_common,
   jdk11_headless,
-  maven_3_9_14,
+  checker_qual_3_19_0,
+  error_prone_annotations_2_47_0,
 }:
 let
-  version = "2.9.3";
-  src = fetchgit {
-    url = "https://github.com/ben-manes/caffeine.git";
-    rev = "v2.9.3";
-    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-  };
+  classpath = [
+    "${checker_qual_3_19_0}/checker-qual-3.19.0.jar"
+    "${error_prone_annotations_2_47_0}/error_prone_annotations-2.47.0.jar"
+  ];
 in
-maven_3_9_14.buildMavenPackage {
-  pname = "caffeine";
-  inherit version src;
-  mvnJdk = jdk11_headless;
+maven_source_jar_common {
+  groupId = "com.github.ben-manes.caffeine";
+  artifactId = "caffeine";
+  version = "2.9.3";
+  srcHash = "sha256-nHD6OHStJryh4HG362mpbTf21UTtp0O0sA6gUPN3sNA=";
+  pomHash = "sha256-b6TxwQGSgG+O8FtdS+e9n1zli4dvZDZNTpDD/AkjI9w=";
+  jdk = jdk11_headless;
+  useSourceTarget = true;
+  inherit classpath;
+  testClasspath = classpath;
+  testClass = "CaffeineTest";
+  testSource = ''
+    import org.junit.Test;
+    import static org.junit.Assert.*;
+    import com.github.benmanes.caffeine.cache.Cache;
+    import com.github.benmanes.caffeine.cache.Caffeine;
 
-  mvnHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
-
-  installPhase = ''
-    mkdir -p $out
-    mv caffeine/build/libs/caffeine-${version}.jar $out/caffeine-${version}.jar || true
-    mv caffeine/build/publications/maven/pom-default.xml $out/caffeine-${version}.pom || true
+    public class CaffeineTest {
+        @Test
+        public void testCache() {
+            Cache<String, Integer> cache = Caffeine.newBuilder().maximumSize(10).build();
+            cache.put("a", 1);
+            assertEquals(Integer.valueOf(1), cache.getIfPresent("a"));
+            cache.invalidate("a");
+            assertNull(cache.getIfPresent("a"));
+        }
+    }
   '';
-
-  meta = with lib; {
-    description = "caffeine_2_9_3 built from source";
-    license = licenses.mit;
-    sourceProvenance = with sourceTypes; [ fromSource ];
-  };
 }

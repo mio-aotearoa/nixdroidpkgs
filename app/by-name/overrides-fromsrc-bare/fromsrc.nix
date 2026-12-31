@@ -254,6 +254,24 @@
   xpp3_1_1_4c,
   kxml2_2_3_0,
   spotbugs_annotations_4_10_2,
+  guava_33_2_1_jre,
+  guava_33_6_0_jre,
+  gson_2_14_0,
+  protobuf_java_util_3_24_4,
+  checker_qual_3_12_0,
+  checker_qual_3_19_0,
+  error_prone_annotations_2_48_0,
+  javax_activation_1_2_0,
+  protobuf_javalite_4_26_1,
+  protobuf_javalite_4_36_2,
+  caffeine_2_9_3,
+  msgpack_core_0_9_12,
+  durationformatter_0_1_1,
+  grpc_context_1_27_2,
+  glide_annotations_4_11_0,
+  glide_annotations_5_0_5,
+  glide_annotations_5_0_7,
+  glide_annotations_5_0_9,
   json_20240303,
   json_20250517,
   json_20251224,
@@ -1454,4 +1472,56 @@ in
   "com.github.spotbugs:spotbugs-annotations:4.10.2" =
     mkMavenSourceJarOverride "spotbugs-annotations" "4.10.2"
       spotbugs_annotations_4_10_2;
+  "com.google.guava:guava:33.2.1-jre" =
+    mkMavenSourceJarOverride "guava" "33.2.1-jre"
+      guava_33_2_1_jre;
+  "com.google.guava:guava:33.6.0-jre" =
+    mkMavenSourceJarOverride "guava" "33.6.0-jre"
+      guava_33_6_0_jre;
+  "com.google.code.gson:gson:2.14.0" = mkMavenSourceJarOverride "gson" "2.14.0" gson_2_14_0;
+  "com.google.protobuf:protobuf-java-util:3.24.4" =
+    mkMavenSourceJarOverride "protobuf-java-util" "3.24.4"
+      protobuf_java_util_3_24_4;
+  "org.checkerframework:checker-qual:3.12.0" =
+    mkMavenSourceJarOverride "checker-qual" "3.12.0"
+      checker_qual_3_12_0;
+  "org.checkerframework:checker-qual:3.19.0" =
+    mkMavenSourceJarOverride "checker-qual" "3.19.0"
+      checker_qual_3_19_0;
+  "com.google.errorprone:error_prone_annotations:2.48.0" =
+    mkMavenSourceJarOverride "error_prone_annotations" "2.48.0"
+      error_prone_annotations_2_48_0;
+  "com.sun.activation:javax.activation:1.2.0" =
+    mkMavenSourceJarOverride "javax.activation" "1.2.0"
+      javax_activation_1_2_0;
+  "com.google.protobuf:protobuf-javalite:4.26.1" =
+    mkMavenSourceJarOverride "protobuf-javalite" "4.26.1"
+      protobuf_javalite_4_26_1;
+  "com.google.protobuf:protobuf-javalite:4.36.2" =
+    mkMavenSourceJarOverride "protobuf-javalite" "4.36.2"
+      protobuf_javalite_4_36_2;
+  "com.github.ben-manes.caffeine:caffeine:2.9.3" =
+    mkMavenSourceJarOverride "caffeine" "2.9.3"
+      caffeine_2_9_3;
+  "org.msgpack:msgpack-core:0.9.12" =
+    mkMavenSourceJarOverride "msgpack-core" "0.9.12"
+      msgpack_core_0_9_12;
+  "com.github.pfichtner:durationformatter:0.1.1" =
+    mkMavenSourceJarOverride "durationformatter" "0.1.1"
+      durationformatter_0_1_1;
+  "io.grpc:grpc-context:1.27.2" =
+    mkMavenSourceJarOverride "grpc-context" "1.27.2"
+      grpc_context_1_27_2;
+  "com.github.bumptech.glide:annotations:4.11.0" =
+    mkMavenSourceJarOverride "annotations" "4.11.0"
+      glide_annotations_4_11_0;
+  "com.github.bumptech.glide:annotations:5.0.5" =
+    mkMavenSourceJarOverride "annotations" "5.0.5"
+      glide_annotations_5_0_5;
+  "com.github.bumptech.glide:annotations:5.0.7" =
+    mkMavenSourceJarOverride "annotations" "5.0.7"
+      glide_annotations_5_0_7;
+  "com.github.bumptech.glide:annotations:5.0.9" =
+    mkMavenSourceJarOverride "annotations" "5.0.9"
+      glide_annotations_5_0_9;
 }
