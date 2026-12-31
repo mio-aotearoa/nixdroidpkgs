@@ -47,7 +47,8 @@ let
         crossSystem = {
           config = "aarch64-unknown-linux-android";
           androidSdkVersion = "35";
-          androidNdkVersion = "28";
+          # nixpkgs removed the androidndkPkgs_28 cross package set (EOL).
+          androidNdkVersion = "29";
           useAndroidPrebuilt = true;
           rust.rustcTarget = "aarch64-linux-android";
         };
