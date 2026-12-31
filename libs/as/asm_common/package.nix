@@ -15,6 +15,7 @@
   testClass ? null,
   testSource ? null,
   doCheck ? true,
+  useSourceTarget ? false,
 }:
 
 let
@@ -76,7 +77,7 @@ stdenv.mkDerivation (finalAttrs: {
     jar xf "$src"
 
     find . -name '*.java' > "$tmp/sources.txt"
-    javac --release 8 \
+    javac ${if useSourceTarget then "-source 8 -target 8" else "--release 8"} \
       ${lib.optionalString (classpath != [ ]) "-cp ${lib.concatStringsSep ":" classpath}"} \
       -d "$tmp/classes" \
       @"$tmp/sources.txt"

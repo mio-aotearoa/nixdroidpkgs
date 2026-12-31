@@ -9,6 +9,8 @@
   httpcore_4_4_16,
   okio_1_17_4,
   perfmark_api_0_27_0,
+  perfmark_api_0_26_0,
+  stax_ex_1_8_1,
   reactive_streams_1_0_4,
   apache_21,
   apache_32,
@@ -17,6 +19,10 @@
   antlr_2_7_7,
   aopalliance_1_0,
   asm_9_9,
+  asm_9_9_1,
+  asm_tree_9_9_1,
+  asm_commons_9_9_1,
+  asm_analysis_9_9_1,
   asm_analysis_9_9,
   asm_util_9_9,
   asm_6_2,
@@ -30,10 +36,13 @@
   auto_value_annotations_1_6_3,
   bcprov_jdk18on_1_77,
   bcprov_jdk18on_1_79,
+  bcprov_jdk18on_1_80_2,
   bcutil_jdk18on_1_77,
   bcutil_jdk18on_1_79,
+  bcutil_jdk18on_1_80_2,
   bcpkix_jdk18on_1_77,
   bcpkix_jdk18on_1_79,
+  bcpkix_jdk18on_1_80_2,
   checker_qual_2_5_8,
   checker_qual_3_27_0,
   checker_qual_3_33_0,
@@ -106,6 +115,7 @@
   error_prone_annotations_2_30_0,
   failureaccess_1_0_1,
   failureaccess_1_0_2,
+  failureaccess_1_0_3,
   gson_2_9_0,
   gson_2_9_1,
   gson_2_10_1,
@@ -120,6 +130,7 @@
   guava_31_1_android,
   guava_33_3_1_jre,
   httpclient_4_5_14,
+  httpclient_4_5_6,
   httpcomponents_client_4_5_14,
   httpcomponents_core_4_4_16,
   istack_commons_runtime_3_0_8,
@@ -388,6 +399,12 @@ in
     "annotations-23.0.0.pom" = _: "${annotations_23_0_0}/annotations-23.0.0.pom";
   };
   "org.ow2.asm:asm:9.8" = mkMavenSourceJarOverride "asm" "9.8" asm_9_8;
+  "org.ow2.asm:asm:9.9.1" = mkMavenSourceJarOverride "asm" "9.9.1" asm_9_9_1;
+  "org.ow2.asm:asm-analysis:9.9.1" =
+    mkMavenSourceJarOverride "asm-analysis" "9.9.1"
+      asm_analysis_9_9_1;
+  "org.ow2.asm:asm-commons:9.9.1" = mkMavenSourceJarOverride "asm-commons" "9.9.1" asm_commons_9_9_1;
+  "org.ow2.asm:asm-tree:9.9.1" = mkMavenSourceJarOverride "asm-tree" "9.9.1" asm_tree_9_9_1;
   "org.ow2.asm:asm:9.9" = {
     "asm-9.9.jar" = _: "${asm_9_9}/asm-9.9.jar";
     "asm-9.9.pom" = _: "${asm_9_9}/asm-9.9.pom";
@@ -528,6 +545,10 @@ in
   "com.google.guava:failureaccess:1.0.2" = {
     "failureaccess-1.0.2.jar" = _: "${failureaccess_1_0_2}/failureaccess-1.0.2.jar";
     "failureaccess-1.0.2.pom" = _: "${failureaccess_1_0_2}/failureaccess-1.0.2.pom";
+  };
+  "com.google.guava:failureaccess:1.0.3" = {
+    "failureaccess-1.0.3.jar" = _: "${failureaccess_1_0_3}/failureaccess-1.0.3.jar";
+    "failureaccess-1.0.3.pom" = _: "${failureaccess_1_0_3}/failureaccess-1.0.3.pom";
   };
   "com.google.guava:listenablefuture:1.0" = {
     "listenablefuture-1.0.jar" = _: "${listenablefuture_1_0}/listenablefuture-1.0.jar";
@@ -966,6 +987,17 @@ in
     "httpcomponents-client-4.5.14.pom" =
       _: "${httpcomponents_client_4_5_14}/httpcomponents-client-4.5.14.pom";
   };
+  "org.apache.httpcomponents:httpcomponents-client:4.5.6" = {
+    "httpcomponents-client-4.5.6.pom" = _: "${httpclient_4_5_6}/httpcomponents-client-4.5.6.pom";
+  };
+  "org.apache.httpcomponents:httpclient:4.5.6" = {
+    "httpclient-4.5.6.jar" = _: "${httpclient_4_5_6}/httpclient-4.5.6.jar";
+    "httpclient-4.5.6.pom" = _: "${httpclient_4_5_6}/httpclient-4.5.6.pom";
+  };
+  "org.apache.httpcomponents:httpmime:4.5.6" = {
+    "httpmime-4.5.6.jar" = _: "${httpclient_4_5_6}/httpmime-4.5.6.jar";
+    "httpmime-4.5.6.pom" = _: "${httpclient_4_5_6}/httpmime-4.5.6.pom";
+  };
   "org.apache.httpcomponents:httpclient:4.5.14" = {
     "httpclient-4.5.14.jar" = _: "${httpclient_4_5_14}/httpclient-4.5.14.jar";
     "httpclient-4.5.14.pom" = _: "${httpclient_4_5_14}/httpclient-4.5.14.pom";
@@ -1010,6 +1042,10 @@ in
     "bcprov-jdk18on-1.79.jar" = _: "${bcprov_jdk18on_1_79}/bcprov-jdk18on-1.79.jar";
     "bcprov-jdk18on-1.79.pom" = _: "${bcprov_jdk18on_1_79}/bcprov-jdk18on-1.79.pom";
   };
+  "org.bouncycastle:bcprov-jdk18on:1.80.2" = {
+    "bcprov-jdk18on-1.80.2.jar" = _: "${bcprov_jdk18on_1_80_2}/bcprov-jdk18on-1.80.2.jar";
+    "bcprov-jdk18on-1.80.2.pom" = _: "${bcprov_jdk18on_1_80_2}/bcprov-jdk18on-1.80.2.pom";
+  };
   "org.bouncycastle:bcutil-jdk18on:1.77" = {
     "bcutil-jdk18on-1.77.jar" = _: "${bcutil_jdk18on_1_77}/bcutil-jdk18on-1.77.jar";
     "bcutil-jdk18on-1.77.pom" = _: "${bcutil_jdk18on_1_77}/bcutil-jdk18on-1.77.pom";
@@ -1018,6 +1054,10 @@ in
     "bcutil-jdk18on-1.79.jar" = _: "${bcutil_jdk18on_1_79}/bcutil-jdk18on-1.79.jar";
     "bcutil-jdk18on-1.79.pom" = _: "${bcutil_jdk18on_1_79}/bcutil-jdk18on-1.79.pom";
   };
+  "org.bouncycastle:bcutil-jdk18on:1.80.2" = {
+    "bcutil-jdk18on-1.80.2.jar" = _: "${bcutil_jdk18on_1_80_2}/bcutil-jdk18on-1.80.2.jar";
+    "bcutil-jdk18on-1.80.2.pom" = _: "${bcutil_jdk18on_1_80_2}/bcutil-jdk18on-1.80.2.pom";
+  };
   "org.bouncycastle:bcpkix-jdk18on:1.77" = {
     "bcpkix-jdk18on-1.77.jar" = _: "${bcpkix_jdk18on_1_77}/bcpkix-jdk18on-1.77.jar";
     "bcpkix-jdk18on-1.77.pom" = _: "${bcpkix_jdk18on_1_77}/bcpkix-jdk18on-1.77.pom";
@@ -1025,6 +1065,10 @@ in
   "org.bouncycastle:bcpkix-jdk18on:1.79" = {
     "bcpkix-jdk18on-1.79.jar" = _: "${bcpkix_jdk18on_1_79}/bcpkix-jdk18on-1.79.jar";
     "bcpkix-jdk18on-1.79.pom" = _: "${bcpkix_jdk18on_1_79}/bcpkix-jdk18on-1.79.pom";
+  };
+  "org.bouncycastle:bcpkix-jdk18on:1.80.2" = {
+    "bcpkix-jdk18on-1.80.2.jar" = _: "${bcpkix_jdk18on_1_80_2}/bcpkix-jdk18on-1.80.2.jar";
+    "bcpkix-jdk18on-1.80.2.pom" = _: "${bcpkix_jdk18on_1_80_2}/bcpkix-jdk18on-1.80.2.pom";
   };
   "org.apache.commons:commons-compress:1.14" =
     mkMavenSourceJarOverride "commons-compress" "1.14"
@@ -1151,6 +1195,10 @@ in
   "io.perfmark:perfmark-api:0.27.0" =
     mkMavenSourceJarOverride "perfmark-api" "0.27.0"
       perfmark_api_0_27_0;
+  "io.perfmark:perfmark-api:0.26.0" =
+    mkMavenSourceJarOverride "perfmark-api" "0.26.0"
+      perfmark_api_0_26_0;
+  "org.jvnet.staxex:stax-ex:1.8.1" = mkMavenSourceJarOverride "stax-ex" "1.8.1" stax_ex_1_8_1;
   "org.apache.httpcomponents:httpcore:4.4.16" =
     mkMavenSourceJarOverride "httpcore" "4.4.16"
       httpcore_4_4_16;
