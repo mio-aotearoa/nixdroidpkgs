@@ -1,6 +1,8 @@
 {
   fetchurl,
+  java-hamcrest,
   jdk25_headless,
+  junit_4,
   lib,
   stdenv,
 }:
@@ -29,15 +31,18 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   nativeBuildInputs = [ jdk25_headless ];
+  nativeCheckInputs = [
+    junit_4
+    java-hamcrest
+  ];
 
   dontConfigure = true;
   dontUnpack = true;
 
-  installPhase = ''
-    runHook preInstall
+  buildPhase = ''
+    runHook preBuild
 
     tmp="$(mktemp -d)"
-
     cd "$tmp"
     jar xf "$src"
 
@@ -57,6 +62,38 @@ stdenv.mkDerivation (finalAttrs: {
       cd classes
       jar cf "$tmp/bcutil-jdk18on-${finalAttrs.version}.jar" .
     )
+
+    runHook postBuild
+  '';
+
+  doCheck = true;
+  checkPhase = ''
+    runHook preCheck
+
+    mkdir -p test-classes
+    cat > BcUtilTest.java <<'EOF'
+    import org.junit.Test;
+    import static org.junit.Assert.*;
+    import org.bouncycastle.asn1.cmc.CMCFailInfo;
+
+    public class BcUtilTest {
+        @Test
+        public void testCmcFailInfo() throws Exception {
+            assertNotNull(CMCFailInfo.badMessageCheck);
+            assertTrue(CMCFailInfo.badMessageCheck.toASN1Primitive().getEncoded().length > 0);
+        }
+    }
+    EOF
+
+    testCp="$tmp/bcutil-jdk18on-${finalAttrs.version}.jar:${bcprov}/bcprov-jdk18on-${bcprov.version}.jar:${junit_4}/share/java/junit.jar:${java-hamcrest}/share/java/hamcrest-3.0.jar"
+    javac --release 8 -cp "$testCp" -d test-classes BcUtilTest.java
+    java -cp "test-classes:$testCp" org.junit.runner.JUnitCore BcUtilTest
+
+    runHook postCheck
+  '';
+
+  installPhase = ''
+    runHook preInstall
 
     mkdir -p "$out"
     install -Dm644 "$tmp/bcutil-jdk18on-${finalAttrs.version}.jar" "$out/bcutil-jdk18on-${finalAttrs.version}.jar"

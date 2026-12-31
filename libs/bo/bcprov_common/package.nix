@@ -1,6 +1,8 @@
 {
   fetchurl,
+  java-hamcrest,
   jdk25_headless,
+  junit_4,
   lib,
   stdenv,
 }:
@@ -30,15 +32,18 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   nativeBuildInputs = [ jdk25_headless ];
+  nativeCheckInputs = [
+    junit_4
+    java-hamcrest
+  ];
 
   dontConfigure = true;
   dontUnpack = true;
 
-  installPhase = ''
-    runHook preInstall
+  buildPhase = ''
+    runHook preBuild
 
     tmp="$(mktemp -d)"
-
     cd "$tmp"
     jar xf "$src"
 
@@ -57,6 +62,38 @@ stdenv.mkDerivation (finalAttrs: {
       cd classes
       jar cf "$tmp/bcprov-jdk18on-${finalAttrs.version}.jar" .
     )
+
+    runHook postBuild
+  '';
+
+  doCheck = true;
+  checkPhase = ''
+    runHook preCheck
+
+    mkdir -p test-classes
+    cat > BcProvTest.java <<'EOF'
+    import org.junit.Test;
+    import static org.junit.Assert.*;
+    import org.bouncycastle.jce.provider.BouncyCastleProvider;
+
+    public class BcProvTest {
+        @Test
+        public void testProviderName() {
+            BouncyCastleProvider provider = new BouncyCastleProvider();
+            assertEquals("BC", provider.getName());
+        }
+    }
+    EOF
+
+    testCp="$tmp/bcprov-jdk18on-${finalAttrs.version}.jar:${junit_4}/share/java/junit.jar:${java-hamcrest}/share/java/hamcrest-3.0.jar"
+    javac --release 8 -cp "$testCp" -d test-classes BcProvTest.java
+    java -cp "test-classes:$testCp" org.junit.runner.JUnitCore BcProvTest
+
+    runHook postCheck
+  '';
+
+  installPhase = ''
+    runHook preInstall
 
     mkdir -p "$out"
     install -Dm644 "$tmp/bcprov-jdk18on-${finalAttrs.version}.jar" "$out/bcprov-jdk18on-${finalAttrs.version}.jar"

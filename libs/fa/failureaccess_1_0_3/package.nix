@@ -1,6 +1,8 @@
 {
   fetchFromGitHub,
+  java-hamcrest,
   jdk25_headless,
+  junit_4,
   lib,
   stdenv,
 }:
@@ -24,15 +26,18 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   nativeBuildInputs = [ jdk25_headless ];
+  nativeCheckInputs = [
+    junit_4
+    java-hamcrest
+  ];
 
   dontConfigure = true;
   dontUnpack = true;
 
-  installPhase = ''
-    runHook preInstall
+  buildPhase = ''
+    runHook preBuild
 
     tmp="$(mktemp -d)"
-
     cd "$tmp"
     mkdir -p classes
     find "${finalAttrs.src}/futures/failureaccess/src" -name '*.java' ! -name 'module-info.java' > sources.txt
@@ -41,6 +46,45 @@ stdenv.mkDerivation (finalAttrs: {
       cd classes
       jar cf "$tmp/failureaccess-${finalAttrs.version}.jar" .
     )
+
+    runHook postBuild
+  '';
+
+  doCheck = true;
+  checkPhase = ''
+    runHook preCheck
+
+    mkdir -p test-classes
+    cat > FailureAccessTest.java <<'EOF'
+    import org.junit.Test;
+    import static org.junit.Assert.*;
+    import com.google.common.util.concurrent.internal.InternalFutureFailureAccess;
+    import com.google.common.util.concurrent.internal.InternalFutures;
+
+    public class FailureAccessTest {
+        @Test
+        public void testFastPathFailure() {
+            final Throwable failure = new RuntimeException("boom");
+            InternalFutureFailureAccess future = new InternalFutureFailureAccess() {
+                @Override
+                protected Throwable tryInternalFastPathGetFailure() {
+                    return failure;
+                }
+            };
+            assertSame(failure, InternalFutures.tryInternalFastPathGetFailure(future));
+        }
+    }
+    EOF
+
+    testCp="$tmp/failureaccess-${finalAttrs.version}.jar:${junit_4}/share/java/junit.jar:${java-hamcrest}/share/java/hamcrest-3.0.jar"
+    javac --release 8 -cp "$testCp" -d test-classes FailureAccessTest.java
+    java -cp "test-classes:$testCp" org.junit.runner.JUnitCore FailureAccessTest
+
+    runHook postCheck
+  '';
+
+  installPhase = ''
+    runHook preInstall
 
     mkdir -p "$out"
     install -Dm644 "$tmp/failureaccess-${finalAttrs.version}.jar" "$out/failureaccess-${finalAttrs.version}.jar"

@@ -1,6 +1,8 @@
 {
   fetchurl,
+  java-hamcrest,
   jdk25_headless,
+  junit_4,
   lib,
   stdenv,
 }:
@@ -30,15 +32,18 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   nativeBuildInputs = [ jdk25_headless ];
+  nativeCheckInputs = [
+    junit_4
+    java-hamcrest
+  ];
 
   dontConfigure = true;
   dontUnpack = true;
 
-  installPhase = ''
-    runHook preInstall
+  buildPhase = ''
+    runHook preBuild
 
     tmp="$(mktemp -d)"
-
     cd "$tmp"
     jar xf "$src"
 
@@ -58,6 +63,38 @@ stdenv.mkDerivation (finalAttrs: {
       cd classes
       jar cf "$tmp/bcpkix-jdk18on-${finalAttrs.version}.jar" .
     )
+
+    runHook postBuild
+  '';
+
+  doCheck = true;
+  checkPhase = ''
+    runHook preCheck
+
+    mkdir -p test-classes
+    cat > BcPkixTest.java <<'EOF'
+    import org.junit.Test;
+    import static org.junit.Assert.*;
+    import org.bouncycastle.operator.DefaultDigestAlgorithmIdentifierFinder;
+
+    public class BcPkixTest {
+        @Test
+        public void testDigestAlgorithmFinder() {
+            DefaultDigestAlgorithmIdentifierFinder finder = new DefaultDigestAlgorithmIdentifierFinder();
+            assertEquals("2.16.840.1.101.3.4.2.1", finder.find("SHA-256").getAlgorithm().getId());
+        }
+    }
+    EOF
+
+    testCp="$tmp/bcpkix-jdk18on-${finalAttrs.version}.jar:${bcprov}/bcprov-jdk18on-${bcprov.version}.jar:${bcutil}/bcutil-jdk18on-${bcutil.version}.jar:${junit_4}/share/java/junit.jar:${java-hamcrest}/share/java/hamcrest-3.0.jar"
+    javac --release 8 -cp "$testCp" -d test-classes BcPkixTest.java
+    java -cp "test-classes:$testCp" org.junit.runner.JUnitCore BcPkixTest
+
+    runHook postCheck
+  '';
+
+  installPhase = ''
+    runHook preInstall
 
     mkdir -p "$out"
     install -Dm644 "$tmp/bcpkix-jdk18on-${finalAttrs.version}.jar" "$out/bcpkix-jdk18on-${finalAttrs.version}.jar"
