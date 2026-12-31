@@ -402,6 +402,28 @@
   asm_commons_9_11_1,
   asm_analysis_9_7_1,
   asm_util_9_7_1,
+  junit_platform_commons_1_12_0,
+  junit_platform_commons_1_13_3,
+  junit_platform_commons_1_13_4,
+  junit_platform_engine_1_12_0,
+  junit_platform_launcher_1_12_0,
+  junit_platform_engine_1_13_3,
+  junit_platform_launcher_1_13_3,
+  junit_jupiter_api_5_13_4,
+  auto_common_0_11,
+  hamcrest_library_2_2,
+  ec4j_core_1_1_0,
+  jansi_2_4_2,
+  jacoco_ant_0_8_13,
+  jacoco_ant_0_8_14,
+  bcprov_jdk18on_1_80,
+  bcutil_jdk18on_1_80,
+  bcpkix_jdk18on_1_80,
+  bcpg_jdk18on_1_80,
+  guava_28_2_android,
+  guava_30_1_1_android,
+  guava_31_0_1_android,
+  guava_33_0_0_android,
 }:
 let
   mkGradleZip =
@@ -1907,4 +1929,64 @@ in
     mkMavenSourceJarOverride "asm-analysis" "9.7.1"
       asm_analysis_9_7_1;
   "org.ow2.asm:asm-util:9.7.1" = mkMavenSourceJarOverride "asm-util" "9.7.1" asm_util_9_7_1;
+  "org.junit.platform:junit-platform-commons:1.12.0" =
+    mkMavenSourceJarOverride "junit-platform-commons" "1.12.0"
+      junit_platform_commons_1_12_0;
+  "org.junit.platform:junit-platform-commons:1.13.3" =
+    mkMavenSourceJarOverride "junit-platform-commons" "1.13.3"
+      junit_platform_commons_1_13_3;
+  "org.junit.platform:junit-platform-commons:1.13.4" =
+    mkMavenSourceJarOverride "junit-platform-commons" "1.13.4"
+      junit_platform_commons_1_13_4;
+  "org.junit.platform:junit-platform-engine:1.12.0" =
+    mkMavenSourceJarOverride "junit-platform-engine" "1.12.0"
+      junit_platform_engine_1_12_0;
+  "org.junit.platform:junit-platform-launcher:1.12.0" =
+    mkMavenSourceJarOverride "junit-platform-launcher" "1.12.0"
+      junit_platform_launcher_1_12_0;
+  "org.junit.platform:junit-platform-engine:1.13.3" =
+    mkMavenSourceJarOverride "junit-platform-engine" "1.13.3"
+      junit_platform_engine_1_13_3;
+  "org.junit.platform:junit-platform-launcher:1.13.3" =
+    mkMavenSourceJarOverride "junit-platform-launcher" "1.13.3"
+      junit_platform_launcher_1_13_3;
+  "org.junit.jupiter:junit-jupiter-api:5.13.4" =
+    mkMavenSourceJarOverride "junit-jupiter-api" "5.13.4"
+      junit_jupiter_api_5_13_4;
+  "com.google.auto:auto-common:0.11" = mkMavenSourceJarOverride "auto-common" "0.11" auto_common_0_11;
+  "org.hamcrest:hamcrest-library:2.2" =
+    mkMavenSourceJarOverride "hamcrest-library" "2.2"
+      hamcrest_library_2_2;
+  "org.ec4j.core:ec4j-core:1.1.0" = mkMavenSourceJarOverride "ec4j-core" "1.1.0" ec4j_core_1_1_0;
+  "org.fusesource.jansi:jansi:2.4.2" = mkMavenSourceJarOverride "jansi" "2.4.2" jansi_2_4_2;
+  "org.jacoco:org.jacoco.ant:0.8.13" =
+    mkMavenSourceJarOverride "org.jacoco.ant" "0.8.13"
+      jacoco_ant_0_8_13;
+  "org.jacoco:org.jacoco.ant:0.8.14" =
+    mkMavenSourceJarOverride "org.jacoco.ant" "0.8.14"
+      jacoco_ant_0_8_14;
+  "org.bouncycastle:bcprov-jdk18on:1.80" =
+    mkMavenSourceJarOverride "bcprov-jdk18on" "1.80"
+      bcprov_jdk18on_1_80;
+  "org.bouncycastle:bcutil-jdk18on:1.80" =
+    mkMavenSourceJarOverride "bcutil-jdk18on" "1.80"
+      bcutil_jdk18on_1_80;
+  "org.bouncycastle:bcpkix-jdk18on:1.80" =
+    mkMavenSourceJarOverride "bcpkix-jdk18on" "1.80"
+      bcpkix_jdk18on_1_80;
+  "org.bouncycastle:bcpg-jdk18on:1.80" =
+    mkMavenSourceJarOverride "bcpg-jdk18on" "1.80"
+      bcpg_jdk18on_1_80;
+  "com.google.guava:guava:28.2-android" =
+    mkMavenSourceJarOverride "guava" "28.2-android"
+      guava_28_2_android;
+  "com.google.guava:guava:30.1.1-android" =
+    mkMavenSourceJarOverride "guava" "30.1.1-android"
+      guava_30_1_1_android;
+  "com.google.guava:guava:31.0.1-android" =
+    mkMavenSourceJarOverride "guava" "31.0.1-android"
+      guava_31_0_1_android;
+  "com.google.guava:guava:33.0.0-android" =
+    mkMavenSourceJarOverride "guava" "33.0.0-android"
+      guava_33_0_0_android;
 }
