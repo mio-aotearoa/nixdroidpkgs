@@ -221,6 +221,27 @@
   jsoup_1_22_2,
   jsoup_1_23_2,
   netty_4_1_110,
+  annotations_20_1_0,
+  annotations_26_1_0,
+  snakeyaml_2_0,
+  snakeyaml_2_3,
+  snakeyaml_2_4,
+  snakeyaml_2_6,
+  snakeyaml_2_7,
+  json_20240303,
+  json_20250517,
+  json_20251224,
+  json_20260522,
+  json_20260814,
+  hamcrest_2_2,
+  hamcrest_core_2_2,
+  stax2_api_4_2_1,
+  commons_lang3_3_20_0,
+  commons_lang3_3_21_0,
+  commons_lang3_3_22_0,
+  slf4j_api_2_0_16,
+  slf4j_api_2_0_18,
+  slf4j_api_2_0_20,
 }:
 let
   mkGradleZip =
@@ -1320,4 +1341,37 @@ in
     "netty-transport-native-unix-common-4.1.110.Final.pom" =
       _: "${netty_4_1_110}/netty-transport-native-unix-common-4.1.110.Final.pom";
   };
+  "org.jetbrains:annotations:20.1.0" =
+    mkMavenSourceJarOverride "annotations" "20.1.0"
+      annotations_20_1_0;
+  "org.jetbrains:annotations:26.1.0" =
+    mkMavenSourceJarOverride "annotations" "26.1.0"
+      annotations_26_1_0;
+  "org.yaml:snakeyaml:2.0" = mkMavenSourceJarOverride "snakeyaml" "2.0" snakeyaml_2_0;
+  "org.yaml:snakeyaml:2.3" = mkMavenSourceJarOverride "snakeyaml" "2.3" snakeyaml_2_3;
+  "org.yaml:snakeyaml:2.4" = mkMavenSourceJarOverride "snakeyaml" "2.4" snakeyaml_2_4;
+  "org.yaml:snakeyaml:2.6" = mkMavenSourceJarOverride "snakeyaml" "2.6" snakeyaml_2_6;
+  "org.yaml:snakeyaml:2.7" = mkMavenSourceJarOverride "snakeyaml" "2.7" snakeyaml_2_7;
+  "org.json:json:20240303" = mkMavenSourceJarOverride "json" "20240303" json_20240303;
+  "org.json:json:20250517" = mkMavenSourceJarOverride "json" "20250517" json_20250517;
+  "org.json:json:20251224" = mkMavenSourceJarOverride "json" "20251224" json_20251224;
+  "org.json:json:20260522" = mkMavenSourceJarOverride "json" "20260522" json_20260522;
+  "org.json:json:20260814" = mkMavenSourceJarOverride "json" "20260814" json_20260814;
+  "org.hamcrest:hamcrest:2.2" = mkMavenSourceJarOverride "hamcrest" "2.2" hamcrest_2_2;
+  "org.hamcrest:hamcrest-core:2.2" = mkMavenSourceJarOverride "hamcrest-core" "2.2" hamcrest_core_2_2;
+  "org.codehaus.woodstox:stax2-api:4.2.1" =
+    mkMavenSourceJarOverride "stax2-api" "4.2.1"
+      stax2_api_4_2_1;
+  "org.apache.commons:commons-lang3:3.20.0" =
+    mkMavenSourceJarOverride "commons-lang3" "3.20.0"
+      commons_lang3_3_20_0;
+  "org.apache.commons:commons-lang3:3.21.0" =
+    mkMavenSourceJarOverride "commons-lang3" "3.21.0"
+      commons_lang3_3_21_0;
+  "org.apache.commons:commons-lang3:3.22.0" =
+    mkMavenSourceJarOverride "commons-lang3" "3.22.0"
+      commons_lang3_3_22_0;
+  "org.slf4j:slf4j-api:2.0.16" = mkMavenSourceJarOverride "slf4j-api" "2.0.16" slf4j_api_2_0_16;
+  "org.slf4j:slf4j-api:2.0.18" = mkMavenSourceJarOverride "slf4j-api" "2.0.18" slf4j_api_2_0_18;
+  "org.slf4j:slf4j-api:2.0.20" = mkMavenSourceJarOverride "slf4j-api" "2.0.20" slf4j_api_2_0_20;
 }
