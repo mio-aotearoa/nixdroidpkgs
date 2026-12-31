@@ -1,8 +1,6 @@
-diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index e12009b..3b4018c 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -77,14 +77,11 @@ dependencies {
+@@ -83,14 +83,11 @@
      implementation 'com.stripe:stripe-android:2.0.2'
      implementation 'com.google.code.gson:gson:2.11.0'
      implementation 'com.google.guava:guava:31.1-android'
@@ -17,7 +15,7 @@ index e12009b..3b4018c 100644
  
      implementation "io.noties.markwon:core:4.6.2"
      implementation "io.noties.markwon:ext-strikethrough:4.6.2"
-@@ -145,8 +142,8 @@ android {
+@@ -153,8 +150,8 @@
      }
  
      compileOptions {
@@ -28,11 +26,9 @@ index e12009b..3b4018c 100644
  
          coreLibraryDesugaringEnabled true
      }
-diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index 6f5a64f..91a16af 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
-@@ -53,8 +53,8 @@ android {
+@@ -53,8 +53,8 @@
      }
  
      compileOptions {
@@ -43,45 +39,3 @@ index 6f5a64f..91a16af 100644
  
          coreLibraryDesugaringEnabled true
      }
-@@ -80,7 +80,21 @@ android {
- 
- 
-     signingConfigs {
--        if (!fdroid) {
-+        if (fdroid) {
-+            debug {
-+                storeFile file("../TMessagesProj/config/release.keystore")
-+                storePassword "android"
-+                keyAlias "androidkey"
-+                keyPassword "android"
-+            }
-+
-+            release {
-+                storeFile file("../TMessagesProj/config/release.keystore")
-+                storePassword "android"
-+                keyAlias "androidkey"
-+                keyPassword "android"
-+            }
-+        } else {
-             debug {
-                 storeFile file("../TMessagesProj/config/release.keystore")
-                 storePassword RELEASE_STORE_PASSWORD
-@@ -95,9 +109,6 @@ android {
-                 keyPassword RELEASE_KEY_PASSWORD
-             }
-         }
--        // When fdroid=true: no signingConfigs declared. AGP auto-signs debug
--        // variants with the local debug.keystore; release variants are left
--        // unsigned, which is what the F-Droid build server expects.
-     }
- 
- 
-@@ -126,7 +137,7 @@ android {
-         standalone {
-             debuggable false
-             jniDebuggable false
--            if (!fdroid) signingConfig signingConfigs.release
-+            signingConfig signingConfigs.release
-             applicationIdSuffix ".web"
-             minifyEnabled true
-             shrinkResources true

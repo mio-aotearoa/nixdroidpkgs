@@ -240,6 +240,12 @@ let
         export CARGO_ENCODED_RUSTFLAGS
         unset RUSTFLAGS
 
+        # Match build_rust_bundle.sh: the MTProto engine patch adds the
+        # preferred WebSocket relay routes API used by the C++ client.
+        chmod -R u+w "../mtproto-engine"
+        patch -p1 -d "../mtproto-engine" \
+          < "../prebuild/patches/mtproto-engine/0001-prefer-websocket-relay-routes.patch"
+
         cargo build --lib --locked --offline --profile release --target ${rustTarget}
 
         artifact="target/${rustTarget}/release/libtgrust.a"
@@ -254,6 +260,7 @@ let
           --keep-global-symbol='tinylid_*' \
           --keep-global-symbol='mt_*' \
           --keep-global-symbol='twc_*' \
+          --keep-global-symbol='prisma_*' \
           --keep-global-symbol='uniffi_*' \
           --keep-global-symbol='UNIFFI_*' \
           --keep-global-symbol='ffi_wallet_*' \

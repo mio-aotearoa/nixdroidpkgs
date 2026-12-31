@@ -33,14 +33,14 @@
 }:
 
 let
-  version = "13.4.7.0";
+  version = "13.5.0.0";
 
   src = fetchFromGitHub {
     owner = "forkgram";
     repo = "TelegramAndroid";
     name = "forkgram-${version}-source";
     tag = version;
-    hash = "sha256-giWRRUVv6tQdE6StY30tkQmeasSZWqHkaCL95oT3/Qk=";
+    hash = "sha256-0gU9r7/t2CzMJDELHhOQTIpaFn2+46sbdzM/UfucO4c=";
     fetchSubmodules = true;
   };
 
@@ -65,7 +65,7 @@ let
         inherit version src opusModelTarball;
         cargoHashes = {
           nova = "sha256-QnuoO5sI268BTvsJO6P/obzTuLRPEVzuf6sV/Io2uns=";
-          tgrust = "sha256-X/3/iYfsQniaoaVEATbwSXtbYXGX6nCLipD13cEHPYg=";
+          tgrust = "sha256-H3dhwNhq1/PdNRDtjoRYgHIPzDYDydjHpe50khzcCyg=";
         };
         withNdk28 = true;
         withTwidgetRust = true;

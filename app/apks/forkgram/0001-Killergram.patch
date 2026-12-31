@@ -1,17 +1,16 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 9ab8cd77..51e01489 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -6648,7 +6648,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4692,7 +4692,7 @@
      }
  
-     public boolean isChatNoForwards(TLRPC.Chat chat) {
+     public boolean isChatNoForwards(TLGen_Chat chat) {
 -        if (chat == null) {
 +        if (true) { // (chat == null) {
              return false;
          }
          if (chat.migrated_to != null) {
-@@ -6661,7 +6661,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4705,7 +4705,7 @@
      }
  
      public boolean isChatNoForwards(long chatId) {
@@ -20,7 +19,7 @@ index 9ab8cd77..51e01489 100644
      }
  
      public boolean isPeerNoForwards(long dialogId) {
-@@ -20690,7 +20690,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20104,7 +20104,7 @@
      }
  
      public SponsoredMessagesInfo getSponsoredMessages(long dialogId) {

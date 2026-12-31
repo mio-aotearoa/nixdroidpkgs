@@ -27,13 +27,13 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "microg-re";
-      version = "8.0.1";
+      version = "8.0.2";
 
       src = fetchFromGitHub {
         owner = "MorpheApp";
         repo = "MicroG-RE";
         tag = finalAttrs.version;
-        hash = "sha256-ZNZFoR6lcWTCpD+LjIxJAnBiiQPK3nS6JEF90xJm5DY=";
+        hash = "sha256-glf018V/PH2BBH3+yxY7NBhAFoT4dz0vqSU5i00cYvs=";
       };
 
       patches = [

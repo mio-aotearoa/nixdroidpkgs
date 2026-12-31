@@ -1,6 +1,6 @@
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -77,14 +77,11 @@
+@@ -83,14 +83,11 @@
      implementation 'com.stripe:stripe-android:2.0.2'
      implementation 'com.google.code.gson:gson:2.11.0'
      implementation 'com.google.guava:guava:31.1-android'
@@ -15,7 +15,7 @@
  
      implementation "io.noties.markwon:core:4.6.2"
      implementation "io.noties.markwon:ext-strikethrough:4.6.2"
-@@ -145,8 +142,8 @@
+@@ -153,8 +150,8 @@
      }
  
      compileOptions {
@@ -39,29 +39,3 @@
  
          coreLibraryDesugaringEnabled true
      }
-@@ -82,17 +82,17 @@
-     signingConfigs {
-         if (fdroid) {
-             debug {
--                storeFile file("")
--                storePassword ""
--                keyAlias ""
--                keyPassword ""
-+                storeFile file("../TMessagesProj/config/release.keystore")
-+                storePassword "android"
-+                keyAlias "androidkey"
-+                keyPassword "android"
-             }
- 
-             release {
--                storeFile file("")
--                storePassword ""
--                keyAlias ""
--                keyPassword ""
-+                storeFile file("../TMessagesProj/config/release.keystore")
-+                storePassword "android"
-+                keyAlias "androidkey"
-+                keyPassword "android"
-             }
-         } else {
-             def releaseKeystore = readBuildProp('RELEASE_KEYSTORE_FILE', null)

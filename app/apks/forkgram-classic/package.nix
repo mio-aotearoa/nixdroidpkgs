@@ -33,14 +33,14 @@
 }:
 
 let
-  version = "13.3.22.0";
+  version = "13.3.24.0";
 
   src = fetchFromGitHub {
     owner = "forkgram";
     repo = "forkgram-classic";
     name = "forkgram-classic-source";
     tag = version;
-    hash = "sha256-5cMa2hgEoIDLO41jlT2PMReby6XsODLFxbQKgRHpleI=";
+    hash = "sha256-xsFNfFpv5BeYwyfnGI41uyUn7lVWimCxZ4eNkJHJTXA=";
     fetchSubmodules = true;
   };
 
@@ -65,7 +65,7 @@ let
         inherit version src opusModelTarball;
         cargoHashes = {
           nova = "sha256-QnuoO5sI268BTvsJO6P/obzTuLRPEVzuf6sV/Io2uns=";
-          tgrust = "sha256-X/3/iYfsQniaoaVEATbwSXtbYXGX6nCLipD13cEHPYg=";
+          tgrust = "sha256-H3dhwNhq1/PdNRDtjoRYgHIPzDYDydjHpe50khzcCyg=";
         };
         withNdk28 = true;
         withTwidgetRust = true;

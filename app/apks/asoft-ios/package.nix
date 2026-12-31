@@ -18,7 +18,7 @@
   nix-update,
 }:
 let
-  version = "0.2.2";
+  version = "0.2.3";
 
   # Upstream ships prebuilt iOS engine/helper libraries and the rooted runtime
   # outside git. Reuse the matching release APK as a fixed-output source for
@@ -26,7 +26,7 @@ let
   # hash via passthru.updateDeps after nix-update.
   prebuiltsApk = fetchurl {
     url = "https://github.com/alpersamur3/asoft-ios-android/releases/download/v${version}/ASoftware-iOS-Android-${version}.apk";
-    hash = "sha256-0AR6N2vvgKOHVOBdHP3ryAZRdYNG2WFVeNVHXkHdMk4=";
+    hash = "sha256-kYb63Mob/bst+SLWSLj/zLyIx4ffAkm+iTmFxMZLynk=";
   };
 
   androidSdk = androidSdkBuilder (s: [
@@ -96,7 +96,7 @@ let
       owner = "alpersamur3";
       repo = "asoft-ios-android";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-Tg5vFb83ACfZFtoZZV2pYc7o78vIy39+xUQH3MirZrM=";
+      hash = "sha256-vPiMJJ6ab2SREHjP7h6OBpT4U+mWDH7ujhxcCrSuAMo=";
     };
 
     gradleBuildTask = ":app:assembleRelease";
