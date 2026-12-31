@@ -4,6 +4,16 @@
   annotations_23_0_0,
   apiguardian_api_1_1_2,
   asm_9_8,
+  asm_tree_9_8,
+  asm_commons_9_8,
+  asm_analysis_9_8,
+  asm_util_9_8,
+  checker_qual_3_13_0,
+  checker_compat_qual_2_5_0,
+  error_prone_annotations_2_24_1,
+  java_diff_utils_4_12,
+  javawriter_2_1_1,
+  nv_websocket_client_2_14,
   fastinfoset_1_2_16,
   gson_2_11_0,
   httpcore_4_4_16,
@@ -1524,4 +1534,42 @@ in
   "com.github.bumptech.glide:annotations:5.0.9" =
     mkMavenSourceJarOverride "annotations" "5.0.9"
       glide_annotations_5_0_9;
+  "org.ow2.asm:asm-tree:9.8" = mkMavenSourceJarOverride "asm-tree" "9.8" asm_tree_9_8;
+  "org.ow2.asm:asm-commons:9.8" = mkMavenSourceJarOverride "asm-commons" "9.8" asm_commons_9_8;
+  "org.ow2.asm:asm-analysis:9.8" = mkMavenSourceJarOverride "asm-analysis" "9.8" asm_analysis_9_8;
+  "org.ow2.asm:asm-util:9.8" = mkMavenSourceJarOverride "asm-util" "9.8" asm_util_9_8;
+  "org.checkerframework:checker-qual:3.13.0" =
+    mkMavenSourceJarOverride "checker-qual" "3.13.0"
+      checker_qual_3_13_0;
+  "org.checkerframework:checker-compat-qual:2.5.0" =
+    mkMavenSourceJarOverride "checker-compat-qual" "2.5.0"
+      checker_compat_qual_2_5_0;
+  "com.google.errorprone:error_prone_annotations:2.24.1" =
+    mkMavenSourceJarOverride "error_prone_annotations" "2.24.1"
+      error_prone_annotations_2_24_1;
+
+  "io.github.java-diff-utils:java-diff-utils:4.12" =
+    mkMavenSourceJarOverride "java-diff-utils" "4.12"
+      java_diff_utils_4_12;
+  "com.squareup:javawriter:2.1.1" = mkMavenSourceJarOverride "javawriter" "2.1.1" javawriter_2_1_1;
+  "com.neovisionaries:nv-websocket-client:2.14" =
+    mkMavenSourceJarOverride "nv-websocket-client" "2.14"
+      nv_websocket_client_2_14;
+
+  "com.atlassian.commonmark:commonmark:0.13.0" = {
+    "commonmark-0.13.0.jar" = _: "${commonmark_0_13_0}/commonmark-0.13.0.jar";
+    "commonmark-0.13.0.pom" = _: "${commonmark_0_13_0}/commonmark-0.13.0.pom";
+  };
+  "com.atlassian.commonmark:commonmark-ext-gfm-tables:0.13.0" = {
+    "commonmark-ext-gfm-tables-0.13.0.jar" =
+      _: "${commonmark_0_13_0}/commonmark-ext-gfm-tables-0.13.0.jar";
+    "commonmark-ext-gfm-tables-0.13.0.pom" =
+      _: "${commonmark_0_13_0}/commonmark-ext-gfm-tables-0.13.0.pom";
+  };
+  "com.atlassian.commonmark:commonmark-ext-gfm-strikethrough:0.13.0" = {
+    "commonmark-ext-gfm-strikethrough-0.13.0.jar" =
+      _: "${commonmark_0_13_0}/commonmark-ext-gfm-strikethrough-0.13.0.jar";
+    "commonmark-ext-gfm-strikethrough-0.13.0.pom" =
+      _: "${commonmark_0_13_0}/commonmark-ext-gfm-strikethrough-0.13.0.pom";
+  };
 }
