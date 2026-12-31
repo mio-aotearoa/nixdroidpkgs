@@ -177,6 +177,15 @@
   protobuf_java_3_24_4,
   protobuf_java_4_28_2,
   protobuf_java_4_28_3,
+  protobuf_java_util_3_25_5,
+  protobuf_java_util_3_22_3,
+  protobuf_java_util_4_28_3,
+  proto_google_common_protos_2_48_0,
+  proto_google_common_protos_2_17_0,
+  javax_annotation_api_1_3_2,
+  intellij_annotations_12_0,
+  commons_text_1_12_0,
+  commons_cli_1_9_0,
   hamcrest_core_1_3,
   hamcrest_library_1_3,
   opentest4j_1_3_0,
@@ -1374,4 +1383,29 @@ in
   "org.slf4j:slf4j-api:2.0.16" = mkMavenSourceJarOverride "slf4j-api" "2.0.16" slf4j_api_2_0_16;
   "org.slf4j:slf4j-api:2.0.18" = mkMavenSourceJarOverride "slf4j-api" "2.0.18" slf4j_api_2_0_18;
   "org.slf4j:slf4j-api:2.0.20" = mkMavenSourceJarOverride "slf4j-api" "2.0.20" slf4j_api_2_0_20;
+  "javax.annotation:javax.annotation-api:1.3.2" =
+    mkMavenSourceJarOverride "javax.annotation-api" "1.3.2"
+      javax_annotation_api_1_3_2;
+  "com.intellij:annotations:12.0" =
+    mkMavenSourceJarOverride "annotations" "12.0"
+      intellij_annotations_12_0;
+  "com.google.protobuf:protobuf-java-util:3.25.5" =
+    mkMavenSourceJarOverride "protobuf-java-util" "3.25.5"
+      protobuf_java_util_3_25_5;
+  "com.google.protobuf:protobuf-java-util:3.22.3" =
+    mkMavenSourceJarOverride "protobuf-java-util" "3.22.3"
+      protobuf_java_util_3_22_3;
+  "com.google.protobuf:protobuf-java-util:4.28.3" =
+    mkMavenSourceJarOverride "protobuf-java-util" "4.28.3"
+      protobuf_java_util_4_28_3;
+  "com.google.api.grpc:proto-google-common-protos:2.48.0" =
+    mkMavenSourceJarOverride "proto-google-common-protos" "2.48.0"
+      proto_google_common_protos_2_48_0;
+  "com.google.api.grpc:proto-google-common-protos:2.17.0" =
+    mkMavenSourceJarOverride "proto-google-common-protos" "2.17.0"
+      proto_google_common_protos_2_17_0;
+  "org.apache.commons:commons-text:1.12.0" =
+    mkMavenSourceJarOverride "commons-text" "1.12.0"
+      commons_text_1_12_0;
+  "commons-cli:commons-cli:1.9.0" = mkMavenSourceJarOverride "commons-cli" "1.9.0" commons_cli_1_9_0;
 }

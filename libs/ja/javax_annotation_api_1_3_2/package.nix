@@ -1,34 +1,27 @@
-{
-  lib,
-  fetchgit,
-  jdk11_headless,
-  maven_3_9_14,
-}:
-let
+{ maven_source_jar_common }:
+maven_source_jar_common {
+  groupId = "javax.annotation";
+  artifactId = "javax.annotation-api";
   version = "1.3.2";
-  src = fetchgit {
-    url = "https://github.com/javaee/javax.annotation.git";
-    rev = "1.3.2";
-    hash = "sha256-8V0aNgGAcMGKRPwL1cVGUM6RK/P+G1Gz5rTO50n1GKg=";
-  };
-in
-maven_3_9_14.buildMavenPackage {
-  pname = "javax-annotation-api";
-  inherit version src;
-  mvnJdk = jdk11_headless;
+  srcHash = "sha256-Eolx5S4NhKZuO24EnauK17LFi34a03+i3r09QMKUe5U=";
+  pomHash = "sha256-RqSiUcpAbnjkhT16K66DKChEpJkoUUOe6aHyNxbwa5c=";
+  testClass = "JavaxAnnotationApiTest";
+  testSource = ''
+    import org.junit.Test;
+    import static org.junit.Assert.*;
+    import javax.annotation.Resource;
 
-  mvnHash = "sha256-6kBwdctT8FaGD39rw29VCFMTAzTekte4C7MzyYYBliU=";
-  mvnParameters = "-Dmaven.javadoc.skip=true";
+    public class JavaxAnnotationApiTest {
+        @Resource(name = "dataSource")
+        static class Bean {
+        }
 
-  installPhase = ''
-    mkdir -p $out
-    mv target/javax.annotation-api-${version}.jar $out/javax.annotation-api-${version}.jar
-    mv pom.xml $out/javax.annotation-api-${version}.pom
+        @Test
+        public void testResourceAnnotation() {
+            Resource resource = Bean.class.getAnnotation(Resource.class);
+            assertNotNull(resource);
+            assertEquals("dataSource", resource.name());
+        }
+    }
   '';
-
-  meta = with lib; {
-    description = "javax_annotation_api_1_3_2 built from source";
-    license = licenses.mit;
-    sourceProvenance = with sourceTypes; [ fromSource ];
-  };
 }
