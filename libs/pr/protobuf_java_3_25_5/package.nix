@@ -1,34 +1,24 @@
-{
-  lib,
-  fetchgit,
-  maven_3_9_14,
-}:
-let
+{ maven_source_jar_common }:
+maven_source_jar_common {
+  groupId = "com.google.protobuf";
+  artifactId = "protobuf-java";
   version = "3.25.5";
-  src = fetchgit {
-    url = "https://github.com/protocolbuffers/protobuf.git";
-    rev = "v3.25.5";
-    hash = "sha256-DFLlk4T8ODo3lmvrANlkIsrmDXZHmqMPTYxDWaz56qA=";
-  };
-in
-maven_3_9_14.buildMavenPackage {
-  pname = "protobuf-java";
-  inherit version src;
+  srcHash = "sha256-1oboAjKeQpVOcumzsUi2futPbz7TJ6vEUIt5/aSTfDs=";
+  pomHash = "sha256-51IDIVeno5vpvjeGaEB1RSpGzVhrKGWr0z5wdWikyK8=";
+  useSourceTarget = true;
+  testClass = "ProtobufJavaTest";
+  testSource = ''
+    import org.junit.Test;
+    import static org.junit.Assert.*;
+    import com.google.protobuf.ByteString;
 
-  mvnHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
-
-  sourceRoot = "${src.name}/java";
-
-  installPhase = ''
-    mkdir -p $out
-    mv core/target/protobuf-java-${version}.jar $out/protobuf-java-${version}.jar
-    mv core/pom.xml $out/protobuf-java-${version}.pom
+    public class ProtobufJavaTest {
+        @Test
+        public void testByteStringRoundTrip() {
+            ByteString value = ByteString.copyFromUtf8("hello protobuf");
+            assertEquals("hello protobuf", value.toStringUtf8());
+            assertEquals(14, value.size());
+        }
+    }
   '';
-
-  meta = with lib; {
-    description = "protobuf_java_3_25_5 built from source";
-    license = licenses.mit;
-    sourceProvenance = with sourceTypes; [ fromSource ];
-  };
 }

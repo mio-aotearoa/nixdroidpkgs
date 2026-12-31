@@ -31,6 +31,9 @@
   asm_commons_9_9,
   asm_tree_9_9,
   auto_service_annotations_1_0_1,
+  auto_service_annotations_1_1_1,
+  auto_service_1_1_1,
+  auto_common_1_2_1,
   auto_parent_6,
   auto_value_annotations_1_6_2,
   auto_value_annotations_1_6_3,
@@ -129,6 +132,10 @@
   flatbuffers_java_1_12_0,
   guava_31_1_android,
   guava_33_3_1_jre,
+  guava_32_0_1_jre,
+  guava_33_4_0_jre,
+  guava_32_0_1_android,
+  guava_33_3_1_android,
   httpclient_4_5_14,
   httpclient_4_5_6,
   httpcomponents_client_4_5_14,
@@ -166,6 +173,13 @@
   oss_parent_7,
   protobuf_bom_3_25_5,
   protobuf_parent_3_25_5,
+  protobuf_java_3_25_5,
+  protobuf_java_3_24_4,
+  protobuf_java_4_28_2,
+  protobuf_java_4_28_3,
+  hamcrest_core_1_3,
+  hamcrest_library_1_3,
+  opentest4j_1_3_0,
   listenablefuture_1_0,
   listenablefuture_9999_0_empty_to_avoid_conflict_with_guava,
   slf4j_1_7_2,
@@ -306,6 +320,22 @@ in
   };
   "com.google.protobuf:protobuf-bom:3.25.5" = {
     "protobuf-bom-3.25.5.pom" = _: "${protobuf_bom_3_25_5}/protobuf-bom-3.25.5.pom";
+  };
+  "com.google.protobuf:protobuf-java:3.25.5" = {
+    "protobuf-java-3.25.5.jar" = _: "${protobuf_java_3_25_5}/protobuf-java-3.25.5.jar";
+    "protobuf-java-3.25.5.pom" = _: "${protobuf_java_3_25_5}/protobuf-java-3.25.5.pom";
+  };
+  "com.google.protobuf:protobuf-java:3.24.4" = {
+    "protobuf-java-3.24.4.jar" = _: "${protobuf_java_3_24_4}/protobuf-java-3.24.4.jar";
+    "protobuf-java-3.24.4.pom" = _: "${protobuf_java_3_24_4}/protobuf-java-3.24.4.pom";
+  };
+  "com.google.protobuf:protobuf-java:4.28.2" = {
+    "protobuf-java-4.28.2.jar" = _: "${protobuf_java_4_28_2}/protobuf-java-4.28.2.jar";
+    "protobuf-java-4.28.2.pom" = _: "${protobuf_java_4_28_2}/protobuf-java-4.28.2.pom";
+  };
+  "com.google.protobuf:protobuf-java:4.28.3" = {
+    "protobuf-java-4.28.3.jar" = _: "${protobuf_java_4_28_3}/protobuf-java-4.28.3.jar";
+    "protobuf-java-4.28.3.pom" = _: "${protobuf_java_4_28_3}/protobuf-java-4.28.3.pom";
   };
 
   "com.google.code.gson:gson:2.11.0" = {
@@ -537,6 +567,22 @@ in
   };
   "com.google.guava:guava-parent:33.3.1-jre" = {
     "guava-parent-33.3.1-jre.pom" = _: "${guava_33_3_1_jre}/guava-parent-33.3.1-jre.pom";
+  };
+  "com.google.guava:guava:32.0.1-jre" = {
+    "guava-32.0.1-jre.jar" = _: "${guava_32_0_1_jre}/guava-32.0.1-jre.jar";
+    "guava-32.0.1-jre.pom" = _: "${guava_32_0_1_jre}/guava-32.0.1-jre.pom";
+  };
+  "com.google.guava:guava:33.4.0-jre" = {
+    "guava-33.4.0-jre.jar" = _: "${guava_33_4_0_jre}/guava-33.4.0-jre.jar";
+    "guava-33.4.0-jre.pom" = _: "${guava_33_4_0_jre}/guava-33.4.0-jre.pom";
+  };
+  "com.google.guava:guava:32.0.1-android" = {
+    "guava-32.0.1-android.jar" = _: "${guava_32_0_1_android}/guava-32.0.1-android.jar";
+    "guava-32.0.1-android.pom" = _: "${guava_32_0_1_android}/guava-32.0.1-android.pom";
+  };
+  "com.google.guava:guava:33.3.1-android" = {
+    "guava-33.3.1-android.jar" = _: "${guava_33_3_1_android}/guava-33.3.1-android.jar";
+    "guava-33.3.1-android.pom" = _: "${guava_33_3_1_android}/guava-33.3.1-android.pom";
   };
   "com.google.guava:failureaccess:1.0.1" = {
     "failureaccess-1.0.1.jar" = _: "${failureaccess_1_0_1}/failureaccess-1.0.1.jar";
@@ -1185,6 +1231,20 @@ in
     "woodstox-core-6.5.1.pom" = _: "${woodstox_core_6_5_1}/woodstox-core-6.5.1.pom";
   };
 
+  "com.google.auto:auto-common:1.2.1" =
+    mkMavenSourceJarOverride "auto-common" "1.2.1"
+      auto_common_1_2_1;
+  "com.google.auto.service:auto-service:1.1.1" =
+    mkMavenSourceJarOverride "auto-service" "1.1.1"
+      auto_service_1_1_1;
+  "com.google.auto.service:auto-service-annotations:1.1.1" =
+    mkMavenSourceJarOverride "auto-service-annotations" "1.1.1"
+      auto_service_annotations_1_1_1;
+  "org.hamcrest:hamcrest-core:1.3" = mkMavenSourceJarOverride "hamcrest-core" "1.3" hamcrest_core_1_3;
+  "org.hamcrest:hamcrest-library:1.3" =
+    mkMavenSourceJarOverride "hamcrest-library" "1.3"
+      hamcrest_library_1_3;
+  "org.opentest4j:opentest4j:1.3.0" = mkMavenSourceJarOverride "opentest4j" "1.3.0" opentest4j_1_3_0;
   "com.google.android:annotations:4.1.1.4" =
     mkMavenSourceJarOverride "annotations" "4.1.1.4"
       android_annotations_4_1_1_4;

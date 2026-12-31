@@ -15,7 +15,10 @@
   release ? "8",
   encoding ? "UTF-8",
   sourceRoot ? ".",
+  classpath ? [ ],
   doCheck ? (testSource != null),
+  useSourceTarget ? false,
+  jdk ? jdk25_headless,
   testSource ? null,
   testClass ? null,
   testClasspath ? [ ],
@@ -40,7 +43,7 @@ stdenv.mkDerivation (finalAttrs: {
     hash = pomHash;
   };
 
-  nativeBuildInputs = [ jdk25_headless ];
+  nativeBuildInputs = [ jdk ];
   nativeCheckInputs = lib.optionals doCheck [
     junit_4
     java-hamcrest
@@ -61,7 +64,11 @@ stdenv.mkDerivation (finalAttrs: {
 
     source_dir="$tmp/src/${sourceRoot}"
     find "$source_dir" -name '*.java' ! -name 'module-info.java' | sort > "$tmp/sources.txt"
-    javac --release ${release} -encoding ${encoding} -d "$tmp/classes" @"$tmp/sources.txt"
+    javac ${
+      if useSourceTarget then "-source ${release} -target ${release}" else "--release ${release}"
+    } -encoding ${encoding} \
+      ${lib.optionalString (classpath != [ ]) "-cp \"${lib.concatStringsSep ":" classpath}\""} \
+      -d "$tmp/classes" @"$tmp/sources.txt"
 
     find "$source_dir" -type f ! -name '*.java' | sort | while IFS= read -r path; do
       rel_path="$(realpath --relative-to="$source_dir" "$path")"
@@ -90,7 +97,9 @@ stdenv.mkDerivation (finalAttrs: {
         --replace-fail 'public void ${testMethod}()' '@org.junit.Ignore public void ${testMethod}()'
     '') disabledTests}
 
-    javac --release ${release} -encoding ${encoding} \
+    javac ${
+      if useSourceTarget then "-source ${release} -target ${release}" else "--release ${release}"
+    } -encoding ${encoding} \
       -cp "$tmp/${artifactId}-${finalAttrs.version}.jar:${junit_4}/share/java/junit.jar:${java-hamcrest}/share/java/hamcrest-3.0.jar${
         lib.optionalString (testClasspath != [ ]) ":${lib.concatStringsSep ":" testClasspath}"
       }" \

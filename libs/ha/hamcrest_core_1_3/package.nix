@@ -1,34 +1,29 @@
 {
-  lib,
-  fetchgit,
-  jdk11_headless,
-  maven_3_9_14,
+  maven_source_jar_common,
+  jdk8_headless,
 }:
-let
+maven_source_jar_common {
+  groupId = "org.hamcrest";
+  artifactId = "hamcrest-core";
   version = "1.3";
-  src = fetchgit {
-    url = "https://github.com/hamcrest/JavaHamcrest.git";
-    rev = "hamcrest-java-1.3";
-    hash = "sha256-w7BlZH9KfPBfh0TUUGD/IIY/4JNg+KXYxlCF0fLs3Zk=";
-  };
-in
-maven_3_9_14.buildMavenPackage {
-  pname = "hamcrest-core";
-  inherit version src;
-  mvnJdk = jdk11_headless;
+  srcHash = "sha256-4iPS2Puv1mBXqISMyUIi1jw87dZSzEjt3Aq1w5wPhN8=";
+  pomHash = "sha256-/eOGp5BRc6GxA95quCBydYS1DQ4yKC4nl3h8IKZP+pM=";
+  # Hamcrest 1.3 uses generic inference that modern javac rejects.
+  jdk = jdk8_headless;
+  useSourceTarget = true;
+  testClass = "HamcrestCoreTest";
+  testSource = ''
+    import org.junit.Test;
+    import static org.junit.Assert.*;
+    import org.hamcrest.CoreMatchers;
+    import org.hamcrest.MatcherAssert;
 
-  mvnHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
-
-  installPhase = ''
-    mkdir -p $out
-    mv hamcrest-core/target/hamcrest-core-${version}.jar $out/hamcrest-core-${version}.jar || true
-    mv hamcrest-core/pom.xml $out/hamcrest-core-${version}.pom || true
+    public class HamcrestCoreTest {
+        @Test
+        public void testCoreMatcher() {
+            MatcherAssert.assertThat("hamcrest", CoreMatchers.is("hamcrest"));
+            MatcherAssert.assertThat("hamcrest", CoreMatchers.containsString("mcr"));
+        }
+    }
   '';
-
-  meta = with lib; {
-    description = "hamcrest_core_1_3 built from source";
-    license = licenses.mit;
-    sourceProvenance = with sourceTypes; [ fromSource ];
-  };
 }
