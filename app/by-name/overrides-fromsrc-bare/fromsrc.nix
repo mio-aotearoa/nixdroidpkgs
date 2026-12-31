@@ -14,6 +14,32 @@
   java_diff_utils_4_12,
   javawriter_2_1_1,
   nv_websocket_client_2_14,
+  slf4j_api_2_0_13,
+  animal_sniffer_annotations_1_17,
+  animal_sniffer_annotations_1_21,
+  checker_qual_2_5_2,
+  error_prone_annotations_2_2_0,
+  error_prone_annotations_2_50_0,
+  auto_service_annotations_1_0,
+  hamcrest_core_3_0,
+  hamcrest_library_3_0,
+  config_1_4_3,
+  ahocorasick_0_6_3,
+  java_websocket_1_6_0,
+  prettytime_5_0_9_final,
+  rxjava_3_1_12,
+  javapoet_0_12_0,
+  truth_1_4_0,
+  jacoco_core_0_8_14,
+  jacoco_report_0_8_14,
+  jacoco_agent_0_8_14,
+  guava_33_4_8_jre,
+  guava_33_5_0_jre,
+  commons_cli_1_2,
+  bcprov_jdk18on_1_81,
+  bcprov_jdk18on_1_85,
+  bcprov_jdk18on_1_86,
+  bcprov_jdk18on_1_87,
   fastinfoset_1_2_16,
   gson_2_11_0,
   httpcore_4_4_16,
@@ -1572,4 +1598,73 @@ in
     "commonmark-ext-gfm-strikethrough-0.13.0.pom" =
       _: "${commonmark_0_13_0}/commonmark-ext-gfm-strikethrough-0.13.0.pom";
   };
+  "org.slf4j:slf4j-api:2.0.13" = mkMavenSourceJarOverride "slf4j-api" "2.0.13" slf4j_api_2_0_13;
+  "org.codehaus.mojo:animal-sniffer-annotations:1.17" =
+    mkMavenSourceJarOverride "animal-sniffer-annotations" "1.17"
+      animal_sniffer_annotations_1_17;
+  "org.codehaus.mojo:animal-sniffer-annotations:1.21" =
+    mkMavenSourceJarOverride "animal-sniffer-annotations" "1.21"
+      animal_sniffer_annotations_1_21;
+  "org.checkerframework:checker-qual:2.5.2" =
+    mkMavenSourceJarOverride "checker-qual" "2.5.2"
+      checker_qual_2_5_2;
+  "com.google.errorprone:error_prone_annotations:2.2.0" =
+    mkMavenSourceJarOverride "error_prone_annotations" "2.2.0"
+      error_prone_annotations_2_2_0;
+  "com.google.errorprone:error_prone_annotations:2.50.0" =
+    mkMavenSourceJarOverride "error_prone_annotations" "2.50.0"
+      error_prone_annotations_2_50_0;
+  "com.google.auto.service:auto-service-annotations:1.0" =
+    mkMavenSourceJarOverride "auto-service-annotations" "1.0"
+      auto_service_annotations_1_0;
+  "org.hamcrest:hamcrest-core:3.0" = mkMavenSourceJarOverride "hamcrest-core" "3.0" hamcrest_core_3_0;
+  "org.hamcrest:hamcrest-library:3.0" =
+    mkMavenSourceJarOverride "hamcrest-library" "3.0"
+      hamcrest_library_3_0;
+  "com.typesafe:config:1.4.3" = mkMavenSourceJarOverride "config" "1.4.3" config_1_4_3;
+  "org.ahocorasick:ahocorasick:0.6.3" =
+    mkMavenSourceJarOverride "ahocorasick" "0.6.3"
+      ahocorasick_0_6_3;
+  "org.java-websocket:Java-WebSocket:1.6.0" =
+    mkMavenSourceJarOverride "Java-WebSocket" "1.6.0"
+      java_websocket_1_6_0;
+  "org.ocpsoft.prettytime:prettytime:5.0.9.Final" =
+    mkMavenSourceJarOverride "prettytime" "5.0.9.Final"
+      prettytime_5_0_9_final;
+  "io.reactivex.rxjava3:rxjava:3.1.12" = mkMavenSourceJarOverride "rxjava" "3.1.12" rxjava_3_1_12;
+  "com.palantir.javapoet:javapoet:0.12.0" =
+    mkMavenSourceJarOverride "javapoet" "0.12.0"
+      javapoet_0_12_0;
+  "com.google.truth:truth:1.4.0" = mkMavenSourceJarOverride "truth" "1.4.0" truth_1_4_0;
+  "org.jacoco:org.jacoco.core:0.8.14" =
+    mkMavenSourceJarOverride "org.jacoco.core" "0.8.14"
+      jacoco_core_0_8_14;
+  "org.jacoco:org.jacoco.report:0.8.14" =
+    mkMavenSourceJarOverride "org.jacoco.report" "0.8.14"
+      jacoco_report_0_8_14;
+  "org.jacoco:org.jacoco.agent:0.8.14" =
+    mkMavenSourceJarOverride "org.jacoco.agent" "0.8.14"
+      jacoco_agent_0_8_14;
+  "com.google.guava:guava:33.4.8-jre" =
+    mkMavenSourceJarOverride "guava" "33.4.8-jre"
+      guava_33_4_8_jre;
+  "com.google.guava:guava:33.5.0-jre" =
+    mkMavenSourceJarOverride "guava" "33.5.0-jre"
+      guava_33_5_0_jre;
+  "commons-cli:commons-cli:1.2" = {
+    "commons-cli-1.2.jar" = _: "${commons_cli_1_2}/commons-cli-1.2.jar";
+    "commons-cli-1.2.pom" = _: "${commons_cli_1_2}/commons-cli-1.2.pom";
+  };
+  "org.bouncycastle:bcprov-jdk18on:1.81" =
+    mkMavenSourceJarOverride "bcprov-jdk18on" "1.81"
+      bcprov_jdk18on_1_81;
+  "org.bouncycastle:bcprov-jdk18on:1.85" =
+    mkMavenSourceJarOverride "bcprov-jdk18on" "1.85"
+      bcprov_jdk18on_1_85;
+  "org.bouncycastle:bcprov-jdk18on:1.86" =
+    mkMavenSourceJarOverride "bcprov-jdk18on" "1.86"
+      bcprov_jdk18on_1_86;
+  "org.bouncycastle:bcprov-jdk18on:1.87" =
+    mkMavenSourceJarOverride "bcprov-jdk18on" "1.87"
+      bcprov_jdk18on_1_87;
 }
