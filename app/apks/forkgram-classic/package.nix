@@ -33,14 +33,14 @@
 }:
 
 let
-  version = "13.3.24.0";
+  version = "13.5.2.0";
 
   src = fetchFromGitHub {
     owner = "forkgram";
     repo = "forkgram-classic";
     name = "forkgram-classic-source";
     tag = version;
-    hash = "sha256-xsFNfFpv5BeYwyfnGI41uyUn7lVWimCxZ4eNkJHJTXA=";
+    hash = "sha256-1XHOByHlB6SO7MEM+f4j54UlBtcaYQI59UsawKP2iNw=";
     fetchSubmodules = true;
   };
 
