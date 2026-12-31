@@ -351,6 +351,57 @@
   slf4j_api_2_0_16,
   slf4j_api_2_0_18,
   slf4j_api_2_0_20,
+  checker_qual_2_5_5,
+  checker_compat_qual_2_5_5,
+  jspecify_1_0_1,
+  auto_service_annotations_1_0_rc6,
+  incap_0_2,
+  plexus_utils_3_6_1,
+  plexus_interpolation_1_29,
+  ec4j_core_1_2_0,
+  solarpositioning_3_0_1,
+  aspectjrt_1_8_2,
+  qrcodegen_1_8_0,
+  reactive_streams_1_0_3,
+  slf4j_api_2_0_7,
+  error_prone_annotation_2_34_0,
+  error_prone_annotation_2_41_0,
+  slf4j_simple_2_0_18,
+  commons_text_1_3,
+  commons_net_3_13_0,
+  zxing_core_3_6_0,
+  jmdns_3_5_5,
+  jsoup_1_12_2,
+  guava_33_0_0_jre,
+  guava_33_5_0_android,
+  guava_33_7_2_jre,
+  protobuf_java_4_34_0,
+  protobuf_java_4_35_1,
+  jacoco_core_0_8_13,
+  jacoco_report_0_8_13,
+  jacoco_agent_0_8_13,
+  bcprov_jdk18on_1_78_1,
+  bcprov_jdk18on_1_84,
+  bcutil_jdk18on_1_84,
+  bcpkix_jdk18on_1_84,
+  bcpg_jdk18on_1_84,
+  dagger_2_59_2,
+  dagger_2_60_1,
+  hilt_core_2_59_2,
+  hilt_core_2_60_1,
+  asm_9_3,
+  asm_9_6,
+  asm_9_7_1,
+  asm_9_10_1,
+  asm_9_11_1,
+  asm_tree_9_7_1,
+  asm_tree_9_10_1,
+  asm_tree_9_11_1,
+  asm_commons_9_7_1,
+  asm_commons_9_10_1,
+  asm_commons_9_11_1,
+  asm_analysis_9_7_1,
+  asm_util_9_7_1,
 }:
 let
   mkGradleZip =
@@ -1745,4 +1796,115 @@ in
   "org.tukaani:xz:1.13" = mkMavenSourceJarOverride "xz" "1.13" tukaani_xz_1_13;
   "org.jsoup:jsoup:1.13.1" = mkMavenSourceJarOverride "jsoup" "1.13.1" jsoup_1_13_1;
   "org.jsoup:jsoup:1.14.3" = mkMavenSourceJarOverride "jsoup" "1.14.3" jsoup_1_14_3;
+  "org.checkerframework:checker-qual:2.5.5" =
+    mkMavenSourceJarOverride "checker-qual" "2.5.5"
+      checker_qual_2_5_5;
+  "org.checkerframework:checker-compat-qual:2.5.5" =
+    mkMavenSourceJarOverride "checker-compat-qual" "2.5.5"
+      checker_compat_qual_2_5_5;
+  "org.jspecify:jspecify:1.0.1" = mkMavenSourceJarOverride "jspecify" "1.0.1" jspecify_1_0_1;
+  "com.google.auto.service:auto-service-annotations:1.0-rc6" =
+    mkMavenSourceJarOverride "auto-service-annotations" "1.0-rc6"
+      auto_service_annotations_1_0_rc6;
+  "net.ltgt.gradle.incap:incap:0.2" = mkMavenSourceJarOverride "incap" "0.2" incap_0_2;
+  "org.codehaus.plexus:plexus-utils:3.6.1" =
+    mkMavenSourceJarOverride "plexus-utils" "3.6.1"
+      plexus_utils_3_6_1;
+  "org.codehaus.plexus:plexus-interpolation:1.29" =
+    mkMavenSourceJarOverride "plexus-interpolation" "1.29"
+      plexus_interpolation_1_29;
+  "org.ec4j.core:ec4j-core:1.2.0" = mkMavenSourceJarOverride "ec4j-core" "1.2.0" ec4j_core_1_2_0;
+  "net.e175.klaus:solarpositioning:3.0.1" =
+    mkMavenSourceJarOverride "solarpositioning" "3.0.1"
+      solarpositioning_3_0_1;
+  "org.aspectj:aspectjrt:1.8.2" = mkMavenSourceJarOverride "aspectjrt" "1.8.2" aspectjrt_1_8_2;
+  "io.nayuki:qrcodegen:1.8.0" = mkMavenSourceJarOverride "qrcodegen" "1.8.0" qrcodegen_1_8_0;
+  "org.reactivestreams:reactive-streams:1.0.3" =
+    mkMavenSourceJarOverride "reactive-streams" "1.0.3"
+      reactive_streams_1_0_3;
+  "org.slf4j:slf4j-api:2.0.7" = mkMavenSourceJarOverride "slf4j-api" "2.0.7" slf4j_api_2_0_7;
+  "com.google.errorprone:error_prone_annotation:2.34.0" =
+    mkMavenSourceJarOverride "error_prone_annotation" "2.34.0"
+      error_prone_annotation_2_34_0;
+  "com.google.errorprone:error_prone_annotation:2.41.0" =
+    mkMavenSourceJarOverride "error_prone_annotation" "2.41.0"
+      error_prone_annotation_2_41_0;
+  "org.slf4j:slf4j-simple:2.0.18" =
+    mkMavenSourceJarOverride "slf4j-simple" "2.0.18"
+      slf4j_simple_2_0_18;
+  "org.apache.commons:commons-text:1.3" =
+    mkMavenSourceJarOverride "commons-text" "1.3"
+      commons_text_1_3;
+  "commons-net:commons-net:3.13.0" =
+    mkMavenSourceJarOverride "commons-net" "3.13.0"
+      commons_net_3_13_0;
+  "com.google.zxing:core:3.6.0" = mkMavenSourceJarOverride "core" "3.6.0" zxing_core_3_6_0;
+  "org.jmdns:jmdns:3.5.5" = mkMavenSourceJarOverride "jmdns" "3.5.5" jmdns_3_5_5;
+  "org.jsoup:jsoup:1.12.2" = mkMavenSourceJarOverride "jsoup" "1.12.2" jsoup_1_12_2;
+  "com.google.guava:guava:33.0.0-jre" =
+    mkMavenSourceJarOverride "guava" "33.0.0-jre"
+      guava_33_0_0_jre;
+  "com.google.guava:guava:33.5.0-android" =
+    mkMavenSourceJarOverride "guava" "33.5.0-android"
+      guava_33_5_0_android;
+  "com.google.guava:guava:33.7.2-jre" =
+    mkMavenSourceJarOverride "guava" "33.7.2-jre"
+      guava_33_7_2_jre;
+  "com.google.protobuf:protobuf-java:4.34.0" =
+    mkMavenSourceJarOverride "protobuf-java" "4.34.0"
+      protobuf_java_4_34_0;
+  "com.google.protobuf:protobuf-java:4.35.1" =
+    mkMavenSourceJarOverride "protobuf-java" "4.35.1"
+      protobuf_java_4_35_1;
+  "org.jacoco:org.jacoco.core:0.8.13" =
+    mkMavenSourceJarOverride "org.jacoco.core" "0.8.13"
+      jacoco_core_0_8_13;
+  "org.jacoco:org.jacoco.report:0.8.13" =
+    mkMavenSourceJarOverride "org.jacoco.report" "0.8.13"
+      jacoco_report_0_8_13;
+  "org.jacoco:org.jacoco.agent:0.8.13" =
+    mkMavenSourceJarOverride "org.jacoco.agent" "0.8.13"
+      jacoco_agent_0_8_13;
+  "org.bouncycastle:bcprov-jdk18on:1.78.1" =
+    mkMavenSourceJarOverride "bcprov-jdk18on" "1.78.1"
+      bcprov_jdk18on_1_78_1;
+  "org.bouncycastle:bcprov-jdk18on:1.84" =
+    mkMavenSourceJarOverride "bcprov-jdk18on" "1.84"
+      bcprov_jdk18on_1_84;
+  "org.bouncycastle:bcutil-jdk18on:1.84" =
+    mkMavenSourceJarOverride "bcutil-jdk18on" "1.84"
+      bcutil_jdk18on_1_84;
+  "org.bouncycastle:bcpkix-jdk18on:1.84" =
+    mkMavenSourceJarOverride "bcpkix-jdk18on" "1.84"
+      bcpkix_jdk18on_1_84;
+  "org.bouncycastle:bcpg-jdk18on:1.84" =
+    mkMavenSourceJarOverride "bcpg-jdk18on" "1.84"
+      bcpg_jdk18on_1_84;
+  "com.google.dagger:dagger:2.59.2" = mkMavenSourceJarOverride "dagger" "2.59.2" dagger_2_59_2;
+  "com.google.dagger:dagger:2.60.1" = mkMavenSourceJarOverride "dagger" "2.60.1" dagger_2_60_1;
+  "com.google.dagger:hilt-core:2.59.2" =
+    mkMavenSourceJarOverride "hilt-core" "2.59.2"
+      hilt_core_2_59_2;
+  "com.google.dagger:hilt-core:2.60.1" =
+    mkMavenSourceJarOverride "hilt-core" "2.60.1"
+      hilt_core_2_60_1;
+  "org.ow2.asm:asm:9.3" = mkMavenSourceJarOverride "asm" "9.3" asm_9_3;
+  "org.ow2.asm:asm:9.6" = mkMavenSourceJarOverride "asm" "9.6" asm_9_6;
+  "org.ow2.asm:asm:9.7.1" = mkMavenSourceJarOverride "asm" "9.7.1" asm_9_7_1;
+  "org.ow2.asm:asm:9.10.1" = mkMavenSourceJarOverride "asm" "9.10.1" asm_9_10_1;
+  "org.ow2.asm:asm:9.11.1" = mkMavenSourceJarOverride "asm" "9.11.1" asm_9_11_1;
+  "org.ow2.asm:asm-tree:9.7.1" = mkMavenSourceJarOverride "asm-tree" "9.7.1" asm_tree_9_7_1;
+  "org.ow2.asm:asm-tree:9.10.1" = mkMavenSourceJarOverride "asm-tree" "9.10.1" asm_tree_9_10_1;
+  "org.ow2.asm:asm-tree:9.11.1" = mkMavenSourceJarOverride "asm-tree" "9.11.1" asm_tree_9_11_1;
+  "org.ow2.asm:asm-commons:9.7.1" = mkMavenSourceJarOverride "asm-commons" "9.7.1" asm_commons_9_7_1;
+  "org.ow2.asm:asm-commons:9.10.1" =
+    mkMavenSourceJarOverride "asm-commons" "9.10.1"
+      asm_commons_9_10_1;
+  "org.ow2.asm:asm-commons:9.11.1" =
+    mkMavenSourceJarOverride "asm-commons" "9.11.1"
+      asm_commons_9_11_1;
+  "org.ow2.asm:asm-analysis:9.7.1" =
+    mkMavenSourceJarOverride "asm-analysis" "9.7.1"
+      asm_analysis_9_7_1;
+  "org.ow2.asm:asm-util:9.7.1" = mkMavenSourceJarOverride "asm-util" "9.7.1" asm_util_9_7_1;
 }
