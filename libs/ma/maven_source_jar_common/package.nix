@@ -16,6 +16,7 @@
   encoding ? "UTF-8",
   sourceRoot ? ".",
   sourceExcludes ? [ ],
+  jarExcludes ? [ ],
   extraSourceFiles ? { },
   classpath ? [ ],
   doCheck ? (testSource != null),
@@ -83,6 +84,8 @@ stdenv.mkDerivation (finalAttrs: {
       rel_path="$(realpath --relative-to="$source_dir" "$path")"
       install -Dm644 "$path" "$tmp/classes/$rel_path"
     done
+
+    ${lib.concatMapStringsSep "\n" (path: ''rm -rf "$tmp/classes/${path}"'') jarExcludes}
 
     (
       cd "$tmp/classes"

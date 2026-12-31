@@ -40,6 +40,35 @@
   bcprov_jdk18on_1_85,
   bcprov_jdk18on_1_86,
   bcprov_jdk18on_1_87,
+  commons_codec_1_18_0,
+  commons_codec_1_22_0,
+  commons_codec_1_22_1,
+  commons_codec_1_3,
+  commons_codec_1_9,
+  commons_io_2_19_0,
+  commons_io_2_4,
+  commons_io_2_5,
+  commons_logging_1_1_1,
+  commons_logging_1_3_0,
+  commons_lang3_3_14_0,
+  commons_lang3_3_17_0,
+  commons_lang3_3_7,
+  slf4j_api_2_0_19,
+  slf4j_api_2_0_3,
+  slf4j_api_1_7_25,
+  snakeyaml_1_30,
+  snakeyaml_1_33,
+  jcommander_1_48,
+  jcommander_1_64,
+  xml_apis_1_4_01,
+  xerces_impl_2_12_0,
+  stax_1_2_0,
+  jutf7_1_0_0,
+  annimon_stream_1_2_1,
+  tukaani_xz_1_8,
+  tukaani_xz_1_13,
+  jsoup_1_13_1,
+  jsoup_1_14_3,
   fastinfoset_1_2_16,
   gson_2_11_0,
   httpcore_4_4_16,
@@ -1667,4 +1696,53 @@ in
   "org.bouncycastle:bcprov-jdk18on:1.87" =
     mkMavenSourceJarOverride "bcprov-jdk18on" "1.87"
       bcprov_jdk18on_1_87;
+  "commons-codec:commons-codec:1.18.0" =
+    mkMavenSourceJarOverride "commons-codec" "1.18.0"
+      commons_codec_1_18_0;
+  "commons-codec:commons-codec:1.22.0" =
+    mkMavenSourceJarOverride "commons-codec" "1.22.0"
+      commons_codec_1_22_0;
+  "commons-codec:commons-codec:1.22.1" =
+    mkMavenSourceJarOverride "commons-codec" "1.22.1"
+      commons_codec_1_22_1;
+  "commons-codec:commons-codec:1.3" =
+    mkMavenSourceJarOverride "commons-codec" "1.3"
+      commons_codec_1_3;
+  "commons-codec:commons-codec:1.9" =
+    mkMavenSourceJarOverride "commons-codec" "1.9"
+      commons_codec_1_9;
+  "commons-io:commons-io:2.19.0" = mkMavenSourceJarOverride "commons-io" "2.19.0" commons_io_2_19_0;
+  "commons-io:commons-io:2.4" = mkMavenSourceJarOverride "commons-io" "2.4" commons_io_2_4;
+  "commons-io:commons-io:2.5" = mkMavenSourceJarOverride "commons-io" "2.5" commons_io_2_5;
+  "commons-logging:commons-logging:1.1.1" =
+    mkMavenSourceJarOverride "commons-logging" "1.1.1"
+      commons_logging_1_1_1;
+  "commons-logging:commons-logging:1.3.0" =
+    mkMavenSourceJarOverride "commons-logging" "1.3.0"
+      commons_logging_1_3_0;
+  "org.apache.commons:commons-lang3:3.14.0" =
+    mkMavenSourceJarOverride "commons-lang3" "3.14.0"
+      commons_lang3_3_14_0;
+  "org.apache.commons:commons-lang3:3.17.0" =
+    mkMavenSourceJarOverride "commons-lang3" "3.17.0"
+      commons_lang3_3_17_0;
+  "org.apache.commons:commons-lang3:3.7" =
+    mkMavenSourceJarOverride "commons-lang3" "3.7"
+      commons_lang3_3_7;
+  "org.slf4j:slf4j-api:2.0.19" = mkMavenSourceJarOverride "slf4j-api" "2.0.19" slf4j_api_2_0_19;
+  "org.slf4j:slf4j-api:2.0.3" = mkMavenSourceJarOverride "slf4j-api" "2.0.3" slf4j_api_2_0_3;
+  "org.slf4j:slf4j-api:1.7.25" = mkMavenSourceJarOverride "slf4j-api" "1.7.25" slf4j_api_1_7_25;
+  "org.yaml:snakeyaml:1.30" = mkMavenSourceJarOverride "snakeyaml" "1.30" snakeyaml_1_30;
+  "org.yaml:snakeyaml:1.33" = mkMavenSourceJarOverride "snakeyaml" "1.33" snakeyaml_1_33;
+  "com.beust:jcommander:1.48" = mkMavenSourceJarOverride "jcommander" "1.48" jcommander_1_48;
+  "com.beust:jcommander:1.64" = mkMavenSourceJarOverride "jcommander" "1.64" jcommander_1_64;
+  "xml-apis:xml-apis:1.4.01" = mkMavenSourceJarOverride "xml-apis" "1.4.01" xml_apis_1_4_01;
+  "xerces:xercesImpl:2.12.0" = mkMavenSourceJarOverride "xercesImpl" "2.12.0" xerces_impl_2_12_0;
+  "stax:stax:1.2.0" = mkMavenSourceJarOverride "stax" "1.2.0" stax_1_2_0;
+  "com.beetstra.jutf7:jutf7:1.0.0" = mkMavenSourceJarOverride "jutf7" "1.0.0" jutf7_1_0_0;
+  "com.annimon:stream:1.2.1" = mkMavenSourceJarOverride "stream" "1.2.1" annimon_stream_1_2_1;
+  "org.tukaani:xz:1.8" = mkMavenSourceJarOverride "xz" "1.8" tukaani_xz_1_8;
+  "org.tukaani:xz:1.13" = mkMavenSourceJarOverride "xz" "1.13" tukaani_xz_1_13;
+  "org.jsoup:jsoup:1.13.1" = mkMavenSourceJarOverride "jsoup" "1.13.1" jsoup_1_13_1;
+  "org.jsoup:jsoup:1.14.3" = mkMavenSourceJarOverride "jsoup" "1.14.3" jsoup_1_14_3;
 }
