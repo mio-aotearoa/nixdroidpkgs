@@ -1,32 +1,35 @@
 {
-  lib,
-  fetchgit,
-  maven_3_9_14,
+  xpp3_1_1_4c,
+  maven_source_jar_common,
 }:
 let
-  version = "2.3.0";
-  src = fetchgit {
-    url = "https://github.com/stefanhaustein/kxml2.git";
-    rev = "v2.3.0";
-    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-  };
+  classpath = [ "${xpp3_1_1_4c}/xpp3-1.1.4c.jar" ];
 in
-maven_3_9_14.buildMavenPackage {
-  pname = "kxml2";
-  inherit version src;
+maven_source_jar_common {
+  groupId = "net.sf.kxml";
+  artifactId = "kxml2";
+  version = "2.3.0";
+  srcHash = "sha256-hUlTZmZhWLWJYeiRHO0PbzvJLx6+6GVRi0k/25B2AlA=";
+  pomHash = "sha256-Mc5gb06VGJNimbsNJ8l4+mHhhf0d58mHT+lZpT40poU=";
+  inherit classpath;
+  testClasspath = classpath;
+  testClass = "Kxml2Test";
+  testSource = ''
+    import org.junit.Test;
+    import static org.junit.Assert.*;
+    import org.kxml2.io.KXmlParser;
+    import org.xmlpull.v1.XmlPullParser;
 
-  mvnHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-  mvnParameters = "-DskipTests -Dmaven.javadoc.skip=true";
-
-  installPhase = ''
-    mkdir -p $out
-    mv target/kxml2-${version}.jar $out/kxml2-${version}.jar
-    mv pom.xml $out/kxml2-${version}.pom
+    public class Kxml2Test {
+        @Test
+        public void testParseXml() throws Exception {
+            KXmlParser parser = new KXmlParser();
+            parser.setInput(new java.io.StringReader("<root><a/></root>"));
+            assertEquals(XmlPullParser.START_TAG, parser.nextTag());
+            assertEquals("root", parser.getName());
+            assertEquals(XmlPullParser.START_TAG, parser.nextTag());
+            assertEquals("a", parser.getName());
+        }
+    }
   '';
-
-  meta = with lib; {
-    description = "kxml2_2_3_0 built from source";
-    license = licenses.mit;
-    sourceProvenance = with sourceTypes; [ fromSource ];
-  };
 }

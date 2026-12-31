@@ -15,6 +15,8 @@
   release ? "8",
   encoding ? "UTF-8",
   sourceRoot ? ".",
+  sourceExcludes ? [ ],
+  extraSourceFiles ? { },
   classpath ? [ ],
   doCheck ? (testSource != null),
   useSourceTarget ? false,
@@ -61,9 +63,16 @@ stdenv.mkDerivation (finalAttrs: {
     mkdir -p "$tmp/src" "$tmp/classes"
     cd "$tmp/src"
     jar xf "${finalAttrs.src}"
+    ${lib.concatStringsSep "\n" (
+      lib.mapAttrsToList (relPath: srcFile: ''
+        install -Dm644 ${srcFile} "$tmp/src/${relPath}"
+      '') extraSourceFiles
+    )}
 
     source_dir="$tmp/src/${sourceRoot}"
-    find "$source_dir" -name '*.java' ! -name 'module-info.java' | sort > "$tmp/sources.txt"
+    find "$source_dir" -name '*.java' ! -name 'module-info.java' \
+      ${lib.concatMapStringsSep " " (pattern: ''-not -path "$source_dir/${pattern}"'') sourceExcludes} \
+      | sort > "$tmp/sources.txt"
     javac ${
       if useSourceTarget then "-source ${release} -target ${release}" else "--release ${release}"
     } -encoding ${encoding} \

@@ -237,6 +237,23 @@
   snakeyaml_2_4,
   snakeyaml_2_6,
   snakeyaml_2_7,
+  nanohttpd_2_3_1,
+  test_parameter_injector_1_18,
+  checker_compat_qual_2_5_3,
+  freemarker_2_3_32,
+  freemarker_2_3_35,
+  trove4j_1_0_20200330,
+  cbor_0_8,
+  cbor_0_9,
+  autolink_0_10_0,
+  autolink_0_12_0,
+  objenesis_2_6,
+  objenesis_3_2,
+  objenesis_3_3,
+  objenesis_3_4,
+  xpp3_1_1_4c,
+  kxml2_2_3_0,
+  spotbugs_annotations_4_10_2,
   json_20240303,
   json_20250517,
   json_20251224,
@@ -1408,4 +1425,33 @@ in
     mkMavenSourceJarOverride "commons-text" "1.12.0"
       commons_text_1_12_0;
   "commons-cli:commons-cli:1.9.0" = mkMavenSourceJarOverride "commons-cli" "1.9.0" commons_cli_1_9_0;
+  "org.nanohttpd:nanohttpd:2.3.1" = mkMavenSourceJarOverride "nanohttpd" "2.3.1" nanohttpd_2_3_1;
+  "com.google.testparameterinjector:test-parameter-injector:1.18" =
+    mkMavenSourceJarOverride "test-parameter-injector" "1.18"
+      test_parameter_injector_1_18;
+  "org.checkerframework:checker-compat-qual:2.5.3" =
+    mkMavenSourceJarOverride "checker-compat-qual" "2.5.3"
+      checker_compat_qual_2_5_3;
+  "org.freemarker:freemarker:2.3.32" =
+    mkMavenSourceJarOverride "freemarker" "2.3.32"
+      freemarker_2_3_32;
+  "org.freemarker:freemarker:2.3.35" =
+    mkMavenSourceJarOverride "freemarker" "2.3.35"
+      freemarker_2_3_35;
+  "org.jetbrains.intellij.deps:trove4j:1.0.20200330" =
+    mkMavenSourceJarOverride "trove4j" "1.0.20200330"
+      trove4j_1_0_20200330;
+  "co.nstant.in:cbor:0.8" = mkMavenSourceJarOverride "cbor" "0.8" cbor_0_8;
+  "co.nstant.in:cbor:0.9" = mkMavenSourceJarOverride "cbor" "0.9" cbor_0_9;
+  "org.nibor.autolink:autolink:0.10.0" = mkMavenSourceJarOverride "autolink" "0.10.0" autolink_0_10_0;
+  "org.nibor.autolink:autolink:0.12.0" = mkMavenSourceJarOverride "autolink" "0.12.0" autolink_0_12_0;
+  "org.objenesis:objenesis:2.6" = mkMavenSourceJarOverride "objenesis" "2.6" objenesis_2_6;
+  "org.objenesis:objenesis:3.2" = mkMavenSourceJarOverride "objenesis" "3.2" objenesis_3_2;
+  "org.objenesis:objenesis:3.3" = mkMavenSourceJarOverride "objenesis" "3.3" objenesis_3_3;
+  "org.objenesis:objenesis:3.4" = mkMavenSourceJarOverride "objenesis" "3.4" objenesis_3_4;
+  "xpp3:xpp3:1.1.4c" = mkMavenSourceJarOverride "xpp3" "1.1.4c" xpp3_1_1_4c;
+  "net.sf.kxml:kxml2:2.3.0" = mkMavenSourceJarOverride "kxml2" "2.3.0" kxml2_2_3_0;
+  "com.github.spotbugs:spotbugs-annotations:4.10.2" =
+    mkMavenSourceJarOverride "spotbugs-annotations" "4.10.2"
+      spotbugs_annotations_4_10_2;
 }
