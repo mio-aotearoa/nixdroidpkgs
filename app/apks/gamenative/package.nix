@@ -38,14 +38,14 @@ let
     in
     stdenv.mkDerivation (finalAttrs: {
       pname = "gamenative";
-      version = "1.4.2";
+      version = "1.4.3";
 
       src = fetchFromGitHub {
         owner = "utkarshdalal";
         repo = "GameNative";
         tag = "v${finalAttrs.version}";
         fetchSubmodules = true;
-        hash = "sha256-1XpB1rrTYoCXSE00Sg1MRbHSN5vQZ2MTsuJGI1Ikwvk=";
+        hash = "sha256-kyof+ahcBgnKAaFYOcPG4zDnWnVX5WP+OQ4qr1mOHJ4=";
       };
 
       patches = [

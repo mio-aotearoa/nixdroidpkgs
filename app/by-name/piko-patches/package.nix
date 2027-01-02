@@ -2,7 +2,7 @@
   lib,
   stdenv,
   fetchFromGitHub,
-  gradle_9_8_2,
+  gradle_9_9_4,
   jdk21_headless,
   androidSdkBuilder,
   writableTmpDirAsHomeHook,
@@ -11,7 +11,7 @@
   morphe-patches-library-m2_2_3_3,
   apktool-src,
   multidexlib2-src,
-  morphe-patcher-src_2_8_2,
+  morphe-patcher-src_2_9_1,
   nix-update-script,
 }:
 let
@@ -22,12 +22,14 @@ let
     s.platforms-android-34
     s.platforms-android-35
     s.platforms-android-36
+    s.platforms-android-37-0
     s.build-tools-34-0-0
     s.build-tools-35-0-0
     s.build-tools-36-0-0
+    s.build-tools-37-0-0
   ]);
 
-  gradle = gradle_9_8_2;
+  gradle = gradle_9_9_4;
 
   morpheBytecode = fetchFromGitHub {
     owner = "crimera";
@@ -39,21 +41,21 @@ let
   pikoLibrary = fetchFromGitHub {
     owner = "crimera";
     repo = "piko-patches-library";
-    tag = "v0.11.0-dev.1";
-    hash = "sha256-xK1iD7gra0c1xLHA5mYXY2jDQwaI9AEWKR/84uBxOPo=";
+    tag = "v0.11.0-dev.2";
+    hash = "sha256-vCOWrCVh/6IkRcJxegPhP0aizwTua0MDDZSW28gT1ZM=";
   };
 
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "piko-patches";
-  version = "3.12.0";
+  version = "3.13.0";
 
   src = fetchFromGitHub {
     owner = "crimera";
     repo = "piko";
     name = "piko-patches-${finalAttrs.version}-source";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-mA0rdt7bqx4vFybrcZS+RP8AO6HG1FJhUwSlc0ghOcY=";
+    hash = "sha256-6Pqi6QXmwBbouPafVIXhXVIvLuzKLfYcnDfBikqwGrs=";
   };
 
   sourceRoot = finalAttrs.src.name;
@@ -68,6 +70,8 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   postUnpack = ''
+    export gradleInitScript=${./init-build.gradle}
+
     root="$PWD"
     cp -a ${morpheBytecode} "$root/morphe-bytecode"
     cp -a ${pikoLibrary} "$root/piko-patches-library"
@@ -86,7 +90,7 @@ stdenv.mkDerivation (finalAttrs: {
       --replace-fail 'app.morphe:morphe-extensions-library:2.0.1-dev.1' \
                      'app.morphe:morphe-extensions-library:2.3.3'
 
-    cp -a ${morphe-patcher-src_2_8_2} "$root/morphe-patcher"
+    cp -a ${morphe-patcher-src_2_9_1} "$root/morphe-patcher"
     chmod -R u+w "$root/morphe-patcher"
     cp -a ${apktool-src} "$root/Apktool"
     chmod -R u+w "$root/Apktool"

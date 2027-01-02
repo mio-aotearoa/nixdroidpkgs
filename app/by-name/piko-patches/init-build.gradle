@@ -1,0 +1,11 @@
+gradle.projectsLoaded {
+  rootProject.allprojects {
+    tasks.withType(AbstractArchiveTask).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+        if (name == "sourcesJar" || name == "javadocJar") {
+            enabled = false
+        }
+    }
+  }
+}
