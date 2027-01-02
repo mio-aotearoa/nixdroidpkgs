@@ -33,7 +33,7 @@
 }:
 
 let
-  version = "13.5.2.0";
+  version = "13.5.4.0";
 
   src = fetchFromGitHub {
     owner = "forkgram";

@@ -967,18 +967,18 @@
       "hash": "sha256-yQP49R4/TqXn4fCm/jvoc8NXIhIn0QPQjX/QQvS3Vww="
     }
   },
-  "androidx.core:core:1.19.1": {
-    "core-1.19.1.aar": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core/1.19.1/core-1.19.1.aar",
-      "hash": "sha256-CBCOp4AgW9VGAwiKYqbdU3j2O9JVQmdL4kzUzbgZGgk="
+  "androidx.core:core:1.20.0": {
+    "core-1.20.0.aar": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core/1.20.0/core-1.20.0.aar",
+      "hash": "sha256-sURMZUvHaNtxRh7FqedmWRHPF+PGgYykoiUFekl/J6c="
     },
-    "core-1.19.1.module": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core/1.19.1/core-1.19.1.module",
-      "hash": "sha256-DYynKOU+G2lLmhTwtogkCFkZUAvBI2hHRvH0Pp9+qM0="
+    "core-1.20.0.module": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core/1.20.0/core-1.20.0.module",
+      "hash": "sha256-EiSd+8bIZkabVU5i6kRrCJzsZ4+Kf3vR4gKJHPLmyK8="
     },
-    "core-1.19.1.pom": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core/1.19.1/core-1.19.1.pom",
-      "hash": "sha256-cTQc1MTY07UMiQhSus03PZzjGbX5wFqivXpbVhDzPWs="
+    "core-1.20.0.pom": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core/1.20.0/core-1.20.0.pom",
+      "hash": "sha256-QOpB0YRH9TWE2c72K3rR5zMVY+RwPPYQCaEEJ34nCzQ="
     }
   },
   "androidx.core:core-backported-fixes:1.0.0": {
@@ -995,18 +995,18 @@
       "hash": "sha256-U5rQxRbLlGWs9jymUal+TRaOKE46HGPCMmZorNBG9o4="
     }
   },
-  "androidx.core:core-ktx:1.19.1": {
-    "core-ktx-1.19.1.aar": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.19.1/core-ktx-1.19.1.aar",
-      "hash": "sha256-mj4pGeZAJq0YtCv5kx6P6pCmpw6V4TomUZhB6Sb+WRM="
+  "androidx.core:core-ktx:1.20.0": {
+    "core-ktx-1.20.0.aar": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.20.0/core-ktx-1.20.0.aar",
+      "hash": "sha256-mzfasdJaa/HjAHQL3ody7P2i1F/fvHI4Kx4DF7S1e40="
     },
-    "core-ktx-1.19.1.module": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.19.1/core-ktx-1.19.1.module",
-      "hash": "sha256-WAtupqztFgUgSZYC3EJjQnegstvBzKsYEFQI3qKksgI="
+    "core-ktx-1.20.0.module": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.20.0/core-ktx-1.20.0.module",
+      "hash": "sha256-C1gAmtiPdLZio+Dclw8IFsGU42B1sgInHKCqHFI+Mwg="
     },
-    "core-ktx-1.19.1.pom": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.19.1/core-ktx-1.19.1.pom",
-      "hash": "sha256-3379DGIfqH0j4CtDVPxA6Ck1rjt0a1qiRsx0qERyo7o="
+    "core-ktx-1.20.0.pom": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.20.0/core-ktx-1.20.0.pom",
+      "hash": "sha256-DEaBp4AxZQwPbvvWqc7gGQLFN+Opj0HGBqnyULxgCZI="
     }
   },
   "androidx.core:core-viewtree:1.0.0": {
@@ -1505,96 +1505,38 @@
       "hash": "sha256-R8oNFUv0G+Gd/yZq71ynbMMnRgIz5dtqCc6/uB3TtuY="
     }
   },
-  "androidx.navigationevent:navigationevent:1.1.1": {
-    "navigationevent-1.1.1.module": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent/1.1.1/navigationevent-1.1.1.module",
-      "hash": "sha256-7YnWBP05Hd0YMzf2S4b/ApCSk9dR6rLbyvWNIKM/kw8="
+  "androidx.navigationevent:navigationevent:1.2.0": {
+    "navigationevent-1.2.0.module": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent/1.2.0/navigationevent-1.2.0.module",
+      "hash": "sha256-8IDwOhLVbBovWD9Y/4dmGcW3BNE8F5MlEsrJ8z4mFng="
     },
-    "navigationevent-1.1.1.pom": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent/1.1.1/navigationevent-1.1.1.pom",
-      "hash": "sha256-nc0ZmUWCIEQj5D3H8zVswiJdzA9ttBMPkH+Kynck8Vw="
+    "navigationevent-1.2.0.pom": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent/1.2.0/navigationevent-1.2.0.pom",
+      "hash": "sha256-U4K5EO+TxtqUWNPWusrOu9S1Gxus6rJ6+vpPNYlWr8M="
     }
   },
-  "androidx.navigationevent:navigationevent:1.1.0": {
-    "navigationevent-1.1.0.module": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent/1.1.0/navigationevent-1.1.0.module",
-      "hash": "sha256-MA3zBLwA5kEhocfhCZycfEW0x5BQH+QC4L8jmn62O0A="
+  "androidx.navigationevent:navigationevent-android:1.2.0": {
+    "navigationevent-android-1.2.0.aar": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.2.0/navigationevent-android-1.2.0.aar",
+      "hash": "sha256-FPreT/BjfyP6VAtAWePoR9OILyzRAV/rz5eZK8Pb3HM="
     },
-    "navigationevent-1.1.0.pom": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent/1.1.0/navigationevent-1.1.0.pom",
-      "hash": "sha256-EmmBsrCGqUVRxYFSih3YSshvw9oI5UiWd9+BE9TSIvI="
+    "navigationevent-android-1.2.0.module": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.2.0/navigationevent-android-1.2.0.module",
+      "hash": "sha256-pwC8bEoJ96UsNuevUSQsOZfG9OOGQGgY8oyegI8BNq0="
+    },
+    "navigationevent-android-1.2.0.pom": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.2.0/navigationevent-android-1.2.0.pom",
+      "hash": "sha256-wKbK2lk/brgq8ASAeekSnulaDi+GffVt2ezDfwIAtoA="
     }
   },
-  "androidx.navigationevent:navigationevent:1.0.0": {
-    "navigationevent-1.0.0.module": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent/1.0.0/navigationevent-1.0.0.module",
-      "hash": "sha256-8z8eAwoKfRCqtgilpdP/cNJd8yXOglyiBKoZwOBXi1M="
+  "androidx.navigationevent:navigationevent-compose:1.2.0": {
+    "navigationevent-compose-1.2.0.module": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose/1.2.0/navigationevent-compose-1.2.0.module",
+      "hash": "sha256-Mm8QIW6LobKzqNEhnokof9iqmmyCd93MxEfHz4aimNI="
     },
-    "navigationevent-1.0.0.pom": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent/1.0.0/navigationevent-1.0.0.pom",
-      "hash": "sha256-3n+uQrQjT2/tx3YlELy125hgGHvlbzv+w0tz225KIqI="
-    }
-  },
-  "androidx.navigationevent:navigationevent-android:1.1.1": {
-    "navigationevent-android-1.1.1.aar": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.1.1/navigationevent-android-1.1.1.aar",
-      "hash": "sha256-TWxJgy99ks9sC42PEv9/wvxZudCYYmZ7ibuGfbwZdg0="
-    },
-    "navigationevent-android-1.1.1.module": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.1.1/navigationevent-android-1.1.1.module",
-      "hash": "sha256-V01xo4SiDHWtnW3Sag0xpmFANgOc4OILj00F4UaQR1g="
-    },
-    "navigationevent-android-1.1.1.pom": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.1.1/navigationevent-android-1.1.1.pom",
-      "hash": "sha256-ZyZ/cKYzB7t2042SVARECl3eBWKvPzb+uFsSX8e4+J4="
-    }
-  },
-  "androidx.navigationevent:navigationevent-android:1.1.0": {
-    "navigationevent-android-1.1.0.aar": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.1.0/navigationevent-android-1.1.0.aar",
-      "hash": "sha256-6nlDvGHVK0KnosvL3hTJsQ57r54JqP5U2MsX07tdv9k="
-    },
-    "navigationevent-android-1.1.0.module": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.1.0/navigationevent-android-1.1.0.module",
-      "hash": "sha256-/HPm+QrIY3HTdMsv9qBrEn6KRU+SROEpRmtWgoTIh88="
-    },
-    "navigationevent-android-1.1.0.pom": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.1.0/navigationevent-android-1.1.0.pom",
-      "hash": "sha256-sM9PxYwWW50e5INubiHVEq/r+IQXRqnivV/d9dOncU4="
-    }
-  },
-  "androidx.navigationevent:navigationevent-android:1.0.0": {
-    "navigationevent-android-1.0.0.aar": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.0.0/navigationevent-android-1.0.0.aar",
-      "hash": "sha256-zaS7g9HIkqIIcy6ZwtWeTyR6tcI6HSUk/ABNsuTpp4A="
-    },
-    "navigationevent-android-1.0.0.module": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.0.0/navigationevent-android-1.0.0.module",
-      "hash": "sha256-b8YiSwG/j8V2ckv9jsyq1twZ5JFQSZEAywzaJOKMlH0="
-    },
-    "navigationevent-android-1.0.0.pom": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-android/1.0.0/navigationevent-android-1.0.0.pom",
-      "hash": "sha256-XKu7QPP7oRFmV2qDms9OtttZq15evLFjYdQfi+yAW1A="
-    }
-  },
-  "androidx.navigationevent:navigationevent-compose:1.1.1": {
-    "navigationevent-compose-1.1.1.module": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose/1.1.1/navigationevent-compose-1.1.1.module",
-      "hash": "sha256-mRHHq8Ii1rIamHtkmiyaTmfxVKQxM7MmHVe1nouXYak="
-    },
-    "navigationevent-compose-1.1.1.pom": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose/1.1.1/navigationevent-compose-1.1.1.pom",
-      "hash": "sha256-BCd9nXEA5zapG3d6G+uYxLXFkSeV9fvsUajG+zOnWo0="
-    }
-  },
-  "androidx.navigationevent:navigationevent-compose:1.1.0": {
-    "navigationevent-compose-1.1.0.module": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose/1.1.0/navigationevent-compose-1.1.0.module",
-      "hash": "sha256-zncGHBPaUR7xMkZGUNSGd6Rg/wYXh6zmTBlLsFe34KY="
-    },
-    "navigationevent-compose-1.1.0.pom": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose/1.1.0/navigationevent-compose-1.1.0.pom",
-      "hash": "sha256-AAK6emZwn/oa07VWdfL+XKvgD2Xzq+MK4wV2aYrZzhQ="
+    "navigationevent-compose-1.2.0.pom": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose/1.2.0/navigationevent-compose-1.2.0.pom",
+      "hash": "sha256-Us29AqNPiNiqeVd/tKf47b8G8dZm0DtC3ZTVDoLqofI="
     }
   },
   "androidx.navigationevent:navigationevent-compose:1.0.0": {
@@ -1607,39 +1549,21 @@
       "hash": "sha256-WImcZP76B2gGZiHImUOFGCxSoISKeMiCcF9efavZhHE="
     }
   },
-  "androidx.navigationevent:navigationevent-compose-android:1.1.1": {
-    "navigationevent-compose-android-1.1.1.aar": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose-android/1.1.1/navigationevent-compose-android-1.1.1.aar",
-      "hash": "sha256-TJeEYYgdBQbdjTjesl+E9W6ih1ahTlg/JWHA7pjf8tY="
+  "androidx.navigationevent:navigationevent-compose-android:1.2.0": {
+    "navigationevent-compose-android-1.2.0.aar": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose-android/1.2.0/navigationevent-compose-android-1.2.0.aar",
+      "hash": "sha256-5KANxLgMqBr/fm9NsyIiN2FLQQ/keMEL6NhmVEUnV2c="
     },
-    "navigationevent-compose-android-1.1.1.module": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose-android/1.1.1/navigationevent-compose-android-1.1.1.module",
-      "hash": "sha256-v8tF5bB5tsaWKLHognGQ+XTfDpKJMlbQDcmBnYRTjOQ="
+    "navigationevent-compose-android-1.2.0.module": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose-android/1.2.0/navigationevent-compose-android-1.2.0.module",
+      "hash": "sha256-gcVpUtH6UcorhaL7SooPslOCWPitgqWagz/Bvod+fQU="
     },
-    "navigationevent-compose-android-1.1.1.pom": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose-android/1.1.1/navigationevent-compose-android-1.1.1.pom",
-      "hash": "sha256-squxF9DvSBCHpEd9O54q5LqJ4xJyOHgPhgO1fCesssY="
-    }
-  },
-  "androidx.navigationevent:navigationevent-compose-android:1.1.0": {
-    "navigationevent-compose-android-1.1.0.aar": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose-android/1.1.0/navigationevent-compose-android-1.1.0.aar",
-      "hash": "sha256-SH/UNHkzk/TG0s6sCp9fxtI7aC9Qj/b/GHk5B7WIIDI="
-    },
-    "navigationevent-compose-android-1.1.0.module": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose-android/1.1.0/navigationevent-compose-android-1.1.0.module",
-      "hash": "sha256-ofrBSQOD16a2v+BIUcl6TvTSjqMVqhBM/aB1pqnm+Jw="
-    },
-    "navigationevent-compose-android-1.1.0.pom": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose-android/1.1.0/navigationevent-compose-android-1.1.0.pom",
-      "hash": "sha256-NSj8iOv8qlW0VzAVSDrlVaPhN47WqzAFurkTGv6o6mk="
+    "navigationevent-compose-android-1.2.0.pom": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose-android/1.2.0/navigationevent-compose-android-1.2.0.pom",
+      "hash": "sha256-slNR9Iurlt5tcsGpS/Hvvr96fwBbmSAoxDBmmDI0HTo="
     }
   },
   "androidx.navigationevent:navigationevent-compose-android:1.0.0": {
-    "navigationevent-compose-android-1.0.0.aar": {
-      "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose-android/1.0.0/navigationevent-compose-android-1.0.0.aar",
-      "hash": "sha256-XO4Bjb4TC1ONLEPMbzg6EJqY8ZupyNem3ajKkKIDRnE="
-    },
     "navigationevent-compose-android-1.0.0.module": {
       "url": "https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose-android/1.0.0/navigationevent-compose-android-1.0.0.module",
       "hash": "sha256-OOEb49bVROGgC5h/dPVttS93u9ShNE8CLDbFLwFOFi8="
@@ -4489,14 +4413,14 @@
       "hash": "sha256-c09fdJII3QvvPZjKpZTPkiKv3w/uW2hDNHqP5k4kBCc="
     }
   },
-  "org.json:json:20260814": {
-    "json-20260814.jar": {
-      "url": "https://repo.maven.apache.org/maven2/org/json/json/20260814/json-20260814.jar",
-      "hash": "sha256-fdLeFTPnZuK2wH2BlNqFFFrTE6FnpHYAUPXJtoOWBP4="
+  "org.json:json:20261213": {
+    "json-20261213.jar": {
+      "url": "https://repo.maven.apache.org/maven2/org/json/json/20261213/json-20261213.jar",
+      "hash": "sha256-p8BbhHllChTwzYTvwRdoK5QtkRMGlgwHj0xNLP7DGlw="
     },
-    "json-20260814.pom": {
-      "url": "https://repo.maven.apache.org/maven2/org/json/json/20260814/json-20260814.pom",
-      "hash": "sha256-YZN+JdJh+T0W6Nn1zNsbcAeA7BzLSHZERlRzZijGIJU="
+    "json-20261213.pom": {
+      "url": "https://repo.maven.apache.org/maven2/org/json/json/20261213/json-20261213.pom",
+      "hash": "sha256-w/21Xk09x1xndy2t1rjENm5C1/+0Vuuo8OO+sjpftx4="
     }
   },
   "org.jspecify:jspecify:1.0.1": {

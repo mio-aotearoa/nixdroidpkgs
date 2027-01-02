@@ -14,12 +14,12 @@
   writableTmpDirAsHomeHook,
 }:
 let
-  version = "0.1.7";
+  version = "0.1.8";
   src = fetchFromGitHub {
     owner = "thtbee";
     repo = "nectarlink";
     tag = "v${version}";
-    hash = "sha256-BYSZc0yi/Y40btxmbasreTKGgRM6AV4aT4p0noFeyv4=";
+    hash = "sha256-BDy4l0XwljA5tzwf+UK/ZsO9cghIJ61JD5eoi4ENYao=";
   };
 
   androidSdk = androidSdkBuilder (s: [
@@ -43,7 +43,7 @@ let
   cargoDeps = rustPlatform.fetchCargoVendor {
     pname = "nectarlink";
     inherit version src;
-    hash = "sha256-LqyHucoy3lgOoQTanr5000KuxWG0RXwZL3XSSijseoQ=";
+    hash = "sha256-hZ3zIUefQyIpp+WySgV21OtUpIGfwgKdY8O10t9a9fw=";
   };
 
   appPackage = buildGradlePackage {
@@ -52,6 +52,8 @@ let
     gradle = gradle_9_9_3;
     buildJdk = jdk21_headless;
     lockFile = ./gradle.lock;
+
+    patches = [ ./add-checker-qual-license.patch ];
 
     nativeBuildInputs = [
       cargo-ndk
